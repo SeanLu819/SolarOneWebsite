@@ -10,7 +10,7 @@
 {% block content %}
 
 <!-- ============ CONTACT SECTION ============ -->
-<section style="padding: 120px 0 60px;">
+<section style="padding: 100px 0 40px;">
   <div class="container">
     {% if messages %}
     <div style="max-width: 960px; margin: 0 auto 24px;">
@@ -23,13 +23,13 @@
       {% if prefill_ref == 'sample' %}
       <span style="font-family: var(--ff-mono); font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent); display: block; margin-bottom: 12px;">{% trans "Request a Sample" %}</span>
       <h1 style="font-family: var(--ff-display); font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 600; color: var(--ink); margin-bottom: 16px; line-height: 1.2;">{% trans "Request a Product Sample" %}</h1>
-      <p style="font-size: 1rem; line-height: 1.7; color: var(--ink-soft); margin-bottom: 48px; max-width: 640px;">{% trans "Thank you for your interest in" %} <strong>{% if prefill_product_name %}{{ prefill_product_name }}{% else %}{{ prefill_product }}{% endif %}</strong>. {% trans "Fill out the form below and our team will contact you shortly with sample availability and shipping details." %}</p>
+      <p style="font-size: 1rem; line-height: 1.7; color: var(--ink-soft); margin-bottom: 24px; max-width: 640px;">{% trans "Thank you for your interest in" %} <strong>{% if prefill_product_name %}{{ prefill_product_name }}{% else %}{{ prefill_product }}{% endif %}</strong>. {% trans "Fill out the form below and our team will contact you shortly with sample availability and shipping details." %}</p>
       {% else %}
       <span style="font-family: var(--ff-mono); font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent); display: block; margin-bottom: 12px;">{% trans "Get In Touch" %}</span>
-      <h1 style="font-family: var(--ff-display); font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 600; color: var(--ink); margin-bottom: 48px; line-height: 1.2;">{% trans "Contact Us" %}</h1>
+      <h1 style="font-family: var(--ff-display); font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 600; color: var(--ink); margin-bottom: 24px; line-height: 1.2;">{% trans "Contact Us" %}</h1>
       {% endif %}
 
-      <div class="contact-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: flex-start;">
+      <div class="contact-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 24px; align-items: flex-start;">
 
         <!-- Left: Message Form -->
         <div>
@@ -108,57 +108,57 @@
 </section>
 
 <!-- ============ AGENTS ============ -->
-<section style="padding: 80px 0 120px; border-top: 1px solid var(--line);">
+<section style="padding: 60px 0 88px; border-top: 1px solid var(--line);">
   <div class="container">
     <div style="max-width: 800px; margin: 0 auto;">
-      <div class="reveal" style="margin-bottom: 48px;">
+      <div class="reveal" style="margin-bottom: 32px;">
         <span style="font-family: var(--ff-mono); font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent); display: block; margin-bottom: 16px;">{% trans "Global Network" %}</span>
         <h2 class="section-title" style="margin-bottom: 0;">{% trans "Agents & Distributors" %}</h2>
       </div>
 
-      <div style="display: grid; gap: 24px;">
+      <div style="display: grid; gap: 16px;">
         <!-- USA Agent -->
-        <div class="reveal" style="background: var(--bg-soft); border: 1px solid var(--line); border-radius: 16px; padding: 32px 36px; display: flex; gap: 24px; align-items: flex-start;">
+        <div class="reveal" style="background: var(--bg-soft); border: 1px solid var(--line); border-radius: 16px; padding: 12px 28px; display: flex; gap: 24px; align-items: center;">
           <div style="width: 100px; height: 100px; border-radius: 14px; background: var(--bg); display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden;">
             <img src="{% static 'images/agent-usa.webp' %}" alt="{% trans 'USA Agent' %}" style="width: 90px; height: 90px; object-fit: contain;" loading="lazy">
           </div>
           <div>
-            <h3 style="font-family: var(--ff-display); font-size: 1.1rem; font-weight: 600; color: var(--ink); margin-bottom: 8px;">{% trans "USA Agent" %}</h3>
-            <p style="font-size: 0.92rem; line-height: 1.7; color: var(--ink-soft);">{% trans "6700 Alexander Bell Drive, Suite #200, Columbia, MD 21046, USA" %}</p>
+            <h3 style="font-family: var(--ff-display); font-size: 1.1rem; font-weight: 600; color: var(--ink); margin-bottom: 4px;">{% trans "USA Agent" %}</h3>
+            <p style="font-size: 0.92rem; line-height: 1.5; color: var(--ink-soft);">{% trans "6700 Alexander Bell Drive, Suite #200, Columbia, MD 21046, USA" %}</p>
           </div>
         </div>
 
         <!-- Germany Agent -->
-        <div class="reveal" style="background: var(--bg-soft); border: 1px solid var(--line); border-radius: 16px; padding: 32px 36px; display: flex; gap: 24px; align-items: flex-start;">
+        <div class="reveal" style="background: var(--bg-soft); border: 1px solid var(--line); border-radius: 16px; padding: 12px 28px; display: flex; gap: 24px; align-items: center;">
           <div style="width: 100px; height: 100px; border-radius: 14px; background: var(--bg); display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden;">
             <img src="{% static 'images/agent-germany.webp' %}" alt="{% trans 'Germany Agent' %}" style="width: 90px; height: 90px; object-fit: contain;" loading="lazy">
           </div>
           <div>
-            <h3 style="font-family: var(--ff-display); font-size: 1.1rem; font-weight: 600; color: var(--ink); margin-bottom: 8px;">{% trans "Germany Agent" %}</h3>
-            <p style="font-size: 0.92rem; line-height: 1.7; color: var(--ink-soft); margin-bottom: 6px;">{% trans "Gewerbepark, Talstr. 27, 41751 Viersen, Germany" %}</p>
-            <p style="font-size: 0.92rem; line-height: 1.7; color: var(--ink-soft);">{% trans "Blaukehlchenweg 6, 76706 Dettenheim, Germany" %}</p>
+            <h3 style="font-family: var(--ff-display); font-size: 1.1rem; font-weight: 600; color: var(--ink); margin-bottom: 4px;">{% trans "Germany Agent" %}</h3>
+            <p style="font-size: 0.92rem; line-height: 1.5; color: var(--ink-soft); margin-bottom: 2px;">{% trans "Gewerbepark, Talstr. 27, 41751 Viersen, Germany" %}</p>
+            <p style="font-size: 0.92rem; line-height: 1.5; color: var(--ink-soft);">{% trans "Blaukehlchenweg 6, 76706 Dettenheim, Germany" %}</p>
           </div>
         </div>
 
         <!-- France Agent -->
-        <div class="reveal" style="background: var(--bg-soft); border: 1px solid var(--line); border-radius: 16px; padding: 32px 36px; display: flex; gap: 24px; align-items: flex-start;">
+        <div class="reveal" style="background: var(--bg-soft); border: 1px solid var(--line); border-radius: 16px; padding: 12px 28px; display: flex; gap: 24px; align-items: center;">
           <div style="width: 100px; height: 100px; border-radius: 14px; background: var(--bg); display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden;">
             <img src="{% static 'images/agent-france.webp' %}" alt="{% trans 'France Agent' %}" style="width: 90px; height: 90px; object-fit: contain;" loading="lazy" decoding="async">
           </div>
           <div>
-            <h3 style="font-family: var(--ff-display); font-size: 1.1rem; font-weight: 600; color: var(--ink); margin-bottom: 8px;">{% trans "France Agent" %}</h3>
-            <p style="font-size: 0.92rem; line-height: 1.7; color: var(--ink-soft);">{% trans "Aerodrome Blois - Le Breuil, 41330 La Chapelle Vendomoise, France" %}</p>
+            <h3 style="font-family: var(--ff-display); font-size: 1.1rem; font-weight: 600; color: var(--ink); margin-bottom: 4px;">{% trans "France Agent" %}</h3>
+            <p style="font-size: 0.92rem; line-height: 1.5; color: var(--ink-soft);">{% trans "Aerodrome Blois - Le Breuil, 41330 La Chapelle Vendomoise, France" %}</p>
           </div>
         </div>
 
         <!-- Chile Agent -->
-        <div class="reveal" style="background: var(--bg-soft); border: 1px solid var(--line); border-radius: 16px; padding: 32px 36px; display: flex; gap: 24px; align-items: flex-start;">
+        <div class="reveal" style="background: var(--bg-soft); border: 1px solid var(--line); border-radius: 16px; padding: 12px 28px; display: flex; gap: 24px; align-items: center;">
           <div style="width: 100px; height: 100px; border-radius: 14px; background: var(--bg); display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden;">
             <img src="{% static 'images/agent-chile.webp' %}" alt="{% trans 'Chile Agent' %}" style="width: 90px; height: 90px; object-fit: contain;" loading="lazy" decoding="async">
           </div>
           <div>
-            <h3 style="font-family: var(--ff-display); font-size: 1.1rem; font-weight: 600; color: var(--ink); margin-bottom: 8px;">{% trans "Chile Agent" %}</h3>
-            <p style="font-size: 0.92rem; line-height: 1.7; color: var(--ink-soft);">{% trans "Versalles 3014, Las Condes, Chile" %}</p>
+            <h3 style="font-family: var(--ff-display); font-size: 1.1rem; font-weight: 600; color: var(--ink); margin-bottom: 4px;">{% trans "Chile Agent" %}</h3>
+            <p style="font-size: 0.92rem; line-height: 1.5; color: var(--ink-soft);">{% trans "Versalles 3014, Las Condes, Chile" %}</p>
           </div>
         </div>
       </div>
