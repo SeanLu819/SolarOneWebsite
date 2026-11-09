@@ -194,6 +194,12 @@ msgstr "Frankreich-Agent"
 msgid "Aerodrome Blois - Le Breuil, 41330 La Chapelle Vendomoise, France"
 msgstr "Aerodrome Blois - Le Breuil, 41330 La Chapelle Vendomoise, France"
 
+msgid "Chile Agent"
+msgstr "Chile-Agent"
+
+msgid "Versalles 3014, Las Condes, Chile"
+msgstr "Versalles 3014, Las Condes, Chile"
+
 msgid "Results:"
 msgstr "Ergebnisse:"
 

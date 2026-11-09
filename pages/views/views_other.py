@@ -255,6 +255,7 @@ _COLLECTION_PAGE_IMAGES = {
         ('images/agent-usa.webp', 'SolarOne USA agent', ''),
         ('images/agent-germany.webp', 'SolarOne Germany agent', ''),
         ('images/agent-france.webp', 'SolarOne France agent', ''),
+        ('images/agent-chile.webp', 'SolarOne Chile agent', ''),
     ),
 }
 
