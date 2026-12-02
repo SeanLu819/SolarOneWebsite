@@ -1648,6 +1648,17 @@ class NewsContentI18nTests(TestCase):
                         f'{article["slug"]}.{lang} 段落数与英文不一致')
 
     def test_no_paragraph_is_a_verbatim_english_fallback(self):
+        """Every prose paragraph must be genuinely translated.
+
+        A bare ``{{figure:...}}`` paragraph is a language-neutral placement
+        marker, not prose: it is consumed by the renderer and is identical in
+        every language by design. Skipping it here is correct; skipping *all*
+        paragraphs would turn this guard into a no-op, so an anti-vacuum
+        assertion at the end pins that real prose was still checked.
+        """
+        import re as _re
+        marker_only = _re.compile(r'^\s*\{\{\s*figure\s*:[^}]+\}\}\s*$')
+
         for article in self._seed_articles():
             english = self._paragraphs(article.get('content'))
             block = article.get('translations') or {}
@@ -1655,11 +1666,19 @@ class NewsContentI18nTests(TestCase):
                 body = self._paragraphs((block.get(lang) or {}).get('content'))
                 if not body:
                     continue
+                checked = 0
                 for i, paragraph in enumerate(body):
+                    if marker_only.match(paragraph):
+                        continue
+                    checked += 1
                     with self.subTest(slug=article['slug'], lang=lang, para=i):
                         self.assertNotEqual(
                             paragraph, english[i],
                             f'{article["slug"]}.{lang} 第 {i + 1} 段是英文原文')
+                self.assertGreater(
+                    checked, 0,
+                    f'{article["slug"]}.{lang} 全文只有 figure 标记，'
+                    '没有可比对的正文段落 —— 守卫在空转')
 
     def test_no_machine_translation_error_strings_shipped(self):
         """An MT error string is non-empty, so `translate()` prefers it over the

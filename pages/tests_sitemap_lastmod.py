@@ -9,18 +9,20 @@ rewrites file mtimes and ``os.path.getmtime`` collapsed every URL to a stale
 carried the same date**, which reads as "every page changed on every deploy".
 Google discounts a ``lastmod`` it learns to distrust.
 
-v1.10.24 measured what real data exists. On the seed snapshot:
+v1.10.24 measured what real data exists. On the then-current seed snapshot:
 
 * ``news`` carries ``published_at`` — real, per-article, already rendered on
-  the page. 3 articles.
+  the page. (3 articles then; the guard derives the count from the seed, so
+  later additions need no edit.)
 * ``products`` and ``projects`` carry **no time field at all** — no
-  ``updated_at``, no ``created_at``, no ``published_at``. 24 + 22 pages.
+  ``updated_at``, no ``created_at``, no ``published_at``. (24 + 22 pages then.)
 * The 11 collection/static pages have no per-page content signal either.
 
-So 57 of 60 URLs have no honest date available. ``<lastmod>`` is optional in the
-sitemap schema, so the policy is now: **emit it only where a real date exists.**
-A new article then advertises a genuine recent date; everything else falls back
-to the crawler's own crawl-frequency heuristics instead of a fiction.
+So 57 of the then-60 URLs had no honest date available. ``<lastmod>`` is
+optional in the sitemap schema, so the policy is now: **emit it only where a
+real date exists.** A new article then advertises a genuine recent date;
+everything else falls back to the crawler's own crawl-frequency heuristics
+instead of a fiction.
 
 The v1.10.16 helper ``_site_last_modified()`` is retained but no longer called
 by the sitemap — ``test_the_helper_is_no_longer_wired_into_the_sitemap``
@@ -148,12 +150,43 @@ class SitemapLastmodRenderingTests(_StampMixin, TestCase):
     def test_the_sitemap_is_still_complete(self):
         """The policy change must not have dropped any URL. Every product,
         project and news slug still has to be listed — only its ``<lastmod>``
-        is optional now."""
+        is optional now.
+
+        The expected count is derived from the seed, not hardcoded: adding a
+        news article (or a product/project) legitimately grows the sitemap,
+        and a frozen literal would turn that into a false red. The one fixed
+        number is the collection/static-page base, which this guard is not
+        about — it is pinned by the collection-page assertions below.
+        """
+        from pages.views.utils import _load_seed
+
         body = self._sitemap()
         locs = re.findall(r'<loc>([^<]+)</loc>', body)
         self.assertTrue(locs, 'sitemap rendered no <loc> at all')
-        self.assertEqual(60, len(locs),
-                         f'sitemap URL count changed: {len(locs)} (expected 60)')
+
+        seed = _load_seed()
+        # 11 collection/static URLs, measured when the policy landed (60 total
+        # = 24 products + 22 projects + 3 news + 11 static). Only the seed-
+        # driven part is derived; a new article must grow the expected total.
+        static_base = 11
+        expected = static_base + len(seed.get('products', [])) \
+            + len(seed.get('projects', [])) + len(seed.get('news', []))
+        self.assertEqual(expected, len(locs),
+                         f'sitemap URL count changed: {len(locs)} '
+                         f'(expected {expected} from seed)')
+
+        # Every seed-driven detail page must actually be present, not just the
+        # right total — a swapped slug would otherwise pass the count alone.
+        origin = 'https://www.solaronelighting.com'
+        for product in seed.get('products', []):
+            self.assertIn(f'{origin}/products/{product["slug"]}/', locs,
+                          f'sitemap lost product {product["slug"]}')
+        for project in seed.get('projects', []):
+            self.assertIn(f'{origin}/projects/{project["slug"]}/', locs,
+                          f'sitemap lost project {project["slug"]}')
+        for news in seed.get('news', []):
+            self.assertIn(f'{origin}/news/{news["slug"]}/', locs,
+                          f'sitemap lost news {news["slug"]}')
         for expected in ('/', '/products/', '/stadium-lighting/', '/news/'):
             self.assertIn(
                 f'https://www.solaronelighting.com{expected}', locs,
@@ -221,15 +254,16 @@ class SitemapLastmodRenderingTests(_StampMixin, TestCase):
         self.assertTrue(
             seen, 'no news URL found in the sitemap to verify')
 
-    def test_the_three_news_dates_are_not_all_identical(self):
+    def test_news_dates_are_not_all_identical(self):
         """A regression guard for the original bug in a new shape.
 
-        The three publication dates are genuinely different (2026-08-31,
-        2026-09-13, 2026-09-28). If a future change ever collapses them back
-        to one value, the policy is broken again even though every news URL
-        still has *a* lastmod.
+        The seed's publication dates are genuinely distinct. If a future
+        change ever collapses them back to one value, the policy is broken
+        again even though every news URL still has *a* lastmod. Both the
+        distinction and the dates come from the seed, so publishing a new
+        article needs no edit here.
 
-        "Different" is not enough on its own: a mapping that shuffles the three
+        "Different" is not enough on its own: a mapping that shuffles the
         dates onto the wrong articles would also pass. So this pairs each
         article with the date the seed says it was published, which is the
         assertion that actually pins the behaviour.
