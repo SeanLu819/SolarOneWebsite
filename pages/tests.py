@@ -1104,6 +1104,56 @@ class ResponsiveBlowoutAndHeroTests(TestCase):
         self.assertIn(
             '.hero-carousel-track > picture { display: contents; }', self.css)
 
+    def test_desktop_stat_cell_fits_longest_number_on_one_line(self):
+        """桌面 4 列统计条：最长数字必须单行，不得把 + 挤到第二行。
+
+        2026-12-11 事故：``stat_energy = "50%" + "+"`` 在 56px 字号下自然宽
+        约 152px，而 ``.hero-stats`` 旧 max-width:700px 给每格仅 142.8px
+        内容宽（174.8 - 2×16 padding），加号被挤到第二行。
+
+        期望值从 CSS 与 seed 派生，不写死 800：从 ``.hero-stat-num`` 的
+        clamp 上限取字号、从 ``.hero-stat`` 取水平 padding、从 seed 的
+        siteconfig 取最长 stat 字符串，再按字符宽度系数估算自然宽。
+        """
+        import json as _json
+        from pathlib import Path as _Path
+        from django.conf import settings as _settings
+
+        css = self.css
+        # 字号 clamp(32px, 5vw, 56px) → 取上限（桌面实际生效值）
+        m = re.search(
+            r'\.hero-stat-num\s*\{[^}]*?font-size:\s*clamp\([^,]+,[^,]+,\s*([\d.]+)px\)',
+            css, re.S)
+        self.assertIsNotNone(m, '未找到 .hero-stat-num 的 clamp 字号上限')
+        font_px = float(m.group(1))
+        # 水平 padding: 28px 16px 16px → 第二值
+        m = re.search(
+            r'\.hero-stat\s*\{[^}]*?padding:\s*[\d.]+px\s+([\d.]+)px', css, re.S)
+        self.assertIsNotNone(m, '未找到 .hero-stat 的水平 padding')
+        pad_px = float(m.group(1))
+        # 容器 max-width（桌面 4 列）
+        m = re.search(r'\.hero-stats\s*\{[^}]*?max-width:\s*(\d+)px', css, re.S)
+        self.assertIsNotNone(m, '未找到 .hero-stats 的 max-width')
+        max_w = int(m.group(1))
+
+        cfg = _json.loads(
+            _Path(_settings.BASE_DIR, 'seed_data.json').read_text(encoding='utf-8')
+        )['siteconfig']
+        stats = [cfg[k] for k in
+                 ('stat_projects', 'stat_countries', 'stat_support', 'stat_energy')]
+        longest = max(stats, key=len)
+
+        cell_inner = max_w / 4 - 2 * pad_px
+        # display 字体数字段浏览器实测约 0.678em/字符（151.8px / (4×56px)）。
+        # 取 0.67：旧 max-width:700px 每格内容宽 143px < 150px 会转红，
+        # 修复后 800px 每格 168px > 150px 保持绿——系数是字体度量常数，
+        # 不随被测 CSS 值派生。
+        needed = len(longest) * font_px * 0.67
+        self.assertGreaterEqual(
+            cell_inner, needed,
+            f'桌面统计格内容宽 {cell_inner:.1f}px 容不下最长数字 '
+            f'{longest!r} 的约 {needed:.1f}px，加号会换行（max-width={max_w}px）')
+
 
 class ResponsiveIOSSafeAreaTests(TestCase):
     """N-27（移动端底部按钮被系统 UI 遮住）防回归，v1.1.12 改判方向。
