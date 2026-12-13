@@ -102,3 +102,8 @@ gitlog*.txt
 # One-off recovery backups + sub-agent placeholder data: never commit these.
 *.bak-*
 docs/perf_baseline_2026-10-05.json
+
+# Local diagnostics / research scratch (files are kept on disk, just never
+# committed): audit reports, probe scripts, downloaded snapshots, research.
+diag-output/
+nigeria-storage-research/
