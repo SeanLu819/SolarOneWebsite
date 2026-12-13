@@ -804,48 +804,6 @@ class SiteConfig(models.Model):
         super().save(*args, **kwargs)
 
 
-class Visitor(models.Model):
-    ip_address = models.CharField(
-        max_length=64,
-        verbose_name="IP Address (hashed)",
-        help_text="SHA-256 hash of the visitor IP — plaintext IPs are never stored (#16/GDPR)",
-    )
-    path = models.CharField(max_length=500, blank=True, default="/")
-    referrer = models.URLField(blank=True)
-    user_agent = models.TextField(blank=True)
-    browser = models.CharField(max_length=100, blank=True)
-    browser_version = models.CharField(max_length=50, blank=True)
-    os = models.CharField(max_length=100, blank=True)
-    device = models.CharField(max_length=50, blank=True, default="Unknown")
-    country = models.CharField(max_length=100, blank=True, default="Unknown")
-    city = models.CharField(max_length=100, blank=True, default="Unknown")
-    session_key = models.CharField(max_length=100, blank=True)
-    is_unique = models.BooleanField(default=True, help_text="First visit from this IP today")
-    visited_at = models.DateTimeField(auto_now_add=True, db_index=True)
-
-    class Meta:
-        ordering = ['-visited_at']
-        verbose_name = "Visitor"
-        verbose_name_plural = "Visitor Records"
-
-    def __str__(self):
-        return f"{self.ip_address} - {self.visited_at.strftime('%Y-%m-%d %H:%M')}"
-
-
-class DailyStats(models.Model):
-    date = models.DateField(unique=True, db_index=True)
-    total_visits = models.IntegerField(default=0)
-    unique_visits = models.IntegerField(default=0)
-
-    class Meta:
-        ordering = ['-date']
-        verbose_name = "Daily Stat"
-        verbose_name_plural = "Daily Statistics"
-
-    def __str__(self):
-        return str(self.date)
-
-
 def _find_project_media_source(media_root, fname):
     """Locate the uploaded source file for a project image DB path.
 

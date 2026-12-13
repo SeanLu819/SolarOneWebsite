@@ -9,7 +9,6 @@ Sub-modules (alphabetical):
     project       — ProjectAdmin (PDF + image sync)
     siteconfig    — SiteConfigAdmin (singleton ~50-field settings)
     translate     — admin_translate POST endpoint (MyMemory bulk translate)
-    visitor       — VisitorAdmin + DailyStatsAdmin (read-only analytics)
     widgets       — Specs / EnergyData / OrderingInfo / Translations widgets
 
 Importing this package triggers ``@admin.register`` calls in each sub-module,
@@ -37,7 +36,6 @@ from . import (  # noqa: F401, E402  (import for side effects)
     products_page,
     project,
     siteconfig,
-    visitor,
 )
 # Note: widgets.py / mixins.py / translate.py / products_page.py don't
 # register models but contribute widgets / mixins / endpoints / URL hooks.

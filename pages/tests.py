@@ -496,31 +496,6 @@ class TemplateCommentHygieneTests(TestCase):
                 f'{url} 渲染结果含 data-page-node-id')
 
 
-class VisitorIpHashTests(TestCase):
-    """#16 — visitor IPs are stored hashed, never as plaintext (GDPR)."""
-
-    def test_stored_ip_is_hashed_not_plaintext(self):
-        self.client.get('/', HTTP_X_FORWARDED_FOR='203.0.113.50',
-                        HTTP_USER_AGENT='Mozilla/5.0 (test-suite)')
-        from pages.models import Visitor
-        row = Visitor.objects.order_by('-id').first()
-        self.assertIsNotNone(row)
-        self.assertNotIn('203.0.113.50', row.ip_address)
-        self.assertRegex(row.ip_address, r'^[0-9a-f]{64}$')
-
-    def test_unique_visit_counting_still_works(self):
-        ua = 'Mozilla/5.0 (unique-test)'
-        self.client.get('/', HTTP_X_FORWARDED_FOR='198.51.100.9',
-                        HTTP_USER_AGENT=ua)
-        self.client.get('/', HTTP_X_FORWARDED_FOR='198.51.100.9',
-                        HTTP_USER_AGENT=ua)
-        from pages.models import Visitor
-        rows = list(Visitor.objects.order_by('id'))
-        self.assertEqual(len(rows), 2)
-        self.assertTrue(rows[0].is_unique)
-        self.assertFalse(rows[1].is_unique)
-
-
 class ContactFormSecurityTests(TestCase):
     """#13/#15 — rate-limit fail-closed + honeypot spam trap."""
 
@@ -2067,20 +2042,12 @@ class StatelessProductionTests(TestCase):
 
         The test above only proves ProductsPageCard is never queried; this one
         pins the whole "production is stateless" promise (v1.6.0) for the page.
-
-        VisitorTrackingMiddleware is registered only when `not IS_VERCEL`
-        (settings.py:182-184) and `override_settings` cannot re-evaluate
-        MIDDLEWARE, so it is stripped here to model the production stack —
-        otherwise the assertion would trip over 4 analytics queries that never
-        exist on Vercel.
         """
         from django.db import connection
         from django.test.utils import CaptureQueriesContext
 
-        mw = [m for m in settings.MIDDLEWARE if 'VisitorTracking' not in m]
-        with self.settings(MIDDLEWARE=mw):
-            with CaptureQueriesContext(connection) as ctx:
-                resp = self.client.get(reverse('products'))
+        with CaptureQueriesContext(connection) as ctx:
+            resp = self.client.get(reverse('products'))
 
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(
