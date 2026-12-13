@@ -47,3 +47,18 @@ def hreflang_links(context):
     links.append(f'<link rel="alternate" hreflang="x-default" href="{x_default_url}">')
 
     return mark_safe('\n  '.join(links))
+
+
+@register.simple_tag(takes_context=True)
+def lang_url(context, code):
+    """Localized URL of the CURRENT page for one language.
+
+    Powers the language switcher's real `href` (no JS required, middle-click,
+    new tab and crawlers all work). Mirrors `hreflang_links`: English keeps the
+    unprefixed path, every other locale gets its `/code` prefix.
+    """
+    request = context.get('request')
+    clean_path = _strip_lang_prefix(request.path if request else '/')
+    if code == 'en':
+        return clean_path
+    return f'/{code}{clean_path}'

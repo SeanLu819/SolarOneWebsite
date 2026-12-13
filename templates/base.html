@@ -5,6 +5,12 @@
 <html lang="{{ LANGUAGE_CODE }}" data-theme="dark"{% if LANGUAGE_CODE == 'ar' %} dir="rtl"{% endif %}>
 <head>
 <meta charset="UTF-8">
+<!-- N-27 (v1.1.12, reversed v1.1.11): the "cover" viewport-fit flag is
+     deliberately NOT used. Real-device testing showed iOS already avoids the
+     Home Indicator, and the flag made desktop browsers mis-measure the
+     viewport. The drawer's bottom padding uses max(…, env(safe-area-inset-bottom,
+     0px)) instead, which also covers Android WebViews where env() returns 0.
+     See ResponsiveIOSSafeAreaTests. -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" id="themeColorMeta" content="#080D1F"> <!-- N-15: 跟随 data-theme 由 JS 更新（深 #080D1F / 浅 #F5F7FA） -->
 <!-- SEO P3.1: resource hints. preconnect to the analytics origins; preload the two
@@ -102,7 +108,10 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .hero{position:relative;min-height:85vh;padding:100px 0 70px;display:flex;align-items:center;overflow:hidden}
 .hero-content{position:relative;z-index:2;text-align:center;max-width:900px;margin:0 auto}
 .hero-title{font-family:var(--ff-display);font-size:var(--fs-hero-title);font-weight:500;line-height:0.95;letter-spacing:-0.04em;color:var(--ink);margin-bottom:40px}
-.footer{background:var(--bg);border-top:1px solid var(--line);padding:28px 0 16px}
+/* P1-11: the old `.footer` rule here never matched — the markup is a bare
+   footer element with no class. The real rule lives in base.css and differs
+   (2px --accent-warm vs the 1px --line written here). Deleted rather than
+   aliased so the critical CSS can no longer advertise a second, wrong footer. */
 </style>
 <link rel="stylesheet" href="{% static 'css/base.css' %}">
 <style nonce="{{ request.csp_nonce }}">
@@ -138,6 +147,13 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 {% block page_css %}{% endblock %}
 </head>
 <body>
+
+{% comment %}P1-8: keyboard/AT escape hatch. First focusable element on every
+   page, so a single Tab reveals it (it is visually hidden until focused, see
+   .skip-link in base.css). The target is the main landmark below, not a
+   section id. NOTE: never write a stray template tag inside this comment —
+   Django parses tags even here and raises TemplateSyntaxError.{% endcomment %}
+<a class="skip-link" href="#main-content">{% trans "Skip to main content" %}</a>
 
 <!-- ============ MOBILE PANEL OVERLAY ============ -->
 <div class="mobile-panel-overlay" id="mobileOverlay"></div>
@@ -176,7 +192,13 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   </div>
 </nav>
 
+{% comment %}P1-8: the page body is a landmark. tabindex="-1" lets the skip
+   link move focus here (a bare hash jump only scrolls, and Safari does not
+   focus a main element), so the next Tab continues from the content rather
+   than restarting at the nav.{% endcomment %}
+<main id="main-content" tabindex="-1">
 {% block content %}{% endblock %}
+</main>
 
 <!-- ============ FOOTER ============ -->
 <footer>
@@ -233,11 +255,14 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
       </div>
       <div>
         <div class="footer-col-label">{% trans "Contact" %}</div>
+        {% comment %}P1-12: e-mail / phone / URL / address are Latin runs on an
+           RTL page — isolate them so the surrounding Arabic cannot reorder
+           commas and hyphens inside them.{% endcomment %}
         <ul class="footer-list">
-          <li><a href="mailto:{{ config.contact_email }}">{{ config.contact_email }}</a></li>
-          <li><a href="tel:{{ config.contact_phone_1 }}">{{ config.contact_phone_1 }}</a></li>
-          <li><a href="https://wa.me/{{ config.contact_whatsapp|cut:' ' }}" target="_blank" rel="noopener">{% trans "WhatsApp:" %} {{ config.contact_whatsapp }}</a></li>
-          <li><span>{{ config.contact_address }}</span></li>
+          <li><a href="mailto:{{ config.contact_email }}"><bdi>{{ config.contact_email }}</bdi></a></li>
+          <li><a href="tel:{{ config.contact_phone_1 }}"><bdi>{{ config.contact_phone_1 }}</bdi></a></li>
+          <li><a href="https://wa.me/{{ config.contact_whatsapp|cut:' ' }}" target="_blank" rel="noopener">{% trans "WhatsApp:" %} <bdi>{{ config.contact_whatsapp }}</bdi></a></li>
+          <li><span><bdi>{{ config.contact_address }}</bdi></span></li>
         </ul>
       </div>
     </div>
@@ -337,18 +362,37 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   });
 
   // ============ REVEAL ON SCROLL ============
-  var revealObserver = new IntersectionObserver(function(entries) {
-    entries.forEach(function(entry) {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('is-visible');
-        revealObserver.unobserve(entry.target);
-      }
+  // P1-16: `.reveal` is hidden by `html.js .reveal{opacity:0}`. If
+  // IntersectionObserver is missing (old browser, or blocked by an extension
+  // that patches window) or constructing it throws, that rule would keep every
+  // card at opacity:0 forever — invisible content for the whole page. Both
+  // failure modes must fall back to "everything visible".
+  var revealEls = document.querySelectorAll('.reveal');
+  function revealAll() {
+    Array.prototype.forEach.call(revealEls, function(el) {
+      el.classList.add('is-visible');
     });
-  }, { threshold: 0.08, rootMargin: '0px 0px -60px 0px' });
+  }
+  if (!('IntersectionObserver' in window)) {
+    revealAll();
+  } else {
+    try {
+      var revealObserver = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.08, rootMargin: '0px 0px -60px 0px' });
 
-  document.querySelectorAll('.reveal').forEach(function(el) {
-    revealObserver.observe(el);
-  });
+      Array.prototype.forEach.call(revealEls, function(el) {
+        revealObserver.observe(el);
+      });
+    } catch (err) {
+      revealAll();
+    }
+  }
 
   // ============ HERO STAGGER ANIMATION ============
   document.querySelectorAll('.hero-title .line, .hero-lede, .hero-actions, .hero-meta, .hero-stats > *').forEach(function(el, i) {
@@ -444,19 +488,12 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
       langMenu.classList.toggle('open');
     });
     langMenu.querySelectorAll('.lang-switch-option').forEach(function(link) {
-      link.addEventListener('click', function(e) {
-        e.preventDefault();
-        var code = this.getAttribute('data-code');
-        var currentPath = window.location.pathname;
-        // Extract the current language prefix if any (non-default languages only)
-        var langPattern = /^\/(fr|es|de|ru|ar)\//;
-        var cleanPath = currentPath.replace(langPattern, '/');
-        if (!cleanPath.startsWith('/')) cleanPath = '/' + cleanPath;
-        // Default language (en) uses no prefix; others get /code/ prefix
-        var newPath = (code === 'en') ? cleanPath : ('/' + code + cleanPath);
-        // Persist language preference in cookie for LocaleMiddleware
-        document.cookie = 'django_language=' + code + ';path=/;max-age=31536000;SameSite=Lax';
-        window.location.href = newPath;
+      link.addEventListener('click', function() {
+        // Progressive enhancement only: the anchor already carries the real
+        // localized URL (rendered server-side), so switching works with JS
+        // disabled, in a new tab, and for crawlers. JS just persists the
+        // choice so later unprefixed URLs keep the language.
+        document.cookie = 'django_language=' + this.getAttribute('data-code') + ';path=/;max-age=31536000;SameSite=Lax';
       });
     });
   });
@@ -528,7 +565,35 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
     // `return`, slides 2..n were permanently unreachable for users who have
     // "Reduce Motion" on — a WCAG 1.1.1 failure caused by the N-8 fix itself.
     // Reduced-motion only suppresses the cross-fade; see the CSS media query.
-    setInterval(next, interval);
+    // WCAG 2.2.2: autoplay is pausable — `.hero-autoplay-toggle` (unhidden
+    // below, because no JS means no rotation and nothing to pause).
+    let timer = null;
+    let userPaused = false;
+    const toggleBtn = document.querySelector('.hero-autoplay-toggle');
+
+    function startAuto() {
+      stopAuto();
+      if (!userPaused) timer = setInterval(next, interval);
+    }
+    function stopAuto() {
+      if (timer) { clearInterval(timer); timer = null; }
+    }
+    function syncToggle() {
+      if (!toggleBtn) return;
+      toggleBtn.hidden = false;
+      toggleBtn.classList.toggle('paused', userPaused);
+      toggleBtn.setAttribute('aria-pressed', userPaused ? 'true' : 'false');
+      toggleBtn.setAttribute('aria-label', userPaused ? 'Play slideshow' : 'Pause slideshow');
+    }
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', function () {
+        userPaused = !userPaused;
+        if (userPaused) { stopAuto(); } else { startAuto(); }
+        syncToggle();
+      });
+    }
+    syncToggle();
+    startAuto();
 
     // Warm the NEXT frame while the browser is idle, so the 1.2s cross-fade is
     // never played over an empty <img>. Still off the first-screen budget:

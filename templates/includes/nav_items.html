@@ -7,10 +7,18 @@ duplicate the link list in either place.
 
 `.nav-item-contact` is hidden on desktop (the styled `.nav-cta` button
 takes its place) and shown inside the mobile panel.
+
+P1-8: every link carries `aria-current` when its section is the one being
+viewed — `page` for the section index itself, `true` for a detail page inside
+that section (WCAG 3.2.3 "Current location" via the accessibility API; the
+visual equivalent is `.nav-links a.is-active`, which nothing sets today).
+Resolved from the URL name, so it also works on detail pages whose path has
+no nav entry of its own.
 {% endcomment %}
-<li><a href="{% url 'home' %}" data-nav="home">{% trans "Home" %}</a></li>
-<li><a href="{% url 'products' %}" data-nav="products">{% trans "Products" %}</a></li>
-<li><a href="{% url 'projects' %}" data-nav="projects">{% trans "Projects" %}</a></li>
-<li><a href="{% url 'news' %}" data-nav="news">{% trans "News" %}</a></li>
-<li><a href="{% url 'about' %}" data-nav="about">{% trans "About" %}</a></li>
-<li class="nav-item-contact"><a href="{% url 'contact' %}" data-nav="contact">{% trans "Contact" %}</a></li>
+{% firstof request.resolver_match.url_name "" as nav_name %}
+<li><a href="{% url 'home' %}" data-nav="home"{% if nav_name == 'home' %} aria-current="page"{% endif %}>{% trans "Home" %}</a></li>
+<li><a href="{% url 'products' %}" data-nav="products"{% if nav_name == 'products' %} aria-current="page"{% elif nav_name == 'product_detail' or nav_name == 'product_series' or nav_name == 'stadium_lighting' %} aria-current="true"{% endif %}>{% trans "Products" %}</a></li>
+<li><a href="{% url 'projects' %}" data-nav="projects"{% if nav_name == 'projects' %} aria-current="page"{% elif nav_name == 'project_detail' or nav_name == 'projects_football' or nav_name == 'projects_tennis' %} aria-current="true"{% endif %}>{% trans "Projects" %}</a></li>
+<li><a href="{% url 'news' %}" data-nav="news"{% if nav_name == 'news' %} aria-current="page"{% elif nav_name == 'news_detail' %} aria-current="true"{% endif %}>{% trans "News" %}</a></li>
+<li><a href="{% url 'about' %}" data-nav="about"{% if nav_name == 'about' %} aria-current="page"{% endif %}>{% trans "About" %}</a></li>
+<li class="nav-item-contact"><a href="{% url 'contact' %}" data-nav="contact"{% if nav_name == 'contact' %} aria-current="page"{% endif %}>{% trans "Contact" %}</a></li>

@@ -28,7 +28,16 @@
    copies would drop real weights and break /ru/ coverage. Leave them alone.
 
    Served from our own origin -> CSP font-src 'self', no third-party request,
-   GDPR-friendly. font-display: swap everywhere. */
+   GDPR-friendly. font-display: swap everywhere.
+
+   ARABIC (P1-15, 2026-12-13) — deliberate gap, do not "fix" by adding a face:
+   Inter has no Arabic glyphs, so /ar/ would need a second family. Shipping
+   Noto Naskh/Sans Arabic is ≈100+ KB per weight and would still mix with the
+   Latin Inter runs inside the same sentence. The decision is therefore to use
+   the PLATFORM Arabic face on Arabic pages (Segoe UI / Noto Naskh Arabic /
+   Geeza Pro), which also covers Latin — one family per line. The stack lives
+   in base.css under `html:lang(ar)`. If an Arabic webfont is ever added here,
+   remove that override in the same change or the two will fight. */
 
 @font-face {
   font-family: 'Inter';

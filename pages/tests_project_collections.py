@@ -71,8 +71,24 @@ class ProjectCollectionContentTests(TestCase):
                          % (url, response.status_code))
         return response.content.decode('utf-8')
 
+    @staticmethod
+    def _without_lang_switch(html):
+        """Drop the language menus before scraping content links.
+
+        2026-12-13: the switcher was changed to real hrefs (it used to be
+        ``href="#"`` + JS), so on ``/projects/football/`` its menu now emits
+        ``/fr/projects/football/`` … for the current page. A page-wide scrape
+        therefore reported the collection's own slug as a listed project. The
+        menu is navigation chrome, not collection content, so it is stripped
+        first — the assertion below still covers every content link on the
+        page, not a hand-picked container.
+        """
+        return re.sub(r'<div class="lang-switch-menu">.*?</div>', '', html,
+                      flags=re.S)
+
     def _slugs_on(self, html):
-        return set(re.findall(r'href="/projects/([a-z0-9-]+)/"', html))
+        return set(re.findall(r'href="/projects/([a-z0-9-]+)/"',
+                              self._without_lang_switch(html)))
 
     def test_football_collection_merges_both_football_enums(self):
         """FOOTBALL_FIELD alone would hide the only real stadium."""

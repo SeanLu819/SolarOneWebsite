@@ -35,21 +35,21 @@
         <source media="(max-width: 767px)" srcset="{% static 'images/hero-main-1-portrait.webp' %}" type="image/webp">
         <img src="{% static 'images/hero-main-1.webp' %}"
              srcset="{% static 'images/hero-main-1-1280.webp' %} 1280w, {% static 'images/hero-main-1.webp' %} 1920w"
-             sizes="(min-width: 1200px) 1920px, 1280px"
+             sizes="(min-width: 1200px) 1280px, 100vw"
              alt="LED sports stadium lighting" class="hero-slide active" fetchpriority="high" decoding="async">
       </picture>
       <picture>
         <source media="(max-width: 767px)" data-srcset="{% static 'images/hero-main-2-portrait.webp' %}" type="image/webp">
         <img data-src="{% static 'images/hero-main-2.webp' %}"
              data-srcset="{% static 'images/hero-main-2-1280.webp' %} 1280w, {% static 'images/hero-main-2.webp' %} 1920w"
-             sizes="(min-width: 1200px) 1920px, 1280px"
+             sizes="(min-width: 1200px) 1280px, 100vw"
              alt="Football field LED lighting" class="hero-slide" decoding="async">
       </picture>
       <picture>
         <source media="(max-width: 767px)" data-srcset="{% static 'images/hero-main-3-portrait.webp' %}" type="image/webp">
         <img data-src="{% static 'images/hero-main-3.webp' %}"
              data-srcset="{% static 'images/hero-main-3-1280.webp' %} 1280w, {% static 'images/hero-main-3.webp' %} 1920w"
-             sizes="(min-width: 1200px) 1920px, 1280px"
+             sizes="(min-width: 1200px) 1280px, 100vw"
              alt="Industrial LED high bay lighting" class="hero-slide" decoding="async">
       </picture>
     </div>
@@ -71,6 +71,13 @@
     <div class="hero-actions">
       <a href="{% url 'products' %}" class="btn-primary">{% trans "View Products" %}</a>
       <a href="{% url 'contact' %}" class="btn-ghost">{% trans "Contact Us" %}</a>
+      {# WCAG 2.2.2: the hero rotates every 5s, so it must be pausable. #}
+      <button class="hero-autoplay-toggle" type="button" aria-pressed="false" aria-label="Pause slideshow" hidden>
+        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+          <path class="icon-pause" d="M8 5h3v14H8zM13 5h3v14h-3z" fill="currentColor"/>
+          <path class="icon-play" d="M8 5l11 7-11 7z" fill="currentColor"/>
+        </svg>
+      </button>
     </div>
     <div class="hero-stats">
       <div class="hero-stat">

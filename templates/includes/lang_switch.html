@@ -1,4 +1,5 @@
 {% load i18n %}
+{% load seo_tags %}
 {% comment %}
 Language switcher — shared by the desktop nav and the mobile side panel.
 base.html's script binds to EVERY `.lang-switch`, so both instances work off one
@@ -20,7 +21,8 @@ both switchers automatically.
   <div class="lang-switch-menu">
     {% get_current_language as LANG_CODE %}
     {% for lang_code, lang_name in LANGUAGES %}
-    <a href="#" class="lang-switch-option{% if lang_code == LANG_CODE %} active{% endif %}" data-code="{{ lang_code }}">
+    {% lang_url lang_code as lang_href %}
+    <a href="{{ lang_href }}" class="lang-switch-option{% if lang_code == LANG_CODE %} active{% endif %}" data-code="{{ lang_code }}">
       {{ lang_name }}
     </a>
     {% endfor %}
@@ -35,7 +37,8 @@ both switchers automatically.
   <div class="lang-switch-menu">
     {% get_current_language as LANG_CODE %}
     {% for lang_code, lang_name in LANGUAGES %}
-    <a href="#" class="lang-switch-option{% if lang_code == LANG_CODE %} active{% endif %}" data-code="{{ lang_code }}">
+    {% lang_url lang_code as lang_href %}
+    <a href="{{ lang_href }}" class="lang-switch-option{% if lang_code == LANG_CODE %} active{% endif %}" data-code="{{ lang_code }}">
       {{ lang_name }}
     </a>
     {% endfor %}

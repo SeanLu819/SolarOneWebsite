@@ -5,7 +5,11 @@
     --ink:          #FFFFFF;
     --ink-soft:     #E4DFD7;
     --ink-mute:     #9C958B;
-    --ink-subtle:   #6E675E;
+    /* WCAG 1.4.3: the old #6E675E was 2.99:1 on --bg (2.78:1 on --bg-soft).
+       This value is 5.5:1 on --bg, 5.1:1 on --bg-soft and 4.6:1 on --bg-raised,
+       so the 9–11px micro labels that consume it clear 4.5:1 everywhere.
+       Guarded by ContrastTokenTests. */
+    --ink-subtle:   #9A948A;
     /* P0 单一色源: --accent-brand 是唯一原始色（admin SiteConfig.accent_color
        注入，默认 #0088FF；base.html 只允许注入这一个变量）。--accent 及全部派生
        token 一律由它推导 —— 任何层禁止再写死蓝色字面量，否则 admin 换色后
@@ -18,6 +22,12 @@
     --accent-soft:  rgba(16, 104, 201, 0.10);
     --accent-glow:  rgba(16, 104, 201, 0.22);
     --accent-deep:  #0E56A8;
+    /* Accent FOR TEXT on page backgrounds. --accent itself is a fill colour:
+       as small text on --bg it is only 3.05:1 (2.84:1 on --bg-soft), which
+       fails WCAG 1.4.3 for the 9–13px mono eyebrow labels. Fills/borders keep
+       --accent (white on --accent stays 5.46:1); text uses this lighter tint
+       (5.7:1 on --bg, 5.3:1 on --bg-soft, 4.9:1 on --bg-raised). */
+    --accent-text:  #5B9EE0;
     --success:      #22C55E;
     --info:         #38BDF8;
     --warning:      #F59E0B;
@@ -82,7 +92,9 @@
     --ink:          #111827;
     --ink-soft:     #374151;
     --ink-mute:     #6B7280;
-    --ink-subtle:   #9CA3AF;
+    /* WCAG 1.4.3: #9CA3AF was 2.37:1 on --bg and 2.18:1 on --bg-soft.
+       This value is 5.1:1 / 4.7:1 and 5.5:1 on the white raised surface. */
+    --ink-subtle:   #5F6A78;
     /* P0: light 主题 accent 必须从 brand 压暗派生。修复历史 bug —— admin 注入块
        曾直接写 `:root{--accent:…}`，与本块 specificity 相同且源序更靠后，会把
        这里的 light 覆盖冲掉 → 浅色模式也用深色主题亮蓝（对比度不足）。
@@ -90,6 +102,8 @@
        声明：@supports 块里的派生引用 var(--accent)，在 html 元素上自动解析为
        本值。 */
     --accent:       #0E56A8;
+    /* Light theme --accent already clears 4.5:1 as text (6.7:1 on --bg). */
+    --accent-text:  var(--accent);
     --accent-soft:  rgba(16, 104, 201, 0.08);
     --accent-glow:  rgba(16, 104, 201, 0.12);
     --success:      #16A34A;
@@ -113,9 +127,12 @@
       --accent-soft:  color-mix(in srgb, var(--accent), transparent 90%);
       --accent-glow:  color-mix(in srgb, var(--accent), transparent 78%);
       --accent-deep:  color-mix(in srgb, var(--accent), #000 25%);
+      /* Follows an admin brand change; light theme keeps plain --accent. */
+      --accent-text:  color-mix(in srgb, var(--accent), #fff 40%);
     }
     [data-theme="light"] {
       --accent:       color-mix(in srgb, var(--accent-brand, #1068C9), #000 22%);
+      --accent-text:  var(--accent);
       --accent-soft:  color-mix(in srgb, var(--accent), transparent 92%);
       --accent-glow:  color-mix(in srgb, var(--accent), transparent 88%);
     }
@@ -137,26 +154,10 @@
   [data-theme="light"] .hero-bg::after {
     background: transparent;
   }
-  [data-theme="light"] .hero-grid {
-    background-image:
-      linear-gradient(to right, rgba(0, 0, 0, 0.03) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(0, 0, 0, 0.03) 1px, transparent 1px);
-  }
-  [data-theme="light"] .hero-noise { opacity: 0.02; }
-  [data-theme="light"] .hero-corner-marks::before,
-  [data-theme="light"] .hero-corner-marks::after { border-color: var(--accent); opacity: 0.5; }
-  [data-theme="light"] .hero-field-glow {
-    background:
-      radial-gradient(ellipse 80% 50% at 50% 60%, rgba(16, 104, 201, 0.04) 0%, transparent 70%),
-      radial-gradient(ellipse 40% 30% at 30% 70%, rgba(16, 104, 201, 0.02) 0%, transparent 60%),
-      radial-gradient(ellipse 40% 30% at 70% 70%, rgba(16, 104, 201, 0.02) 0%, transparent 60%);
-  }
-  [data-theme="light"] .hero-field-lines {
-    border-color: rgba(16, 104, 201, 0.06);
-    border-top-color: rgba(16, 104, 201, 0.1);
-  }
-  [data-theme="light"] .hero-field-lines::before { background: rgba(16, 104, 201, 0.06); }
-  [data-theme="light"] .hero-field-lines::after { border-color: rgba(16, 104, 201, 0.05); }
+  /* P1-11: the light-theme overrides for .hero-grid / .hero-noise /
+     .hero-corner-marks / .hero-field-glow / .hero-field-lines are deleted with
+     their base rules (all of them were inside a `display:none !important`
+     block, so no light-theme value could ever apply). */
 
   /* Light theme footer */
   [data-theme="light"] footer {
@@ -263,7 +264,8 @@
   [dir="rtl"] .footer-grid { direction: rtl; }
   [dir="rtl"] .footer-bottom { flex-direction: row-reverse; }
   [dir="rtl"] .lang-switch-menu { right: auto; left: 0; }
-  [dir="rtl"] .hero-corner-marks { transform: scaleX(-1); }
+  /* P1-11: `[dir="rtl"] .hero-corner-marks { scaleX(-1) }` removed with its
+     (already display:none) base rule. */
   [dir="rtl"] .home-preview-card.reversed .home-preview-img { order: 1; }
   [dir="rtl"] .home-preview-card.reversed .home-preview-text { order: 2; }
 
@@ -308,7 +310,7 @@
     font-size: 11px;
     letter-spacing: 0.15em;
     text-transform: uppercase;
-    color: var(--accent);
+    color: var(--accent-text);
   }
   .home-preview-text h2 {
     font-family: var(--ff-display);
@@ -333,7 +335,7 @@
     font-weight: 500;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: var(--accent);
+    color: var(--accent-text);
     transition: gap 0.2s;
     margin-top: 4px;
   }
@@ -536,9 +538,12 @@
      nav links + 2 utility buttons, so 240px is plenty (longest word
      "Products" at 18px ≈ 75px). max-width: 72vw still caps it on very
      narrow devices.
-     Bottom padding uses env(safe-area-inset-bottom) — REQUIRES
-     `viewport-fit=cover` in the meta viewport tag, otherwise env() returns
-     0 and the bottom buttons get hidden under the iOS Home Indicator. */
+     Bottom padding uses `max(…, env(safe-area-inset-bottom, 0px))` — a floor,
+     NOT a dependency on `viewport-fit=cover`. base.html deliberately omits
+     that flag (N-27 v1.1.12, device-tested): iOS already avoids the Home
+     Indicator, and the 80px floor is what protects Android WebViews where
+     env() returns 0. (The old wording here claimed cover was REQUIRED, which
+     misled the 2026-12-13 audit into proposing it as a fix.) */
   .mobile-panel {
     position: fixed;
     top: 0; right: 0;
@@ -755,43 +760,7 @@
   @media (min-width: 768px) {
     .hero { min-height: 100vh; min-height: 100svh; } /* N-11: svh 跟随动态视口；100vh 为不支持 svh 的旧浏览器降级（成对，§6.8.3） */
   }
-  .hero-grid {
-    position: absolute; inset: 0;
-    background-image:
-      linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-    background-size: 64px 64px;
-    mask-image: radial-gradient(ellipse 70% 60% at 50% 45%, rgba(0,0,0,1), transparent 85%);
-    -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 45%, rgba(0,0,0,1), transparent 85%);
-  }
-  .hero-noise {
-    position: absolute; inset: 0;
-    opacity: 0.04;
-    background-image:
-      radial-gradient(circle at 1px 1px, #fff 1px, transparent 1px);
-    background-size: 3px 3px;
-  }
-  .hero-corner-marks {
-    position: absolute; inset: 0;
-    pointer-events: none;
-  }
-  .hero-corner-marks::before,
-  .hero-corner-marks::after {
-    content: ''; position: absolute;
-    width: 60px; height: 60px;
-    border: 1px solid var(--accent);
-    opacity: 0.6;
-  }
-  .hero-corner-marks::before {
-    top: 100px; left: 32px;
-    border-right: none; border-bottom: none;
-  }
-  .hero-corner-marks::after {
-    bottom: 60px; right: 32px;
-    border-left: none; border-top: none;
-  }
   @media (max-width: 767px) {
-    .hero-corner-marks::before, .hero-corner-marks::after { display: none; }
     .hero { padding: 92px 0 56px; min-height: 60svh; }
     /* N-23: the hero source is 16:9 but the mobile hero box is ~0.48 (measured
        810px tall on a 390px viewport), so object-fit:cover scales the image to
@@ -807,60 +776,14 @@
       mask-image: linear-gradient(to bottom, #000 0%, #000 58%, transparent 100%);
     }
   }
-  .hero-field-glow {
-    position: absolute; inset: 0;
-    background:
-      radial-gradient(ellipse 80% 50% at 50% 60%, rgba(0, 119, 237, 0.06) 0%, transparent 70%),
-      radial-gradient(ellipse 40% 30% at 30% 70%, rgba(0, 119, 237, 0.04) 0%, transparent 60%),
-      radial-gradient(ellipse 40% 30% at 70% 70%, rgba(0, 119, 237, 0.04) 0%, transparent 60%);
-    pointer-events: none;
-    z-index: 0;
-  }
-  .hero-field-lines {
-    position: absolute;
-    bottom: 0; left: 50%;
-    transform: translateX(-50%);
-    width: 90%;
-    max-width: 1100px;
-    height: 45%;
-    border: 1px solid rgba(0, 119, 237, 0.06);
-    border-top: 2px solid rgba(0, 119, 237, 0.12);
-    border-radius: 50% 50% 0 0 / 20% 20% 0 0;
-    pointer-events: none;
-    z-index: 0;
-  }
-  .hero-field-lines::before {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 10%; right: 10%;
-    height: 1px;
-    background: rgba(0, 119, 237, 0.08);
-  }
-  .hero-field-lines::after {
-    content: '';
-    position: absolute;
-    top: 30%;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 30%;
-    height: 40%;
-    border: 1px solid rgba(0, 119, 237, 0.06);
-    border-radius: 50%;
-  }
-
-  /* Hide decorative overlays so the hero background image is fully visible */
-  .hero-grid,
-  .hero-noise,
-  .hero-field-glow,
-  .hero-field-lines,
-  .hero-corner-marks,
-  .hero-field-lines::before,
-  .hero-field-lines::after,
-  .hero-corner-marks::before,
-  .hero-corner-marks::after {
-    display: none !important;
-  }
+  /* P1-11: the `.hero-grid` / `.hero-noise` / `.hero-corner-marks` /
+     `.hero-field-glow` / `.hero-field-lines` decorative layers (≈100 lines)
+     were already neutralised wholesale by the `display:none !important` block
+     that followed them — a hundred lines of CSS existing only to switch off
+     the hundred lines above. Both halves are deleted: the hero is the
+     background photograph, exactly as it has rendered since that override.
+     The empty wrappers in home.html are kept (they are zero-height now) so a
+     future decorative pass has an anchor to re-add styles against. */
 
   .hero-content {
     position: relative;
@@ -1067,27 +990,8 @@
   section { position: relative; padding: 80px 0; }
   @media (min-width: 768px) { section { padding: 120px 0; } }
   @media (min-width: 1200px) { section { padding: 140px 0; } } /* F7: 1024→1200，断点收敛 3 档 */
-  .section-label {
-    font-family: var(--ff-mono);
-    font-size: 11px;
-    color: var(--ink-mute);
-    letter-spacing: 0.28em;
-    text-transform: uppercase;
-    margin-bottom: 32px;
-    display: inline-flex;
-    align-items: center;
-    gap: 16px;
-  }
-  .section-label .num {
-    color: var(--accent);
-    font-weight: 600;
-  }
-  .section-label::before {
-    content: '';
-    width: 40px;
-    height: 1px;
-    background: var(--line-strong);
-  }
+  /* P1-11: `.section-label` / `.page-hero` deleted — no template has emitted
+     either class since the labels moved to `.section-accent-label` (below). */
   .section-title {
     font-family: var(--ff-display);
     font-size: var(--fs-section-title);
@@ -1103,12 +1007,6 @@
     line-height: 1.7;
     color: var(--ink-soft);
     max-width: 560px;
-  }
-
-  /* ============ PAGE HERO (sub-pages) ============ */
-  .page-hero {
-    background: var(--bg);
-    border-bottom: 1px solid var(--line);
   }
 
   /* ============ PRODUCTS ============ */
@@ -1245,7 +1143,7 @@
     font-size: 13px;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--accent);
+    color: var(--accent-text);
     margin-bottom: 8px;
   }
   :is(.stadium-faq, .project-faq) .detail-faq-title {
@@ -1355,7 +1253,12 @@
     .project-card {
       flex-direction: row;
       align-items: center;
-      height: 200px;
+      /* P2 #21: was a fixed `height: 200px`. The card now may carry a third
+         text block (Results), and `.project-card-body` clips with
+         `overflow: hidden` — a fixed height would silently cut the last line
+         instead of letting the row grow. min-height keeps the short cards at
+         the old 200px rhythm. */
+      min-height: 200px;
     }
   }
   .project-card:hover {
@@ -1462,7 +1365,7 @@
   .project-card-location {
     font-family: var(--ff-mono);
     font-size: 11px;
-    color: var(--accent);
+    color: var(--accent-text);
     letter-spacing: 0.12em;
     text-transform: uppercase;
     margin-bottom: 6px;
@@ -1494,22 +1397,13 @@
     overflow: hidden;
   }
   .project-card-results {
-    display: none;
-  }
-  .project-card-quote {
-    border-left: 2px solid var(--accent);
-    padding-left: 16px;
-    font-size: 14px;
-    line-height: 1.65;
+    /* P2 #21 (2026-12-13): no longer `display: none`. The line shares
+       `.project-card-desc`'s 2-line clamp (the template keeps both classes), so a
+       long "Results:" sentence cannot push the card past its neighbours; it is
+       only tinted brighter than the description so the payoff reads as the
+       takeaway. No physical side is styled → nothing to mirror in RTL. */
+    margin-top: 10px;
     color: var(--ink-soft);
-    font-style: italic;
-    margin-bottom: 8px;
-  }
-  .project-card-attribution {
-    font-family: var(--ff-mono);
-    font-size: 11px;
-    color: var(--ink-subtle);
-    letter-spacing: 0.05em;
   }
 
   /* ============ ABOUT / WHY SOLARONE ============ */
@@ -1518,55 +1412,9 @@
     border-top: 1px solid var(--line);
     border-bottom: 1px solid var(--line);
   }
-  .about-content {
-    max-width: 720px;
-  }
-  .about-text {
-    font-size: clamp(15px, 0.9375rem + 0.125vw, 16px);
-    line-height: 1.8;
-    color: var(--ink-soft);
-    margin-bottom: 64px;
-  }
-  @media (min-width: 768px) { .about-text { margin-bottom: 80px; } }
-  .about-stats {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 0;
-    border-top: 1px solid var(--line);
-    border-left: 1px solid var(--line);
-  }
-  @media (min-width: 768px) { .about-stats { grid-template-columns: repeat(4, 1fr); } }
-  .about-stat {
-    padding: 32px 20px;
-    border-right: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  @media (min-width: 768px) { .about-stat { padding: 40px 24px; } }
-  .about-stat-num {
-    font-family: var(--ff-display);
-    font-size: clamp(36px, 5vw, 56px);
-    font-weight: 700;
-    letter-spacing: -0.06em;
-    line-height: 0.92;
-    color: var(--ink);
-  }
-  .about-stat-num .plus { color: var(--accent); }
-  .about-stat-num .unit {
-    font-size: 0.45em;
-    font-weight: 500;
-    letter-spacing: -0.02em;
-  }
-  .about-stat-label {
-    font-family: var(--ff-mono);
-    font-size: 11px;
-    color: var(--ink-mute);
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    font-weight: 500;
-  }
+  /* P1-11: `.about-content` / `.about-text` / `.about-stats` / `.about-stat*`
+     deleted — about.html renders `.about-story-*` / `.about-stat-circle*`,
+     which live at the end of this file. */
 
   /* ============ CONTACT ============ */
   .contact-grid {
@@ -1578,73 +1426,10 @@
   @media (min-width: 768px) { .contact-grid { grid-template-columns: 1fr 1fr; gap: 64px; margin-top: 64px; } }
   @media (min-width: 1200px) { .contact-grid { margin-top: 80px; } } /* F7: 1024→1200 */
 
-  .contact-info-list {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-    margin-bottom: 32px;
-  }
-  .contact-info-item {
-    display: flex;
-    align-items: flex-start;
-    gap: 20px;
-    padding: 24px 0;
-    border-bottom: 1px solid var(--line);
-  }
-  .contact-info-icon {
-    width: 44px; height: 44px;
-    display: flex; align-items: center; justify-content: center;
-    border: 1px solid var(--line-strong);
-    flex-shrink: 0;
-    color: var(--accent);
-  }
-  .contact-info-icon svg { width: 20px; height: 20px; }
-  .contact-info-detail {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-  .contact-info-label {
-    font-family: var(--ff-mono);
-    font-size: 10px;
-    color: var(--ink-subtle);
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-  }
-  .contact-info-value {
-    font-size: 15px;
-    color: var(--ink);
-    font-weight: 500;
-    letter-spacing: -0.01em;
-  }
-  .contact-info-value a {
-    color: inherit;
-    transition: color 0.2s;
-  }
-  .contact-info-value a:hover { color: var(--accent); }
-
-  .contact-whatsapp {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    font-family: var(--ff-mono);
-    font-size: 12.5px;
-    font-weight: 500;
-    padding: 14px 24px;
-    background: #25D366;
-    color: #fff;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    transition: all 0.2s;
-    margin-top: 16px;
-  }
-  .contact-whatsapp:hover {
-    background: #20BD5A;
-    transform: translateY(-1px);
-    box-shadow: 0 12px 24px -12px rgba(37, 211, 102, 0.5);
-  }
-  .contact-whatsapp svg { width: 18px; height: 18px; }
+  /* P1-11: `.contact-info-list/-item/-icon/-detail/-label/-value` and
+     `.contact-whatsapp` deleted — the contact page moved to inline grid rows
+     in v1.10.x (contact.html). Nothing in templates/, JS or tests referenced
+     them; the leftover selectors were the biggest dead block in this file. */
 
   /* Contact form */
   .contact-form { display: flex; flex-direction: column; gap: 20px; }
@@ -1672,59 +1457,20 @@
   .contact-form-control[readonly] {
     border-color: var(--accent);
     background: var(--accent-soft);
-    color: var(--accent);
+    color: var(--accent-text);
   }
   .contact-form-textarea { resize: vertical; min-height: 100px; }
-  .form-group { display: flex; flex-direction: column; gap: 6px; }
-  .form-group label {
-    font-family: var(--ff-mono);
-    font-size: 10px;
-    color: var(--ink-subtle);
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-  }
-  .form-group input,
-  .form-group textarea {
-    width: 100%;
-    padding: 14px 16px;
-    background: var(--bg-soft);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-control);
-    color: var(--ink);
-    font-family: var(--ff-body);
-    font-size: 15px;
-    outline: none;
-    transition: border-color 0.2s, box-shadow 0.2s;
-  }
-  .form-group input::placeholder,
-  .form-group textarea::placeholder {
-    color: var(--ink-subtle);
-  }
-  .form-group input:focus,
-  .form-group textarea:focus {
+  /* P1-9: the control above declares `outline:none`, and on focus it only
+     shifted the border for 0.2s — invisible for keyboard users. The ring is
+     drawn on :focus-visible only (mouse clicks stay quiet) and sits *outside*
+     the border so it is not clipped by the 16px control padding.
+     P1-11: the parallel `.form-group*` / `.form-submit` / `.form-whatsapp-row`
+     styles are gone — contact.html has used `.contact-form-*` exclusively for
+     several releases, and the two sets had already drifted (16px vs 15px). */
+  .contact-form-control:focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
     border-color: var(--accent);
-    box-shadow: 0 0 0 3px var(--accent-glow);
-  }
-  .form-group textarea {
-    resize: vertical;
-    min-height: 120px;
-  }
-  /* N-1: font-size < 16px makes iOS Safari auto-zoom the page when an
-     input is focused (and it never zooms back out). Placed after the base
-     rule so the cascade keeps this as the effective value. */
-  .form-group input,
-  .form-group textarea { font-size: 16px; }
-  .form-submit {
-    align-self: flex-start;
-  }
-  .form-submit .btn-primary {
-    border-radius: var(--radius-control);
-  }
-  .form-whatsapp-row {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    margin-top: 8px;
   }
 
   /* ============ FOOTER ============ */
@@ -1852,7 +1598,7 @@
     font-weight: 600;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--accent);
+    color: var(--accent-text);
     margin-bottom: 18px;
     padding-bottom: 12px;
     border-bottom: 1px solid var(--line);
@@ -1884,7 +1630,7 @@
   }
   .sidebar-nav-parent:hover,
   .sidebar-nav-parent.active {
-    color: var(--accent);
+    color: var(--accent-text);
     background: var(--accent-soft);
     border-color: var(--accent);
     box-shadow: 0 0 0 3px var(--accent-glow);
@@ -1899,9 +1645,15 @@
     border-color: var(--accent);
   }
 
-  /* Level 2 — series / sport links */
+  /* Level 2 — series / sport links
+     P1-12: all indentation / accents below use LOGICAL properties. The sidebar
+     tree had no `[dir="rtl"]` override at all, so on /ar/ every indent, bullet
+     and guide line stayed on the physical left while the text ran from the
+     right — the tree read as if it belonged to another paragraph. Physical
+     values were top/right/bottom/left = 6/0/2/10 etc. */
   .sidebar-nav-children {
-    padding: 6px 0 2px 10px;
+    padding-block: 6px 2px;
+    padding-inline: 10px 0;
     display: flex;
     flex-direction: column;
     gap: 1px;
@@ -1910,7 +1662,8 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 4px 10px 4px 22px;
+    padding-block: 4px;
+    padding-inline: 22px 10px;
     font-family: var(--ff-body);
     font-size: 0.94rem;
     font-weight: 500;
@@ -1924,7 +1677,7 @@
   .sidebar-nav-child::before {
     content: '';
     position: absolute;
-    left: 8px;
+    inset-inline-start: 8px;
     top: 50%;
     transform: translateY(-50%);
     width: 0;
@@ -1943,7 +1696,7 @@
     transition: background 0.2s, width 0.2s;
   }
   .sidebar-nav-child:hover {
-    color: var(--accent);
+    color: var(--accent-text);
     background: rgba(255, 255, 255, 0.04);
   }
   [data-theme="light"] .sidebar-nav-child:hover {
@@ -1961,7 +1714,7 @@
   /* Toggle rows already have an arrow; skip the trailing dash */
   .sidebar-nav-child-toggle::after { display: none; }
   .sidebar-nav-child.active {
-    color: var(--accent);
+    color: var(--accent-text);
     font-weight: 600;
     background: rgba(255, 255, 255, 0.06);
   }
@@ -1970,16 +1723,26 @@
     background: color-mix(in srgb, var(--accent), transparent 94%);
   }
 
-  /* Level 3 — subseries links */
+  /* Level 3 — subseries links.
+     AGENTS §8: JS-only hiding must be gated behind html.js. The toggle lives in
+     base.html (`.sidebar-nav-toggle-arrow`), so an ungated `display:none` left
+     every collapsed sub-series unreachable without JS. Default = expanded; JS
+     adds nothing (html.js is set in <head>), the `.open` class only widens it. */
   .sidebar-nav-grandchildren {
-    padding: 5px 0 5px 30px;
-    display: none;
+    padding-block: 5px;
+    padding-inline: 30px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
     position: relative;
+  }
+  html.js .sidebar-nav-grandchildren:not(.open) {
+    display: none;
   }
   .sidebar-nav-grandchildren::before {
     content: '';
     position: absolute;
-    left: 16px;
+    inset-inline-start: 16px;
     top: 6px;
     bottom: 6px;
     width: 1px;
@@ -1995,7 +1758,8 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 4px 10px 4px 20px;
+    padding-block: 4px;
+    padding-inline: 20px 10px;
     font-family: var(--ff-body);
     font-size: 0.87rem;
     font-weight: 400;
@@ -2019,7 +1783,7 @@
     transition: background 0.15s, transform 0.15s;
   }
   .sidebar-nav-grandchild:hover {
-    color: var(--accent);
+    color: var(--accent-text);
     background: rgba(255, 255, 255, 0.04);
   }
   [data-theme="light"] .sidebar-nav-grandchild:hover {
@@ -2030,7 +1794,7 @@
     transform: scale(1.4);
   }
   .sidebar-nav-grandchild.active {
-    color: var(--accent);
+    color: var(--accent-text);
     font-weight: 600;
     background: rgba(255, 255, 255, 0.06);
   }
@@ -2066,6 +1830,13 @@
     transform: rotate(90deg);
     color: var(--accent);
   }
+  /* P1-12: the glyph is `›` (points right). In RTL the row reads right-to-left,
+     so collapsed must point left (scaleX mirror) and open must point down —
+     rotate after the mirror so the two transforms do not fight. */
+  [dir="rtl"] .sidebar-nav-toggle-arrow { transform: scaleX(-1); }
+  [dir="rtl"] .sidebar-nav-child-toggle.open .sidebar-nav-toggle-arrow {
+    transform: scaleX(-1) rotate(90deg);
+  }
   .sidebar-nav-child-toggle:hover .sidebar-nav-toggle-arrow {
     color: var(--accent);
   }
@@ -2087,7 +1858,7 @@
   }
   .sidebar-nav-all:hover,
   .sidebar-nav-all.active {
-    color: var(--accent);
+    color: var(--accent-text);
   }
 
   /* Default (desktop) sidebar layout — two-column grid. The inline
@@ -2168,13 +1939,13 @@
       font-size: 12px;
       letter-spacing: 0.15em;
       text-transform: uppercase;
-      color: var(--accent);
+      color: var(--accent-text);
     }
     .sidebar-toggle-label::after {
       content: "";
       width: 8px;
       height: 8px;
-      margin-left: auto;
+      margin-inline-start: auto; /* P1-12: was margin-left — chevron stayed on the wrong end in RTL */
       border-right: 2px solid currentColor;
       border-bottom: 2px solid currentColor;
       transform: rotate(45deg);
@@ -2213,8 +1984,6 @@
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; } /* N-8: CSS side; JS anchor scrolling checks the same media query */
     html.js .reveal { opacity: 1; transform: none; transition: none; }
-    .hero-field-lines::before,
-    .hero-field-lines::after { animation: none; }
     /* N-24: kill the cross-fade only — the rotation itself must keep running */
     .hero-slide { transition: none; }
   }
@@ -2247,7 +2016,7 @@
     font-size: 11px;
     letter-spacing: 0.15em;
     text-transform: uppercase;
-    color: var(--accent);
+    color: var(--accent-text);
     display: block;
     margin-bottom: 20px;
   }
@@ -2397,4 +2166,167 @@
   }
   @media (max-width: 767px) {
     .about-simple-steps { grid-template-columns: 1fr; }
+  }
+
+  /* ============ WCAG 2.2.2 — carousel pause / play ============ */
+  /* Both auto-rotating carousels ship a control: the home hero (5s) and the
+     gallery carousel (3–4s). The icons swap on `.paused`; the hero control is
+     hidden until JS reveals it (no JS = no rotation = nothing to pause). */
+  .hero-autoplay-toggle,
+  .ps-autoplay-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.38);
+    color: #fff;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .hero-autoplay-toggle:hover,
+  .ps-autoplay-toggle:hover {
+    background: rgba(0, 0, 0, 0.72);
+    border-color: #fff;
+  }
+  .hero-autoplay-toggle[hidden] { display: none; }
+  .ps-autoplay-toggle {
+    position: absolute;
+    z-index: 3;
+    right: 12px;
+    inset-inline-end: 12px;
+    bottom: 12px;
+  }
+  .hero-autoplay-toggle .icon-play,
+  .ps-autoplay-toggle .icon-play { display: none; }
+  .hero-autoplay-toggle.paused .icon-play,
+  .ps-autoplay-toggle.paused .icon-play { display: inline; }
+  .hero-autoplay-toggle.paused .icon-pause,
+  .ps-autoplay-toggle.paused .icon-pause { display: none; }
+
+  /* ============ P1-8: SKIP LINK ============ */
+  /* Visually hidden until focused, then pinned to the top-left of the viewport
+     above the fixed nav (z-index 100). `position:fixed` (not absolute) so it
+     stays visible even when the page is opened scrolled to an anchor. */
+  .skip-link {
+    position: fixed;
+    top: 8px;
+    inset-inline-start: 8px;
+    z-index: 200;
+    padding: 10px 16px;
+    border-radius: var(--radius-control);
+    background: var(--accent);
+    color: #fff;
+    font-family: var(--ff-mono);
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    transform: translateY(-200%);
+    transition: transform 0.15s ease;
+  }
+  .skip-link:focus {
+    transform: translateY(0);
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+  /* <main tabindex="-1"> receives programmatic focus from the skip link; it is
+     a landmark, not a control, so it must not draw a ring of its own. */
+  #main-content:focus { outline: none; }
+
+  /* ============ P1-9: GLOBAL FOCUS RING ============ */
+  /* One ring for every keyboard-focusable element. Declared flat (not inside a
+     media query) so the N-31 breakpoint whitelist is untouched, and last in the
+     file so it out-orders the `outline:none` resets above (`.contact-form-control`
+     etc.) that had no replacement ring — the audit's WCAG 2.4.7 failure.
+     :focus-visible (not :focus) keeps mouse clicks free of a ring. */
+  :focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+  }
+  /* The mobile drawer / panel sit on a dark scrim; the accent ring can fall
+     below 3:1 there, so they get the same white treatment as the skip link. */
+  .mobile-panel :focus-visible,
+  .nav :focus-visible {
+    outline-color: #fff;
+  }
+
+  /* ============ P1-15: ARABIC TYPE STRATEGY ============ */
+  /* Inter — the brand face self-hosted in fonts.css — ships latin / cyrillic /
+     greek / vietnamese subsets only, i.e. ZERO Arabic glyphs. On /ar/ the
+     Arabic text therefore fell back to the OS face while Latin model numbers
+     and digits stayed in Inter: two different x-heights and baselines in the
+     same line, and the numbers read as a different typeface.
+     Decision: do NOT ship an Arabic webfont (Noto Naskh Arabic subset ≈ 100+
+     KB and would still need a second weight for headings). Instead Arabic
+     pages resolve to the platform's own Arabic+Humnum family, which covers
+     Latin too, so a line is set in ONE face. `html:lang(ar)` is used rather
+     than `:lang(ar)` because the specificity must beat the admin `:root{
+     --ff-body: …}` block injected later in <head> by base.html. */
+  html:lang(ar) {
+    --ff-body: "Segoe UI", Tahoma, "Noto Naskh Arabic", "Noto Sans Arabic",
+               "Geeza Pro", "Arabic Typesetting", system-ui, sans-serif;
+    --ff-display: "Segoe UI", Tahoma, "Noto Naskh Arabic", "Noto Sans Arabic",
+                  "Geeza Pro", "Arabic Typesetting", system-ui, sans-serif;
+  }
+
+  /* ============ P2: BREADCRUMB TRAIL ============ */
+  /* Emitted by templates/includes/breadcrumb_jsonld.html, which also emits the
+     BreadcrumbList JSON-LD — one include, so the visible trail cannot drift
+     from the structured data (guard: BreadcrumbTrailTests compares them).
+     Deliberately NO @media here: flex-wrap + overflow-wrap already survive a
+     320px phone and a 45-character product name, and a new breakpoint would
+     have to be added to the N-31 whitelist for no benefit. */
+  .breadcrumb { margin-bottom: 20px; }
+  .breadcrumb-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-family: var(--ff-mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .breadcrumb-item {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    color: var(--ink-mute);
+  }
+  /* Generated separator: the glyph never enters the accessibility tree, so a
+     screen reader reads "Home, Products, FL6M" instead of "Home, greater than,
+     Products". RTL mirrors it in the rule below. */
+  .breadcrumb-item + .breadcrumb-item::before {
+    content: '\203A';
+    display: inline-block;
+    margin-inline-end: 8px;
+    color: var(--ink-subtle);
+  }
+  [dir="rtl"] .breadcrumb-item + .breadcrumb-item::before {
+    transform: scaleX(-1);
+  }
+  /* Arabic is a connected script: letter-spacing breaks the joins and
+     text-transform does nothing — both must be neutralised in RTL. */
+  [dir="rtl"] .breadcrumb-list {
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  .breadcrumb-item a {
+    color: var(--ink-mute);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .breadcrumb-item a:hover,
+  .breadcrumb-item a:focus-visible { color: var(--accent-text); }
+  .breadcrumb-item[aria-current="page"] {
+    color: var(--ink);
+    font-weight: 600;
   }

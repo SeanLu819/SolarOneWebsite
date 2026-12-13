@@ -18,6 +18,13 @@ NOTE: the legacy `/products/series/<slug>/` URL now 301-redirects to
 which renders `product_detail.html`. The old `product_series.html` template has
 been deleted; do not reintroduce a per-page copy of this script.
 
+A11y (2026-12-13):
+  * the arrow-key listener lives on the carousel, not on `document` — it used to
+    hijack ArrowLeft/Right for the whole page (the ordering table on the product
+    page is horizontally scrollable);
+  * `.ps-autoplay-toggle` pauses/stops autoplay (WCAG 2.2.2) and reduced-motion
+    now starts in the paused state instead of silently not starting.
+
 The `nonce` attribute must stay on the <script> tag itself for CSP.
 {% endcomment %}
 <script nonce="{{ request.csp_nonce }}">
@@ -29,12 +36,15 @@ The `nonce` attribute must stay on the <script> tag itself for CSP.
     const thumbs = carousel.parentElement.querySelectorAll('.ps-thumb');
     const prevBtn = carousel.querySelector('.ps-prev');
     const nextBtn = carousel.querySelector('.ps-next');
+    const toggleBtn = carousel.querySelector('.ps-autoplay-toggle');
     const interval = parseInt(carousel.dataset.interval, 10) || 3000;
 
     if (slides.length === 0) return;
     let current = 0;
     let timer = null;
     let resumeTimer = null;
+    let userPaused = !!(window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
     function show(index) {
       current = (index + slides.length) % slides.length;
@@ -47,7 +57,7 @@ The `nonce` attribute must stay on the <script> tag itself for CSP.
 
     function startAuto() {
       stopAuto();
-      if (slides.length > 1) {
+      if (slides.length > 1 && !userPaused) {
         timer = setInterval(next, interval);
       }
     }
@@ -55,33 +65,47 @@ The `nonce` attribute must stay on the <script> tag itself for CSP.
       if (timer) { clearInterval(timer); timer = null; }
     }
 
+    function syncToggle() {
+      if (!toggleBtn) return;
+      toggleBtn.classList.toggle('paused', userPaused);
+      toggleBtn.setAttribute('aria-pressed', userPaused ? 'true' : 'false');
+      toggleBtn.setAttribute('aria-label', userPaused ? 'Play slideshow' : 'Pause slideshow');
+    }
+
+    function setPaused(paused) {
+      userPaused = paused;
+      if (resumeTimer) { clearTimeout(resumeTimer); resumeTimer = null; }
+      if (paused) stopAuto(); else startAuto();
+      syncToggle();
+    }
+
     function handleUserSwitch(fn) {
       return function () {
         stopAuto();
         fn();
-        // Resume auto-play after user inactivity
+        // Resume auto-play after user inactivity, unless the user paused it
         if (resumeTimer) clearTimeout(resumeTimer);
-        resumeTimer = setTimeout(startAuto, 5000);
+        resumeTimer = setTimeout(function () { if (!userPaused) startAuto(); }, 5000);
       };
     }
 
     if (prevBtn) prevBtn.addEventListener('click', handleUserSwitch(prev));
     if (nextBtn) nextBtn.addEventListener('click', handleUserSwitch(next));
+    if (toggleBtn) toggleBtn.addEventListener('click', function () { setPaused(!userPaused); });
     thumbs.forEach((thumb) => {
       thumb.addEventListener('click', handleUserSwitch(() => {
         show(parseInt(thumb.dataset.index, 10));
       }));
     });
 
-    document.addEventListener('keydown', (e) => {
+    // Scoped to the carousel: only fires while one of its controls has focus,
+    // so page-level arrow keys (table scrolling etc.) keep working normally.
+    carousel.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowLeft') { handleUserSwitch(prev)(); }
       else if (e.key === 'ArrowRight') { handleUserSwitch(next)(); }
     });
 
-    // Start auto-play on page load
-    const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!prefersReducedMotion) {
-      startAuto();
-    }
+    syncToggle();
+    if (!userPaused) startAuto();
   })();
 </script>
