@@ -26,7 +26,7 @@ _CR_RE = re.compile(r'\r')
 
 @register.filter(name='descrub')
 def descrub(value):
-    """Strip the CJK section markers seeded into project prose.
+    """Strip the section markers seeded into project prose.
 
     ``scrub_project_markers`` keeps line breaks, so this composes with `nl2para`
     downstream. SafeString identity is preserved: content that arrives already
