@@ -31,6 +31,13 @@ PAGES = (
     ('/products/m-series/', '.detail-series-children-grid {'),
     ('/products/fl6m/', '.detail-ordering-table {'),
     ('/products/', '.product-card-specs {'),
+    # P1-10: these five templates still shipped their page CSS as a body-inline
+    # <style> — the exact first-paint flash this module exists to prevent.
+    ('/news/', '.news-chips {'),
+    ('/news/financial-street-forum-lighting-2026/', '.news-detail-title {'),
+    ('/projects/', '.project-card-link {'),
+    ('/projects/yuanshen-sports-centre-stadium/', '.project-citable {'),
+    ('/contact/', '.contact-grid {'),
 )
 
 

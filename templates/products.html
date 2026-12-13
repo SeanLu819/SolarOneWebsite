@@ -113,11 +113,11 @@
 {% endblock %}
 
 {% block content %}
-{% include "includes/breadcrumb_jsonld.html" with section="products" %}
-
 <!-- Products page with sidebar -->
 <section class="page-with-sidebar products-page-with-sidebar" style="padding: 100px 0 80px;">
   <div class="container">
+    {# P2: breadcrumb (JSON-LD + visible trail) sits inside the padded container — above it, the fixed nav covers it. #}
+    {% include "includes/breadcrumb_jsonld.html" with section="products" %}
     <div class="sidebar-layout">
 
       <!-- ===== LEFT SIDEBAR ===== -->

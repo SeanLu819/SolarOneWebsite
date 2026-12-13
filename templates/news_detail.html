@@ -10,9 +10,133 @@
 {% block og_type %}<meta property="og:type" content="article">{% endblock %}
 {% block og_image %}{% if article.social_image_url %}<meta property="og:image" content="{{ canonical_origin }}{{ article.social_image_url }}">{% else %}{{ block.super }}{% endif %}{% endblock %}
 
-{% block content %}
+{% block page_css %}
+<style nonce="{{ request.csp_nonce }}">
+  .news-detail { background: var(--bg); }
+  .news-detail-wrap { max-width: 880px; }
+  .news-detail-back {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--ff-mono); font-size: 12px; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--ink-mute);
+    text-decoration: none; margin-bottom: 36px; transition: color 0.2s;
+  }
+  .news-detail-back::before { content: '←'; }
+  .news-detail-back:hover { color: var(--accent); }
 
-{% include "includes/breadcrumb_jsonld.html" with section="news" leaf_name=article.title_t|escapejs leaf_url=request.path %}
+  .news-detail-meta {
+    display: flex; align-items: center; gap: 14px; margin-bottom: 16px;
+    font-family: var(--ff-mono); font-size: 15px; font-weight: 700;
+    letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  .news-detail-cat { color: var(--accent-text); font-weight: 700; }
+  .news-detail-date { color: var(--ink-mute); font-weight: 700; }
+
+  .news-detail-title {
+    font-family: var(--ff-display); font-weight: 500; color: var(--ink);
+    font-size: clamp(26px, 2.8vw, 34px); line-height: 1.15;
+    letter-spacing: -0.02em; margin-bottom: 14px;
+  }
+  .news-detail-summary {
+    font-size: 1.08rem; line-height: 1.55; color: var(--ink-soft);
+    margin-bottom: 18px;
+  }
+
+  /* Bento media grid: left large cell spans two rows, right column stacks the
+     remaining images. All cells fill via object-fit: cover so the whole block
+     stays compact on a single desktop screen. */
+  .news-detail-media {
+    display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr;
+    gap: 18px; margin: 0 0 28px 0;
+    max-height: min(520px, 60vh);
+  }
+  .news-detail-media-cell {
+    margin: 0; overflow: hidden;
+    border-radius: 14px; border: 1px solid var(--line);
+    background: var(--bg-raised);
+  }
+  .news-detail-media-cell--large { grid-row: 1 / 3; }
+  .news-detail-media-cell img {
+    display: block; width: 100%; height: 100%; object-fit: cover;
+  }
+
+  .news-detail-body {
+    font-size: 1rem; line-height: 1.65; color: var(--ink-soft);
+  }
+  .news-detail-body p { margin-bottom: 12px; }
+  .news-detail-body p:last-child { margin-bottom: 0; }
+
+  /*v1.10.4 in-body figures. Full column width for the first paragraph of body
+     flow (not the 2-col bento cell), so a chart sits with the claim it supports.
+
+     v1.10.8: 60% instead of 50% (editor asked for "about 120% of what it is
+     now"). The charts are drawn on a 1639px canvas with 8-13px type, so at 50%
+     of a 1216px column the labels landed at 3-5px and were unreadable. 60% is
+     what a reader can actually read while still reading as an illustration
+     rather than a full-bleed banner. `height: auto` keeps the intrinsic aspect
+     ratio, so both axes scale together. The hero
+     (`.news-detail-media-cell--large`) is the page's first image and keeps its
+     full-bleed cell — a separate rule, untouched here. The caption is centred
+     with the image, otherwise a left-aligned caption under a centred photo
+     reads as a misalignment bug. */
+  .news-detail-figure {
+    margin: 28px 0;
+  }
+  .news-detail-figure img {
+    display: block; width: 60%; height: auto;
+    margin-inline: auto;
+    border-radius: 10px;
+    background: var(--bg-soft);
+  }
+  .news-detail-figure figcaption {
+    margin-top: 10px; text-align: center;
+    font-family: var(--ff-mono); font-size: 12px; letter-spacing: 0.04em;
+    color: var(--ink-mute);
+  }
+
+  .news-related { margin-top: 56px; padding-top: 36px; border-top: 1px solid var(--line); }
+  .news-related-heading {
+    font-family: var(--ff-display); font-size: 1.4rem; font-weight: 600;
+    color: var(--ink); margin-bottom: 24px; letter-spacing: -0.01em;
+  }
+  .news-related-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+  .news-related-card {
+    display: flex; flex-direction: column; text-decoration: none; color: inherit;
+    background: var(--bg-soft); border: 1px solid var(--line);
+    border-radius: 12px; overflow: hidden;
+    transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+  }
+  .news-related-card:hover {
+    transform: translateY(-3px); border-color: var(--line-strong);
+    box-shadow: 0 16px 30px -18px rgba(0, 0, 0, 0.5);
+  }
+  .news-related-cover { aspect-ratio: 16 / 9; overflow: hidden; background: var(--bg-raised); }
+  .news-related-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .news-related-body { padding: 16px 18px 20px; }
+  .news-related-meta {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 8px;
+    font-family: var(--ff-mono); font-size: 10.5px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+  }
+  .news-related-cat { color: var(--accent-text); font-weight: 600; }
+  .news-related-date { color: var(--ink-mute); }
+  .news-related-card h3 {
+    font-size: 1rem; font-weight: 500; line-height: 1.35; color: var(--ink);
+  }
+  @media (max-width: 1199px) { .news-related-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 767px) {
+    .news-related-grid { grid-template-columns: 1fr; }
+    .news-detail { padding-top: 84px !important; }
+    .news-detail-media { grid-template-columns: 1fr; grid-template-rows: auto; max-height: none; }
+    .news-detail-media-cell--large { grid-row: auto; aspect-ratio: 16 / 9; }
+    .news-detail-media-cell { aspect-ratio: 16 / 9; }
+    /* Half of a ~360px content box is ~180px: a chart label would land at
+       2-3px. Below the phone breakpoint the figure gets its width back. */
+    .news-detail-figure img { width: 100%; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
 
 <script nonce="{{ request.csp_nonce }}" type="application/ld+json">
 {
@@ -31,6 +155,9 @@
 
 <section class="news-detail" style="padding: 100px 0 80px;">
   <div class="container">
+
+    {# P2: breadcrumb (JSON-LD + visible trail) sits inside the padded container — above it, the fixed nav covers it. #}
+    {% include "includes/breadcrumb_jsonld.html" with section="news" leaf_name=article.title_t leaf_url=request.path %}
 
     <a href="{% url 'news' %}" class="news-detail-back">{% trans "Back to all news" %}</a>
 
@@ -130,128 +257,5 @@
   </div>
 </section>
 
-<style nonce="{{ request.csp_nonce }}">
-  .news-detail { background: var(--bg); }
-  .news-detail-wrap { max-width: 880px; }
-  .news-detail-back {
-    display: inline-flex; align-items: center; gap: 8px;
-    font-family: var(--ff-mono); font-size: 12px; letter-spacing: 0.08em;
-    text-transform: uppercase; color: var(--ink-mute);
-    text-decoration: none; margin-bottom: 36px; transition: color 0.2s;
-  }
-  .news-detail-back::before { content: '←'; }
-  .news-detail-back:hover { color: var(--accent); }
-
-  .news-detail-meta {
-    display: flex; align-items: center; gap: 14px; margin-bottom: 16px;
-    font-family: var(--ff-mono); font-size: 15px; font-weight: 700;
-    letter-spacing: 0.08em; text-transform: uppercase;
-  }
-  .news-detail-cat { color: var(--accent); font-weight: 700; }
-  .news-detail-date { color: var(--ink-mute); font-weight: 700; }
-
-  .news-detail-title {
-    font-family: var(--ff-display); font-weight: 500; color: var(--ink);
-    font-size: clamp(26px, 2.8vw, 34px); line-height: 1.15;
-    letter-spacing: -0.02em; margin-bottom: 14px;
-  }
-  .news-detail-summary {
-    font-size: 1.08rem; line-height: 1.55; color: var(--ink-soft);
-    margin-bottom: 18px;
-  }
-
-  /* Bento media grid: left large cell spans two rows, right column stacks the
-     remaining images. All cells fill via object-fit: cover so the whole block
-     stays compact on a single desktop screen. */
-  .news-detail-media {
-    display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr;
-    gap: 18px; margin: 0 0 28px 0;
-    max-height: min(520px, 60vh);
-  }
-  .news-detail-media-cell {
-    margin: 0; overflow: hidden;
-    border-radius: 14px; border: 1px solid var(--line);
-    background: var(--bg-raised);
-  }
-  .news-detail-media-cell--large { grid-row: 1 / 3; }
-  .news-detail-media-cell img {
-    display: block; width: 100%; height: 100%; object-fit: cover;
-  }
-
-  .news-detail-body {
-    font-size: 1rem; line-height: 1.65; color: var(--ink-soft);
-  }
-  .news-detail-body p { margin-bottom: 12px; }
-  .news-detail-body p:last-child { margin-bottom: 0; }
-
-  /*v1.10.4 in-body figures. Full column width for the first paragraph of body
-     flow (not the 2-col bento cell), so a chart sits with the claim it supports.
-
-     v1.10.8: 60% instead of 50% (editor asked for "about 120% of what it is
-     now"). The charts are drawn on a 1639px canvas with 8-13px type, so at 50%
-     of a 1216px column the labels landed at 3-5px and were unreadable. 60% is
-     what a reader can actually read while still reading as an illustration
-     rather than a full-bleed banner. `height: auto` keeps the intrinsic aspect
-     ratio, so both axes scale together. The hero
-     (`.news-detail-media-cell--large`) is the page's first image and keeps its
-     full-bleed cell — a separate rule, untouched here. The caption is centred
-     with the image, otherwise a left-aligned caption under a centred photo
-     reads as a misalignment bug. */
-  .news-detail-figure {
-    margin: 28px 0;
-  }
-  .news-detail-figure img {
-    display: block; width: 60%; height: auto;
-    margin-inline: auto;
-    border-radius: 10px;
-    background: var(--bg-soft);
-  }
-  .news-detail-figure figcaption {
-    margin-top: 10px; text-align: center;
-    font-family: var(--ff-mono); font-size: 12px; letter-spacing: 0.04em;
-    color: var(--ink-mute);
-  }
-
-  .news-related { margin-top: 56px; padding-top: 36px; border-top: 1px solid var(--line); }
-  .news-related-heading {
-    font-family: var(--ff-display); font-size: 1.4rem; font-weight: 600;
-    color: var(--ink); margin-bottom: 24px; letter-spacing: -0.01em;
-  }
-  .news-related-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
-  .news-related-card {
-    display: flex; flex-direction: column; text-decoration: none; color: inherit;
-    background: var(--bg-soft); border: 1px solid var(--line);
-    border-radius: 12px; overflow: hidden;
-    transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
-  }
-  .news-related-card:hover {
-    transform: translateY(-3px); border-color: var(--line-strong);
-    box-shadow: 0 16px 30px -18px rgba(0, 0, 0, 0.5);
-  }
-  .news-related-cover { aspect-ratio: 16 / 9; overflow: hidden; background: var(--bg-raised); }
-  .news-related-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .news-related-body { padding: 16px 18px 20px; }
-  .news-related-meta {
-    display: flex; align-items: center; gap: 10px; margin-bottom: 8px;
-    font-family: var(--ff-mono); font-size: 10.5px;
-    letter-spacing: 0.1em; text-transform: uppercase;
-  }
-  .news-related-cat { color: var(--accent); font-weight: 600; }
-  .news-related-date { color: var(--ink-mute); }
-  .news-related-card h3 {
-    font-size: 1rem; font-weight: 500; line-height: 1.35; color: var(--ink);
-  }
-  @media (max-width: 1199px) { .news-related-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 767px) {
-    .news-related-grid { grid-template-columns: 1fr; }
-    .news-detail { padding-top: 84px !important; }
-    .news-detail-media { grid-template-columns: 1fr; grid-template-rows: auto; max-height: none; }
-    .news-detail-media-cell--large { grid-row: auto; aspect-ratio: 16 / 9; }
-    .news-detail-media-cell { aspect-ratio: 16 / 9; }
-    /* Half of a ~360px content box is ~180px: a chart label would land at
-       2-3px. Below the phone breakpoint the figure gets its width back. */
-    .news-detail-figure img { width: 100%; }
-  }
-</style>
 
 {% endblock %}

@@ -49,7 +49,9 @@ class ProjectToProductLinksTests(TestCase):
             self.assertNotIn('class="related-products"', content,
                              '%s rendered related products with no pick'
                              % proj.slug)
-            self.assertNotIn('related-product-card', content)
+            # P1-10：这段 CSS 现在随 page_css 进 <head>（无条件），所以断言要
+            # 落在「卡片元素」上，而不是类名任意出现一次。
+            self.assertNotIn('class="related-product-card"', content)
         finally:
             proj.delete()
 

@@ -185,7 +185,7 @@
     font-size: 13px;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--accent);
+    color: var(--accent-text);
     margin-bottom: 4px;
   }
   .detail-beam-angle-value {
@@ -239,7 +239,7 @@
     font-size: 13px;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--accent);
+    color: var(--accent-text);
     margin-bottom: 16px;
   }
   /* Dimension / beam-angle diagram dark-mode inversion: black background + white lines.
@@ -267,7 +267,7 @@
     font-size: 13px;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--accent);
+    color: var(--accent-text);
     margin-bottom: 16px;
   }
   .detail-energy-table-wrap {
@@ -317,7 +317,7 @@
     font-size: 13px;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--accent);
+    color: var(--accent-text);
     margin-bottom: 8px;
   }
   .detail-ordering-model {
@@ -616,7 +616,7 @@
   }
   .detail-btn-outline {
     background: transparent;
-    color: var(--accent);
+    color: var(--accent-text);
     border: 1.5px solid var(--accent);
   }
   .detail-btn-outline:hover {
@@ -718,7 +718,7 @@
     font-size: 13px;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--accent);
+    color: var(--accent-text);
     margin-bottom: 8px;
   }
   .detail-faq-title {
@@ -778,20 +778,18 @@
 {% endblock %}
 
 {% block content %}
-{% if product %}
-{% include "includes/breadcrumb_jsonld.html" with section="products" leaf_name=product.name_t|escapejs leaf_url=request.path %}
-{% endif %}
-
 <!-- Product detail page — full-width two-column layout -->
 <section class="page-with-sidebar" style="padding: 100px 0 80px;">
   <div class="container">
+    {# P2: breadcrumb (JSON-LD + visible trail) sits inside the padded container — above it, the fixed nav covers it. #}
+    {% if product %}{% include "includes/breadcrumb_jsonld.html" with section="products" leaf_name=product.name_t leaf_url=request.path %}{% endif %}
     <div class="sidebar-layout">
 
       <!-- ===== LEFT SIDEBAR ===== -->
       <input type="checkbox" id="sidebarToggle" class="sidebar-toggle-input">
       <label for="sidebarToggle" class="sidebar-toggle-label">{% trans "Filter / Categories" %}</label>
       <aside class="sidebar-nav">
-        <div class="sidebar-nav-header" style="font-family: var(--ff-mono); font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent); margin-bottom: 20px;">{% trans "Product Categories" %}</div>
+        <div class="sidebar-nav-header" style="font-family: var(--ff-mono); font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent-text); margin-bottom: 20px;">{% trans "Product Categories" %}</div>
         <nav class="sidebar-nav-list">
           {% for cat in product_categories %}
           <div class="sidebar-nav-group" style="margin-bottom: 3px;">
@@ -852,7 +850,7 @@
         </div>
         {% else %}
         <div class="detail-hero">
-          <span style="font-family: var(--ff-mono); font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent); display: block; margin-bottom: 12px;">{{ product.category_display }}</span>
+          <span style="font-family: var(--ff-mono); font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent-text); display: block; margin-bottom: 12px;">{{ product.category_display }}</span>
           <h1 class="section-title" style="margin-bottom: 16px;"><bdi>{{ product.name_t }}</bdi>{% if product.power %} <span class="section-title-power">{{ product.power }}</span>{% endif %}</h1>
         </div>
         {% endif %}
@@ -876,6 +874,13 @@
               </button>
               <button class="ps-carousel-arrow ps-next" type="button" aria-label="{% trans 'Next' %}">
                 <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              {# WCAG 2.2.2: auto-play must be pausable by the user. #}
+              <button class="ps-autoplay-toggle" type="button" aria-pressed="false" aria-label="Pause slideshow">
+                <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+                  <path class="icon-pause" d="M8 5h3v14H8zM13 5h3v14h-3z" fill="currentColor"/>
+                  <path class="icon-play" d="M8 5l11 7-11 7z" fill="currentColor"/>
+                </svg>
               </button>
               {% endif %}
             </div>
@@ -906,7 +911,11 @@
             <div class="detail-specs">
               {% for spec in product.specs %}
               <div class="detail-spec">
-                <span class="detail-spec-value">{{ spec.value }}</span>
+                {% comment %}P1-12: values are "2200 lux", "IP66",
+                   "VSP-4200W-9M-YP"… — pure Latin/number runs inside an RTL
+                   page get reorder-punctuated without isolation. Labels are
+                   translated text, values are not.{% endcomment %}
+                <span class="detail-spec-value"><bdi>{{ spec.value }}</bdi></span>
                 <span class="detail-spec-label">{{ spec.label }}</span>
               </div>
               {% endfor %}
@@ -957,7 +966,7 @@
                 {% for item in product.energy_data %}
                 <tr>
                   <th>{% trans item.label %}</th>
-                  <td>{{ item.value }}</td>
+                  <td><bdi>{{ item.value }}</bdi></td>
                 </tr>
                 {% endfor %}
               </tbody>
@@ -997,7 +1006,7 @@
               <tbody>
                 <tr>
                   {% for lines in product.ordering_cols %}
-                  <td>{% for line in lines %}{{ line }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</td>
+                  <td>{% for line in lines %}<bdi>{{ line }}</bdi>{% if not forloop.last %}<br>{% endif %}{% endfor %}</td>
                   {% endfor %}
                 </tr>
               </tbody>
@@ -1077,7 +1086,7 @@
             .related-projects { max-width: 1180px; margin: 64px auto 0; padding: 0 24px; }
             .related-projects-label { display: block; font-family: var(--ff-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-mute); margin-bottom: 18px; }
             .related-projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
-            .related-project-card { display: block; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; text-decoration: none; color: inherit; transition: transform .2s, border-color .2s; }
+            .related-project-card { display: block; background: var(--bg-raised); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; text-decoration: none; color: inherit; transition: transform .2s, border-color .2s; }
             .related-project-card:hover { transform: translateY(-3px); border-color: var(--accent); }
             .related-project-card img { width: 100%; height: 160px; object-fit: cover; display: block; }
             .related-project-name { display: block; padding: 14px 16px 2px; font-weight: 600; }

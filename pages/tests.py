@@ -824,11 +824,9 @@ class ResponsivePhase1Tests(TestCase):
             r'\.contact-form-control\s*\{[^}]*font-size:\s*16px',
             'Contact 表单控件必须保持 iOS 防自动放大的 16px 字号',
         )
-        # 通用兜底：base.css 中 .form-group 的 16px 覆盖规则仍在
-        self.assertRegex(
-            self.css,
-            r'\.form-group input,\s*\.form-group textarea\s*\{\s*font-size:\s*16px',
-        )
+        # P1-11: 并行的一套 `.form-group input/textarea` 死样式已删除（contact.html
+        # 早已只用 .contact-form-*）。防自动放大的契约现在只由上面那条承担。
+
 
     # ---- N-10: 全局长词换行保护 ----
     def test_n10_body_overflow_wrap_anywhere(self):
@@ -1156,6 +1154,9 @@ class ResponsiveIOSSafeAreaTests(TestCase):
         self.assertEqual(resp.status_code, 200)
         return resp.content.decode()
 
+    # P1-14 复核结论（2026-12-13）：审计报告建议补 viewport-fit=cover，但
+    # N-27（v1.1.12）已用真机改判并撤掉它 —— 由此维持「不加」的既有契约；
+    # 只把 base.css 里「REQUIRES cover」的误导性注释改正（见 .mobile-panel）。
     def test_viewport_meta_no_cover(self):
         # N-27 改判后：viewport-fit=cover **不应**存在——
         # 它会让桌面浏览器误判可视区、还会让 iOS 把 Home Indicator 区域
@@ -1464,8 +1465,10 @@ class ResponsivePhase2Tests(TestCase):
                             f'hero-main-{i}-1280.webp 不存在（N-4 桌面分档）')
             self.assertIn(f'hero-main-{i}-1280.webp', home,
                           f'home.html 第 {i} 张 hero 缺 1280w srcset 档')
-        # sizes 与 F7 三档一致
-        self.assertIn('sizes="(min-width: 1200px) 1920px, 1280px"', home)
+        # sizes 与 F7 三档一致。P1-13：原来的 `(min-width:1200px) 1920px, 1280px`
+        # 让 390px 手机也按 1280px 选图；改成「桌面 1280 / 其余 100vw」后浏览器
+        # 按真实视口宽度挑档（DPR≥1.5 时仍会自动升到 1920w）。
+        self.assertIn('sizes="(min-width: 1200px) 1280px, 100vw"', home)
 
     # ---- N-16: 滑动提示全局化 ----
     def test_scroll_hint_global_in_base_css(self):
@@ -3723,14 +3726,14 @@ class P2RadiusTokenTests(SimpleTestCase):
         self.assertIn('    --radius-control: 8px;', self.css)
 
     def test_shared_controls_use_radius_token(self):
+        # P1-11: `.form-group input/textarea` 与 `.form-submit .btn-primary` 是
+        # 无人使用的并行表单样式，已随死代码删除；仍在用的控件留在清单里。
         selectors = (
             '.theme-toggle',
             '.lang-switch-btn',
             '.lang-switch-menu',
             '.panel-actions .lang-switch-btn',
             '.contact-form-control',
-            r'.form-group input,\s*\.form-group textarea',
-            '.form-submit .btn-primary',
         )
         for selector in selectors:
             match = re.search(
@@ -4094,6 +4097,45 @@ class P3VisualReviewCoverageTests(SimpleTestCase):
                       '主题未生效必须记为问题（否则深浅两张图一模一样）')
         self.assertIn('return 1', self.src, '有问题时必须非零退出')
         self.assertIn('sys.exit(main())', self.src, '退出码必须真的传出去')
+
+    # ---- ④ 断点覆盖（P2）---------------------------------------------------
+    # visual_review 只跑 390/768/1280 时，导航切换点（1024/1025）与三列网格
+    # 切换点（1200）从来没有被看过一眼——而「汉堡在 1024 仍残留」「1025 的
+    # sticky 侧栏错位」这类缺陷恰好只存在于其中一个宽度。
+    def test_viewport_labels_match_viewports(self):
+        labels = [v[0] for v in self.module.VIEWPORTS]
+        self.assertEqual(len(labels), len(set(labels)),
+                         '视口标签不能重复（报告的截图键与文件名都用它）')
+        self.assertEqual(set(self.module.VIEWPORT_LABELS), set(labels),
+                         'VIEWPORT_LABELS 与 VIEWPORTS 必须一一对应，'
+                         '否则 _shot_grid 渲染时 KeyError')
+
+    def test_nav_switch_point_is_sampled_on_both_sides(self):
+        css = (Path(settings.BASE_DIR) / 'static' / 'css' / 'base.css').read_text(
+            encoding='utf-8')
+        self.assertIn('max-width: 1024px', css,
+                      'base.css 的汉堡断点变了 → 评审宽度要同步')
+        self.assertIn('min-width: 1025px', css,
+                      'base.css 的桌面导航断点变了 → 评审宽度要同步')
+        widths = {v[1] for v in self.module.VIEWPORTS}
+        self.assertTrue({1024, 1025} <= widths,
+                        '导航切换点两侧（1024 收汉堡 / 1025 全量）都必须截图')
+
+    def test_grid_breakpoint_is_sampled(self):
+        css = (Path(settings.BASE_DIR) / 'static' / 'css' / 'base.css').read_text(
+            encoding='utf-8')
+        self.assertIn('min-width: 1200px', css,
+                      'base.css 的三列网格断点变了 → 评审宽度要同步')
+        widths = {v[1] for v in self.module.VIEWPORTS}
+        self.assertIn(1200, widths, '网格升列断点必须有一档截图')
+
+    def test_reviewed_widths_are_the_three_layout_tiers_plus_switches(self):
+        """宽度集合必须仍然覆盖三档布局档位，避免补断点时把 1280 顶掉。"""
+        widths = {v[1] for v in self.module.VIEWPORTS}
+        self.assertTrue({390, 768, 1280} <= widths,
+                        '手机 / 平板 / 桌面三档不能因为补断点而丢失')
+        self.assertEqual(len(widths), len(self.module.VIEWPORTS),
+                        '视口宽度不能重复（--widths 过滤与截图文件名都会撞）')
 
 
 # ---------------------------------------------------------------------------
@@ -4522,8 +4564,9 @@ class NewsChipsAndCopyTests(TestCase):
         self.assertIsNotNone(nav, '分类 chips 整块没渲染出来')
         # Label 是 <a> 与计数 <span> 之间的文本节点；class 可能带 ` is-active`
         # 修饰符。href 与 class 属性在模板里分行书写 —— 模式必须容忍换行。
+        # P1-8 起选中态同时输出 aria-current，故 class 之后允许任意属性再接 `>`。
         return re.findall(
-            r'<a\s+href="([^"]*)"\s+class="news-chip([^"]*)"\s*>\s*([^<]*)<',
+            r'<a\s+href="([^"]*)"\s+class="news-chip([^"]*)"[^>]*>\s*([^<]*)<',
             nav.group(1), re.S,
         )
 
@@ -4707,8 +4750,16 @@ class NewsDetailPageTests(TestCase):
         self.assertIn('QA Related TitleXYZ', html, 'related 卡片没渲染')
         self.assertIn('href="/news/qa-other/"', html)
         self.assertIn('Case Studies', html, 'related 卡片缺分类徽章')
-        # 自己不出现在自己的 More news 里
-        self.assertNotIn('href="/news/qa-live/"', html)
+        # 自己不出现在自己的 More news 里。断言限定在 related 区块内：
+        # 语言切换器现在是真实链接（2026-12-13），全页扫 href 会命中它指向
+        # 当前页的 /news/qa-live/ 项，属于导航而非内容。
+        related = re.search(r'<div class="news-related-grid">(.*?)</section>',
+                            html, re.S)
+        self.assertIsNotNone(related, 'More news 区块没渲染')
+        self.assertEqual(
+            set(re.findall(r'href="(/news/[a-z0-9-]+/)"', related.group(1))),
+            {'/news/qa-other/'},
+            'related 卡片应只链到其它文章（自己不进 More news）')
 
 
 class NewsImageSyncTests(TestCase):
@@ -5351,12 +5402,10 @@ class JsonLdValidityTests(TestCase):
          '"headline": "{{ article.title_t|default:article.title|escapejs }}"', 1),
         ('news_detail.html',
          '"description": "{{ article.summary_t|default:article.summary|escapejs }}"', 1),
-        # Breadcrumb trails are array members too: the include passes an
-        # escaped leaf name so " translated titles cannot break BreadcrumbList.
-        ('news_detail.html', 'leaf_name=article.title_t|escapejs', 1),
-        ('product_detail.html', 'leaf_name=product.name_t|escapejs', 1),
-        ('product_overview.html', 'leaf_name=product.name_t|escapejs', 1),
-        ('project_detail.html', 'leaf_name=project.title_t|escapejs', 1),
+        # Breadcrumb trails are array members too. P2 (2026-12-13): the leaf name
+        # is now escaped INSIDE the include, at the JSON boundary, so the visible
+        # crumb can print the real title instead of \u-escapes. The four call
+        # sites are pinned by the loop below instead of by four tuples here.
         ('product_detail.html', '"name": "{{ product.name_t|escapejs }}"', 1),
         ('product_detail.html',
          '"description": "{{ product.description_t|default:\'\'|escapejs }}"', 1),
@@ -5399,6 +5448,27 @@ class JsonLdValidityTests(TestCase):
                 src.count(needle), want,
                 f'{name}: expected {want} x {needle!r}, found '
                 f'{src.count(needle)}')
+
+        # P2: the breadcrumb leaf is escaped once, inside the include. Asserting
+        # the single choke point (plus "call sites add no |escapejs") is stricter
+        # than counting the filter in four files — double escaping would emit
+        # literal \u002F sequences that still parse as JSON but read wrong.
+        inc_src = (settings.BASE_DIR / 'templates' / 'includes'
+                   / 'breadcrumb_jsonld.html').read_text(encoding='utf-8')
+        self.assertEqual(
+            inc_src.count('{% with leaf_escaped=leaf_name|escapejs %}'), 1,
+            'breadcrumb include 必须在 JSON 边界统一 escapejs')
+        self.assertEqual(inc_src.count('"name": "{{ leaf_escaped }}"'), 1)
+        for name in ('news_detail.html', 'product_detail.html',
+                     'product_overview.html', 'project_detail.html',
+                     'stadium_lighting.html'):
+            src = (settings.BASE_DIR / 'templates' / name).read_text(
+                encoding='utf-8')
+            line = next((l for l in src.splitlines()
+                         if 'breadcrumb_jsonld.html' in l), '')
+            self.assertIn('leaf_name=', line, f'{name}: 面包屑必须传 leaf_name')
+            self.assertNotIn('escapejs', line,
+                             f'{name}: escapejs 已移入 include，调用点再写会双重转义')
 
         # The template-built-array pattern must not come back.
         for name in ('product_detail.html', 'product_overview.html'):
@@ -5767,3 +5837,657 @@ class NewsGalleryTranslationExportTests(TestCase):
         self.assertEqual(len(entries), 1)
         self.assertNotIn('alt_translations', entries[0])
         self.assertNotIn('caption_translations', entries[0])
+
+
+class FrontendP0RegressionTests(SimpleTestCase):
+    """2026-12-13 前端盘点 P0 组守卫（docs/frontend-ux-perf-a11y-audit-2026-12-13.md）。
+
+    每条用例对应报告 §12 P0 表的一项：未定义 token、每秒变化的图片 URL、
+    无 JS 时不可见的三级目录、纯 JS 语言切换、对比度 token、表单标签与播报、
+    轮播键盘劫持 + WCAG 2.2.2 暂停控件。
+    """
+
+    BASE = Path(settings.BASE_DIR)
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.css = (cls.BASE / 'static/css/base.css').read_text(encoding='utf-8')
+
+    def _src(self, rel):
+        return (self.BASE / rel).read_text(encoding='utf-8')
+
+    # --- 1. --card 未定义 → 卡片透明 --------------------------------------
+    def test_related_cards_do_not_use_undefined_card_token(self):
+        for rel in ('templates/project_detail.html',
+                    'templates/product_detail.html'):
+            self.assertNotIn(
+                'var(--card)', self._src(rel),
+                f'{rel} 又用了 base.css 里不存在的 --card（卡片会变透明）')
+
+    # --- 2. 对比图 URL 不再带时间戳 ---------------------------------------
+    def test_compare_images_use_static_tag_without_timestamp(self):
+        src = self._src('templates/project_detail.html')
+        self.assertNotIn(
+            '{% now "U" %}', src,
+            '对比图 URL 又带上每秒变化的时间戳，CDN/浏览器缓存会全废')
+        for name in ('old-hid-lighting.webp', 'new-led-lighting.webp'):
+            self.assertIn(
+                "{% static 'images/projects/football-field-led-retrofit/"
+                + name + "' %}", src,
+                f'{name} 没走 {{% static %}}（绕开哈希映射与 immutable 缓存）')
+
+    # --- 3. 三级目录的 html.js 门控 ---------------------------------------
+    def test_level3_sidebar_visible_without_js(self):
+        block = re.search(
+            r'\.sidebar-nav-grandchildren \{(.*?)\}', self.css, re.S)
+        self.assertIsNotNone(block, '.sidebar-nav-grandchildren 规则缺失')
+        self.assertNotIn(
+            'display: none', block.group(1),
+            '三级目录默认 display:none 会让无 JS 用户永久看不到子系列链接')
+        self.assertIn(
+            'html.js .sidebar-nav-grandchildren:not(.open)', self.css,
+            '缺少 html.js 门控的折叠规则（AGENTS §8）')
+
+    # --- 4. 语言切换真实 href ---------------------------------------------
+    def test_language_switch_renders_real_hrefs(self):
+        src = self._src('templates/includes/lang_switch.html')
+        self.assertNotIn('href="#"', src,
+                         '语言切换又回到 href="#"（无 JS / 新标签 / 爬虫全失效）')
+        self.assertIn('{% lang_url lang_code as lang_href %}', src)
+        base = self._src('templates/base.html')
+        self.assertNotIn(
+            'window.location.href = newPath;', base,
+            '语言切换又改回 JS 拼路径跳转（应只做 cookie 增强）')
+
+    # --- 5. 对比度 token --------------------------------------------------
+    @staticmethod
+    def _rel_luminance(hex_color):
+        digits = hex_color.lstrip('#')
+        channels = [int(digits[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+        linear = [c / 12.92 if c <= 0.03928
+                  else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
+        return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+
+    def _contrast(self, fg, bg):
+        hi, lo = sorted(
+            (self._rel_luminance(fg), self._rel_luminance(bg)), reverse=True)
+        return (hi + 0.05) / (lo + 0.05)
+
+    def test_ink_subtle_passes_aa_on_every_surface(self):
+        values = re.findall(r'--ink-subtle:\s*(#[0-9A-Fa-f]{6})', self.css)
+        self.assertEqual(len(values), 2,
+                         '--ink-subtle 应只有 dark/light 两条定义')
+        surfaces = (
+            ('dark', ('#1F1E1C', '#262420', '#2E2B26')),
+            ('light', ('#F5F7FA', '#EBEEF3', '#FFFFFF')),
+        )
+        for (theme, bgs), token in zip(surfaces, values):
+            for bg in bgs:
+                self.assertGreaterEqual(
+                    round(self._contrast(token, bg), 2), 4.5,
+                    f'{theme} --ink-subtle {token} 在 {bg} 上不足 4.5:1')
+
+    def test_accent_text_token_passes_aa(self):
+        values = re.findall(r'--accent-text:\s*(#[0-9A-Fa-f]{6})', self.css)
+        self.assertTrue(values,
+                        '缺少 --accent-text token（微标签仍用 3.05:1 的 --accent）')
+        for bg in ('#1F1E1C', '#262420', '#2E2B26'):
+            self.assertGreaterEqual(
+                round(self._contrast(values[0], bg), 2), 4.5,
+                f'dark --accent-text 在 {bg} 上不足 4.5:1')
+        self.assertIn(
+            '--accent-text:  var(--accent);', self.css,
+            'light 主题的 --accent-text 必须回到 --accent（6.7:1 已达标）')
+
+    # --- 6. 联系表单 ------------------------------------------------------
+    def test_contact_form_labels_and_live_region(self):
+        src = self._src('templates/contact.html')
+        self.assertIn('for="formProduct"', src)
+        self.assertIn('id="formProduct"', src)
+        for autocomplete in ('name', 'email', 'tel'):
+            self.assertIn(f'autocomplete="{autocomplete}"', src,
+                          f'联系表单缺 autocomplete="{autocomplete}"')
+        self.assertIn('role="status" aria-live="polite"', src,
+                      '成功/失败提示没有 aria-live，读屏不会播报')
+
+    # --- 7. 轮播 ----------------------------------------------------------
+    def test_gallery_keyboard_listener_is_scoped_to_the_carousel(self):
+        src = self._src('templates/includes/carousel_js.html')
+        self.assertNotIn(
+            "document.addEventListener('keydown'", src,
+            '轮播又在 document 上劫持整页方向键')
+        self.assertIn("carousel.addEventListener('keydown'", src)
+
+    def test_every_autoplaying_carousel_has_a_pause_control(self):
+        for rel in ('templates/product_detail.html',
+                    'templates/product_overview.html',
+                    'templates/project_detail.html'):
+            self.assertIn('class="ps-autoplay-toggle"', self._src(rel),
+                          f'{rel} 的画廊没有暂停控件（WCAG 2.2.2）')
+        self.assertIn('class="hero-autoplay-toggle"',
+                      self._src('templates/home.html'),
+                      '首页 hero 轮播没有暂停控件（WCAG 2.2.2）')
+        self.assertIn('setPaused(!userPaused)',
+                      self._src('templates/includes/carousel_js.html'))
+
+
+class FrontendP0RenderedTests(TestCase):
+    """Above-the-template guards: the fixes must actually reach the HTML."""
+
+    def test_language_switcher_links_to_prefixed_urls(self):
+        resp = self.client.get('/', HTTP_HOST='localhost')
+        self.assertEqual(resp.status_code, 200)
+        html = resp.content.decode()
+        self.assertIn('href="/fr/"', html,
+                      '语言切换没有指向 /fr/ 的真实链接')
+        self.assertIn('href="/ar/"', html)
+
+    def test_contact_page_renders_accessible_form(self):
+        resp = self.client.get(reverse('contact'), HTTP_HOST='localhost')
+        self.assertEqual(resp.status_code, 200)
+        html = resp.content.decode()
+        self.assertIn('aria-live="polite"', html)
+        self.assertIn('autocomplete="email"', html)
+
+
+class FrontendP1StructureTests(TestCase):
+    """P1-8 / P1-13 / P1-14 — landmarks, current-page state, hero sizes.
+
+    报告 docs/frontend-ux-perf-a11y-audit-2026-12-13.md §12 P1 的守卫。
+    与 FrontendP0* 同一风格：能渲染的就断言渲染产物，只能看源码的断言源码。
+    """
+
+    PAGES = ('/', '/products/', '/projects/', '/news/', '/about/', '/contact/')
+
+    def _html(self, path):
+        resp = self.client.get(path, HTTP_HOST='localhost')
+        self.assertEqual(resp.status_code, 200, path)
+        return resp.content.decode()
+
+    # ---- P1-8: <main> 地标 ----
+    def test_every_page_has_exactly_one_main_landmark(self):
+        for path in self.PAGES:
+            body = self._html(path)
+            self.assertEqual(body.count('<main'), 1,
+                             f'{path}: <main> 缺失或重复，读屏无法跳转正文')
+            self.assertRegex(body, r'<main\s+id="main-content"\s+tabindex="-1"',
+                             f'{path}: <main> 必须可被 skip link 聚焦')
+
+    def test_skip_link_is_the_first_focusable_element(self):
+        body = self._html('/')
+        start = body.index('<body>')
+        first_anchor = body.index('<a ', start)
+        tag = body[first_anchor:first_anchor + 120]
+        self.assertTrue(tag.startswith('<a class="skip-link"'),
+                        'body 里第一个 <a> 必须是 skip link，否则键盘用户仍要先过导航')
+        self.assertIn('href="#main-content"', tag)
+
+    def test_main_wraps_content_but_not_header_or_footer(self):
+        body = self._html('/about/')
+        main_start = body.index('<main id="main-content"')
+        main_end = body.index('</main>')
+        self.assertGreater(body.index('</nav>'), -1)
+        self.assertLess(body.index('</nav>'), main_start,
+                        '<main> 不能包含主导航')
+        self.assertGreater(body.index('<footer>', main_end), main_end,
+                           '<footer> 必须在 <main> 之外')
+
+    # ---- P1-8: aria-current ----
+    def test_nav_marks_the_current_section(self):
+        cases = (
+            ('/', 'home', 'page'),
+            ('/products/', 'products', 'page'),
+            ('/products/fl6m/', 'products', 'true'),
+            ('/projects/', 'projects', 'page'),
+            ('/news/', 'news', 'page'),
+            ('/about/', 'about', 'page'),
+            ('/contact/', 'contact', 'page'),
+        )
+        for path, slug, value in cases:
+            body = self._html(path)
+            needle = f'data-nav="{slug}" aria-current="{value}"'
+            self.assertIn(needle, body,
+                          f'{path}: 导航没标记当前栏（期望 {needle}）')
+
+    def test_project_detail_marks_projects_as_true(self):
+        body = self._html('/projects/yuanshen-sports-centre-stadium/')
+        self.assertIn('data-nav="projects" aria-current="true"', body)
+        self.assertNotIn('data-nav="projects" aria-current="page"', body)
+
+    def test_news_chip_marks_the_active_filter(self):
+        body = self._html('/news/')
+        self.assertRegex(body, r'class="news-chip is-active"[^>]*aria-current="page"')
+
+    def test_pagination_marks_the_current_page(self):
+        src = (Path(settings.BASE_DIR, 'templates', 'projects.html')
+               .read_text(encoding='utf-8'))
+        self.assertIn('class="pagination-current" aria-current="page"', src)
+
+    # ---- P1-13 / P1-14 ----
+    def test_hero_sizes_do_not_over_request_mobile_bytes(self):
+        home = (Path(settings.BASE_DIR, 'templates', 'home.html')
+                .read_text(encoding='utf-8'))
+        self.assertEqual(
+            home.count('sizes="(min-width: 1200px) 1280px, 100vw"'), 3,
+            '三张 hero 图的 sizes 必须一致，且手机端不再声明 1280px')
+        self.assertNotIn('1920px, 1280px', home)
+
+    # P1-14（viewport-fit=cover）经复核不实施：与 N-27（v1.1.12）的真机结论
+    # 冲突，见 ResponsiveIOSSafeAreaTests。只修正了 base.css 里那条误导性注释。
+
+
+class FrontendP1CssGuardsTests(SimpleTestCase):
+    """P1-9 / P1-11 / P1-12 / P1-15 / P1-16 — CSS 与脚本层契约。"""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.css = Path(settings.BASE_DIR, 'static', 'css', 'base.css').read_text(
+            encoding='utf-8')
+        cls.base = Path(settings.BASE_DIR, 'templates', 'base.html').read_text(
+            encoding='utf-8')
+
+    @staticmethod
+    def _src(rel):
+        return Path(settings.BASE_DIR, rel).read_text(encoding='utf-8')
+
+    # ---- P1-9: 全局焦点环 ----
+    def test_global_focus_ring_is_declared(self):
+        self.assertRegex(
+            self.css,
+            r':focus-visible\s*\{[^}]*outline:\s*2px solid var\(--accent-text\)',
+            '缺少全局 :focus-visible 焦点环（WCAG 2.4.7）')
+
+    def test_contact_control_has_a_visible_focus_ring(self):
+        self.assertRegex(
+            self.css,
+            r'\.contact-form-control:focus-visible\s*\{[^}]*outline:\s*2px',
+            '.contact-form-control 仍只有边框变色，没有焦点环')
+
+    def test_focus_ring_beats_the_outline_resets(self):
+        """`outline:none` 若排在焦点环之后且同特异性会把它压掉。"""
+        ring_at = self.css.index('\n  :focus-visible {')
+        reset_at = self.css.index('.contact-form-control {')
+        self.assertLess(reset_at, ring_at,
+                        '.contact-form-control 的 outline:none 出现在全局焦点环之后')
+
+    # ---- P1-11: 死代码 ----
+    def test_dead_selectors_are_deleted(self):
+        # 注释里会提到被删的选择器（说明为什么删），所以先剥掉 /* … */ 再断言。
+        css = re.sub(r'/\*.*?\*/', '', self.css, flags=re.DOTALL)
+        for selector in ('.section-label', '.page-hero', '.contact-info-item',
+                         '.contact-info-value', '.contact-whatsapp',
+                         '.form-group', '.form-submit', '.form-whatsapp-row',
+                         '.project-card-quote', '.project-card-attribution',
+                         '.about-content', '.about-text', '.about-stats',
+                         '.about-stat-num', '.hero-grid', '.hero-field-glow',
+                         '.hero-noise', '.hero-corner-marks'):
+            self.assertNotIn(selector, css,
+                             f'{selector} 是无人引用的死样式，应已删除')
+
+    def test_project_card_results_are_surfaced_not_hidden(self):
+        """P2 #21（方案 A）：Results 显形，不再 `display:none` 静默隐藏。
+
+        P1 只删死代码，当时刻意保留这条真实行为；本轮用户拍板「显示出来」，
+        契约反转 —— 旧断言（要求 `.project-card-results {` 存在）随之改写。
+        """
+        css = re.sub(r'/\*.*?\*/', '', self.css, flags=re.DOTALL)
+        block = re.search(r'\.project-card-results\s*\{([^}]*)\}', css)
+        self.assertIsNotNone(block, '.project-card-results 规则丢失')
+        decl = re.sub(r'\s+', '', block.group(1))
+        self.assertNotIn('display:none', decl,
+                         'Results 不能再用 display:none 隐藏')
+        self.assertIn('margin-top:10px', decl,
+                      '结果行要与描述留出间距（原来写在内联 style 里）')
+        self.assertIn('class="project-card-desc project-card-results"',
+                      self._src('templates/projects.html'),
+                      '两个类都要留：2 行截断来自 .project-card-desc')
+
+    def test_critical_css_no_longer_ships_a_dead_footer_rule(self):
+        crit = self.base.split('id="critical-css"', 1)[1].split('</style>', 1)[0]
+        self.assertNotIn('.footer{', crit)
+        self.assertNotIn('.footer {', crit)
+
+    # ---- P1-12: RTL 补齐 ----
+    def test_sidebar_tree_uses_logical_properties(self):
+        start = self.css.index('.sidebar-nav-children {')
+        end = self.css.index('.sidebar-nav-all {')
+        block = self.css[start:end]
+        self.assertIn('padding-inline:', block)
+        self.assertIn('inset-inline-start:', block)
+        self.assertNotIn('padding-left', block)
+        self.assertNotRegex(block, r'\bleft:\s*\d')
+
+    def test_collapse_arrow_is_mirrored_in_rtl(self):
+        self.assertIn('[dir="rtl"] .sidebar-nav-toggle-arrow { transform: scaleX(-1); }',
+                      self.css)
+        self.assertIn('[dir="rtl"] .sidebar-nav-child-toggle.open .sidebar-nav-toggle-arrow',
+                      self.css)
+
+    def test_footer_contact_details_are_isolated(self):
+        for needle in ('<bdi>{{ config.contact_email }}</bdi>',
+                       '<bdi>{{ config.contact_phone_1 }}</bdi>',
+                       '<bdi>{{ config.contact_whatsapp }}</bdi>',
+                       '<bdi>{{ config.contact_address }}</bdi>'):
+            self.assertIn(needle, self.base)
+
+    def test_project_detail_headings_are_isolated(self):
+        src = self._src('templates/project_detail.html')
+        self.assertIn('<bdi>{{ project.title_t }}</bdi>', src)
+        self.assertIn('<bdi>{{ project.location_t }}</bdi>', src)
+
+    def test_product_spec_and_table_values_are_isolated(self):
+        src = self._src('templates/product_detail.html')
+        self.assertIn('<span class="detail-spec-value"><bdi>{{ spec.value }}</bdi></span>', src)
+        self.assertIn('<td><bdi>{{ item.value }}</bdi></td>', src)
+        self.assertIn('<bdi>{{ line }}</bdi>', src)
+
+    def test_citable_rule_is_direction_aware(self):
+        src = self._src('templates/project_detail.html')
+        self.assertIn('border-inline-start: 2px solid var(--accent);', src)
+        self.assertNotIn('border-left: 2px solid var(--accent);', src)
+
+    # ---- P1-15: 阿语字体策略 ----
+    def test_arabic_uses_a_documented_system_stack(self):
+        self.assertIn('html:lang(ar) {', self.css)
+        self.assertIn('Noto Naskh Arabic', self.css)
+        self.assertIn('ARABIC (P1-15', self._src('static/css/fonts.css'))
+
+    # ---- P1-16: reveal 兜底 ----
+    def test_reveal_falls_back_when_io_is_missing(self):
+        self.assertIn("'IntersectionObserver' in window", self.base)
+        self.assertIn('revealAll', self.base)
+        self.assertIn('catch (err)', self.base)
+
+
+class BreadcrumbTrailTests(TestCase):
+    """P2：可见面包屑与 BreadcrumbList JSON-LD 同源、同层级、同文案。
+
+    两者由同一个 include（templates/includes/breadcrumb_jsonld.html）产出，
+    所以「一致」不是靠自觉，而是靠结构；下面仍逐页解析比对，防的是有人把
+    可见轨迹挪到另一个模板里、或改成另一套 label。
+    """
+
+    PAGES = (
+        '/products/',
+        '/products/fl6m/',
+        '/projects/',
+        '/projects/chunan-velodrome/',
+        '/news/',
+        '/news/low-cct-high-cri-high-mast-led-retrofit/',
+        '/stadium-lighting/',
+    )
+    TRAIL_RE = re.compile(r'<nav class="breadcrumb".*?</nav>', re.S)
+    ITEM_RE = re.compile(r'<li class="breadcrumb-item"[^>]*>(.*?)</li>', re.S)
+    JSONLD_RE = re.compile(
+        r'<script[^>]*type="application/ld\+json"[^>]*>(.*?)</script>', re.S)
+
+    def _html(self, path):
+        resp = self.client.get(path, HTTP_HOST='localhost')
+        self.assertEqual(resp.status_code, 200, path)
+        return resp.content.decode()
+
+    @staticmethod
+    def _text(fragment):
+        import html as html_lib
+        return html_lib.unescape(re.sub(r'<[^>]+>', '', fragment)).strip()
+
+    def _visible(self, body, path=''):
+        block = self.TRAIL_RE.search(body)
+        self.assertIsNotNone(block, f'{path}: 缺少可见面包屑 <nav class="breadcrumb">')
+        return [self._text(x) for x in self.ITEM_RE.findall(block.group(0))]
+
+    def _jsonld(self, body, path=''):
+        for raw in self.JSONLD_RE.findall(body):
+            try:
+                data = json.loads(raw)
+            except ValueError:
+                continue
+            if isinstance(data, dict) and data.get('@type') == 'BreadcrumbList':
+                return data
+        self.fail(f'{path}: 缺少 BreadcrumbList JSON-LD')
+
+    # ---- 存在性 ----
+    def test_every_breadcrumb_page_renders_a_visible_trail(self):
+        for path in self.PAGES:
+            names = self._visible(self._html(path), path)
+            self.assertIn(len(names), (2, 3),
+                          f'{path}: 面包屑层级应为 2 级（列表页）或 3 级（详情页），实际 {names}')
+
+    def test_detail_pages_end_on_the_current_leaf(self):
+        for path in ('/products/fl6m/', '/projects/chunan-velodrome/'):
+            body = self._html(path)
+            nav = self.TRAIL_RE.search(body).group(0)
+            self.assertRegex(nav, r'<li class="breadcrumb-item" aria-current="page">',
+                             f'{path}: 末级必须标记 aria-current="page"')
+            self.assertIn('<bdi>', nav, f'{path}: 末级文案必须隔离（RTL 回读）')
+
+    def test_listing_pages_mark_the_section_as_current(self):
+        for path in ('/products/', '/projects/', '/news/'):
+            nav = self.TRAIL_RE.search(self._html(path)).group(0)
+            self.assertIn('aria-current="page"', nav,
+                          f'{path}: 列表页应把当前栏目标为 aria-current="page"')
+
+    # ---- 与 JSON-LD 同层级 ----
+    def test_visible_trail_matches_jsonld_hierarchy(self):
+        for path in self.PAGES:
+            body = self._html(path)
+            names = self._visible(body, path)
+            data = self._jsonld(body, path)
+            items = data['itemListElement']
+            self.assertEqual([it['name'] for it in items], names,
+                             f'{path}: 可见面包屑与 JSON-LD 的名称/顺序不一致')
+            self.assertEqual([it['position'] for it in items],
+                             list(range(1, len(names) + 1)),
+                             f'{path}: JSON-LD position 必须连续从 1 开始')
+            # `@id` = canonical_origin + 当前路径 + #breadcrumb，与 @id 比较可见轨迹：
+            # 两边必须用同一个 origin（audit §4 #1：曾出现一页两个 origin）。
+            origin = data['@id'][: -len(f'{path}#breadcrumb')]
+            self.assertEqual(items[0]['item'], f'{origin}/',
+                             f'{path}: 第 1 级必须指回同一 origin 的根')
+            self.assertTrue(items[-1]['item'].startswith(origin),
+                            f'{path}: 末级 URL 落在了另一个 origin 上')
+
+    # ---- 六语本地化 ----
+    def test_trail_is_localised_and_never_falls_back_to_english(self):
+        from django.utils import translation
+
+        for lang in ('fr', 'es', 'de', 'ru', 'ar'):
+            with translation.override(lang):
+                expected_home = translation.gettext('Home')
+                expected_products = translation.gettext('Products')
+            self.assertNotEqual(expected_home, 'Home', f'{lang}: Home 缺译')
+            self.assertNotEqual(expected_products, 'Products',
+                                f'{lang}: Products 缺译')
+            names = self._visible(self._html(f'/{lang}/products/'), lang)
+            self.assertEqual(names[0], expected_home,
+                             f'{lang}: 根级面包屑回落成了英文')
+            self.assertEqual(names[1], expected_products,
+                             f'{lang}: 栏目级面包屑回落成了英文')
+
+    def test_arabic_trail_is_isolated_and_mirrored(self):
+        body = self._html('/ar/products/fl6m/')
+        self.assertIn('dir="rtl"', body)
+        nav = self.TRAIL_RE.search(body).group(0)
+        self.assertIn('<bdi>', nav, 'RTL 下末级型号/名称必须隔离')
+        css = (Path(settings.BASE_DIR, 'static', 'css', 'base.css')
+               .read_text(encoding='utf-8'))
+        self.assertIn('[dir="rtl"] .breadcrumb-item + .breadcrumb-item::before', css,
+                      'RTL 下分隔符必须镜像，否则箭头指向反方向')
+        self.assertIn('[dir="rtl"] .breadcrumb-list', css,
+                      '阿语连写字体不能被 letter-spacing 拆开')
+
+    # ---- 断点与移动端 ----
+    def test_trail_adds_no_new_media_query(self):
+        css = (Path(settings.BASE_DIR, 'static', 'css', 'base.css')
+               .read_text(encoding='utf-8'))
+        start = css.index('.breadcrumb {')
+        block = css[start:css.index('.breadcrumb-item[aria-current="page"]')]
+        self.assertNotIn('@media', block,
+                         '面包屑不许新增断点（N-31 白名单只认 767/768/1024/1025/1199/1200）')
+        self.assertIn('flex-wrap: wrap', block,
+                      '窄屏必须换行而不是撑破布局')
+        self.assertIn('overflow-wrap: anywhere', block,
+                      '长型号必须可断行，否则移动端会横向溢出')
+
+
+class ProjectCardResultsTests(TestCase):
+    """P2 #21（方案 A）：项目列表卡的 “Results:” 行显形。
+
+    三条契约：
+      ① 有 results 的项目 → 卡片上真能看到这行字（不是被 CSS 藏起来，也不是空壳）
+      ② 没有 results 的项目（seed 里 5 个英文为空）→ 整块不渲染，“Results:” 不露头
+      ③ 缺译文时用英文兜底，而不是渲染成空的 “Results:”
+
+    隐藏这件事已经改回来了：`display:none` 会让同一份数据在列表页看不见、
+    在详情页看得见，属于「静默丢内容」。
+    """
+
+    CARD_RE = re.compile(
+        r'<a href="[^"]*?/projects/(?P<slug>[^/"]+)/"[^>]*'
+        r'class="project-card reveal"[^>]*>(?P<body>.*?)</a>', re.S)
+    RESULTS_BLOCK_RE = re.compile(
+        r'<p class="project-card-desc project-card-results">(?P<inner>.*?)</p>', re.S)
+    TAG_RE = re.compile(r'<[^>]+>')
+
+    def setUp(self):
+        # 列表是进程级缓存（enrich._enriched_projects_cache）。不清的话，别的
+        # 测试类先跑留下的快照里没有本类新建的项目 → 断言会「找不到卡片」。
+        from pages.views.enrich import _enriched_projects_cache
+        _enriched_projects_cache.clear()
+
+    # ---- helpers ---------------------------------------------------------
+    def _page(self, path):
+        resp = self.client.get(path, HTTP_HOST='localhost')
+        self.assertEqual(resp.status_code, 200, path)
+        return resp
+
+    @classmethod
+    def _cards_of(cls, resp):
+        return {m.group('slug'): m.group('body')
+                for m in cls.CARD_RE.finditer(resp.content.decode())}
+
+    def _all_cards(self, lang='en'):
+        """把该语种列表的全部页都翻一遍（Paginator 每页 10 个）。"""
+        prefix = '' if lang == 'en' else f'/{lang}'
+        first = self._page(f'{prefix}/projects/')
+        paginator = first.context['page_obj'].paginator
+        cards = self._cards_of(first)
+        for page in range(2, paginator.num_pages + 1):
+            cards.update(self._cards_of(self._page(f'{prefix}/projects/?page={page}')))
+        return cards
+
+    @classmethod
+    def _results_text(cls, body):
+        """卡片里 Results 块的纯文本（去掉标签、还原实体、压平空白）。"""
+        import html as html_lib
+        match = cls.RESULTS_BLOCK_RE.search(body)
+        if match is None:
+            return None
+        text = html_lib.unescape(cls.TAG_RE.sub(' ', match.group('inner')))
+        return re.sub(r'\s+', ' ', text).strip()
+
+    @staticmethod
+    def _expected_results():
+        """{slug: 英文 results}，取自列表视图自己用的那层数据。
+
+        测试库是空的（内容走 seed JSON 回退），所以不能查 Project.objects。
+        """
+        from pages.views.data_loaders import get_projects
+        return {p.slug: getattr(p, 'results', '') for p in get_projects('en')}
+
+    # ---- ① / ② 有则显示、无则不渲染 --------------------------------------
+    def test_card_shows_results_exactly_when_the_model_has_them(self):
+        import html as html_lib
+
+        expected = {slug: html_lib.unescape((value or '')).strip()
+                    for slug, value in self._expected_results().items()}
+        self.assertTrue(expected, '取不到项目数据 → 这条守卫会空通过')
+
+        cards = self._all_cards()
+        self.assertEqual(set(cards), set(expected),
+                         '列表上的卡片与数据源里的项目不一致（分页漏翻？）')
+
+        with_results = without_results = 0
+        for slug, body in cards.items():
+            has_block = 'project-card-results' in body
+            if expected[slug]:
+                self.assertTrue(has_block,
+                                f'{slug}: results 非空，但卡片上没有 Results 块')
+                text = self._results_text(body)
+                self.assertIsNotNone(text, f'{slug}: Results 块里没有文本')
+                # 块内文本 = "Results:" 标签 + 正文，正文必须一字不差。
+                self.assertIn(re.sub(r'\s+', ' ', expected[slug]), text,
+                              f'{slug}: 卡片上的 results 文案与数据源不一致')
+                with_results += 1
+            else:
+                self.assertFalse(has_block,
+                                 f'{slug}: results 为空，却渲染了 Results 块')
+                self.assertNotIn('Results:', body,
+                                 f'{slug}: results 为空却露出了 “Results:” 标签')
+                without_results += 1
+
+        self.assertGreater(with_results, 0, '一个带 results 的项目都没被翻到')
+        self.assertGreater(without_results, 0,
+                           'seed 里应有 5 个 results 为空的项目，用来钉「空值不渲染」')
+
+    def test_empty_results_never_render_an_orphan_label(self):
+        """单独钉一遍：空值项目不止「没有块」，连标签都不能出现。"""
+        empty = [slug for slug, value in self._expected_results().items()
+                 if not (value or '').strip()]
+        self.assertTrue(empty, 'seed 里的空 results 项目丢了，这条守卫失去意义')
+        cards = self._all_cards()
+        for slug in empty:
+            body = cards.get(slug)
+            self.assertIsNotNone(body, f'{slug}: 卡片不在列表里')
+            self.assertNotIn('Results:', body)
+            self.assertNotIn('project-card-results', body)
+
+    # ---- ③ 缺译文兜底 ----------------------------------------------------
+    def test_missing_translation_falls_back_to_english_not_an_empty_label(self):
+        from django.utils import translation as dj_translation
+
+        from pages.models import Project
+
+        Project.objects.create(
+            title='QA results fallback', location='QA site',
+            slug='qa-results-fallback', description='QA description only.',
+            results='Night play enabled at 2200 lux on the main court.',
+            order=9999,
+        )
+        cards = self._all_cards('fr')
+        body = cards.get('qa-results-fallback')
+        self.assertIsNotNone(body, 'fr 列表里找不到新建的 QA 项目（分页没翻到？）')
+
+        text = self._results_text(body)
+        self.assertIsNotNone(text, 'qa-results-fallback: fr 卡片没有 Results 块')
+        self.assertIn('Night play enabled at 2200 lux', text,
+                      '法语文案缺失时必须回退英文正文，而不是留空')
+        with dj_translation.override('fr'):
+            label = dj_translation.gettext('Results:')
+        self.assertTrue(text.startswith(label),
+                        f'fr 卡片的标签应为本地化的 “{label}”，实际 “{text[:40]}”')
+        self.assertNotEqual(text.strip(), label, '只剩标签、正文为空 = 空标题')
+
+    # ---- 排版：不许靠裁剪藏起来 ------------------------------------------
+    def test_card_grows_instead_of_clipping_the_extra_line(self):
+        css = (Path(settings.BASE_DIR, 'static', 'css', 'base.css')
+               .read_text(encoding='utf-8'))
+        block = css[css.index('.project-card {'):css.index('.project-card:hover')]
+        # 注释里会提到被替换掉的旧写法，剥掉 /* … */ 再断言。
+        decl = re.sub(r'/\*.*?\*/', '', block, flags=re.DOTALL)
+        # 注意 `min-height: 200px` 里也含子串 "height: 200px"，必须锚定边界。
+        self.assertIsNone(re.search(r'(?<!min-)\bheight:\s*200px', decl),
+                          '桌面档若仍固定 200px，body 的 overflow:hidden 会把 '
+                          'Results 行直接裁掉（看起来像又藏起来了）')
+        self.assertIn('min-height: 200px', decl,
+                      '应改为 min-height，让多出的结果行把卡片撑高')
+
+    def test_results_line_keeps_the_two_line_clamp(self):
+        """长 "Results:" 句子靠 .project-card-desc 的 2 行截断收住，不能无限制撑高。"""
+        src = (Path(settings.BASE_DIR, 'templates', 'projects.html')
+               .read_text(encoding='utf-8'))
+        self.assertIn('class="project-card-desc project-card-results"', src)
+        self.assertNotIn('project-card-results" style=', src,
+                         '间距已移进 base.css，别再写内联 style')

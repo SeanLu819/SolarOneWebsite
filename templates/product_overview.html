@@ -419,7 +419,7 @@
     font-size: 13px;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--accent);
+    color: var(--accent-text);
     margin-bottom: 8px;
   }
   .detail-faq-title {
@@ -479,10 +479,6 @@
 {% endblock %}
 
 {% block content %}
-{% if product %}
-{% include "includes/breadcrumb_jsonld.html" with section="products" leaf_name=product.name_t|escapejs leaf_url=request.path %}
-{% endif %}
-
 <!-- Series overview page — banner + gallery carousel + copy + free-form
      image/copy slot. Deliberately has NO technical blocks (beam angle,
      dimensions, energy/performance table, ordering table, CTA): those live
@@ -490,13 +486,15 @@
      is ``Product.page_layout`` (admin: Page template). -->
 <section class="page-with-sidebar" style="padding: 100px 0 80px;">
   <div class="container">
+    {# P2: breadcrumb (JSON-LD + visible trail) sits inside the padded container — above it, the fixed nav covers it. #}
+    {% if product %}{% include "includes/breadcrumb_jsonld.html" with section="products" leaf_name=product.name_t leaf_url=request.path %}{% endif %}
     <div class="sidebar-layout">
 
       <!-- ===== LEFT SIDEBAR ===== -->
       <input type="checkbox" id="sidebarToggle" class="sidebar-toggle-input">
       <label for="sidebarToggle" class="sidebar-toggle-label">{% trans "Filter / Categories" %}</label>
       <aside class="sidebar-nav">
-        <div class="sidebar-nav-header" style="font-family: var(--ff-mono); font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent); margin-bottom: 20px;">{% trans "Product Categories" %}</div>
+        <div class="sidebar-nav-header" style="font-family: var(--ff-mono); font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent-text); margin-bottom: 20px;">{% trans "Product Categories" %}</div>
         <nav class="sidebar-nav-list">
           {% for cat in product_categories %}
           <div class="sidebar-nav-group" style="margin-bottom: 3px;">
@@ -548,7 +546,7 @@
         </div>
         {% else %}
         <div class="detail-hero">
-          <span style="font-family: var(--ff-mono); font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent); display: block; margin-bottom: 12px;">{{ product.category_display }}</span>
+          <span style="font-family: var(--ff-mono); font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent-text); display: block; margin-bottom: 12px;">{{ product.category_display }}</span>
           <h1 class="section-title" style="margin-bottom: 16px;"><bdi>{{ product.name_t }}</bdi>{% if product.power %} <span class="section-title-power">{{ product.power }}</span>{% endif %}</h1>
         </div>
         {% endif %}
@@ -572,6 +570,13 @@
               </button>
               <button class="ps-carousel-arrow ps-next" type="button" aria-label="{% trans 'Next' %}">
                 <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              {# WCAG 2.2.2: auto-play must be pausable by the user. #}
+              <button class="ps-autoplay-toggle" type="button" aria-pressed="false" aria-label="Pause slideshow">
+                <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+                  <path class="icon-pause" d="M8 5h3v14H8zM13 5h3v14h-3z" fill="currentColor"/>
+                  <path class="icon-play" d="M8 5l11 7-11 7z" fill="currentColor"/>
+                </svg>
               </button>
               {% endif %}
             </div>

@@ -33,89 +33,7 @@
 {% block og_image %}{% if articles.0.social_image_url %}<meta property="og:image" content="{{ canonical_origin }}{{ articles.0.social_image_url }}">{% else %}{{ block.super }}{% endif %}{% endblock %}
 {% block twitter_image %}{% if articles.0.social_image_url %}<meta name="twitter:image" content="{{ canonical_origin }}{{ articles.0.social_image_url }}">{% else %}{{ block.super }}{% endif %}{% endblock %}
 
-{% block content %}
-
-<section class="news-page" style="padding: 100px 0 80px;">
-  <div class="container">
-
-    <div class="news-page-header">
-      <span class="section-accent-label section-accent-label--compact">{% trans "SolarOne News" %}</span>
-      <h1 class="section-title" style="margin-bottom: 8px;">{% trans "Latest Updates" %}</h1>
-      <p class="section-body" style="max-width: none;">{% trans "News, product launches, and insights from SolarOne." %}</p>
-    </div>
-
-    <!-- Category chips (server-side filtering; labels are precomputed with _t()
-         in the view — the trans tag only accepts literals, see
-         NewsChipsAndCopyTests). -->
-    <nav class="news-chips" aria-label="{% trans "News" %}">
-      <a href="{% url 'news' %}"
-         class="news-chip{% if not news_active_category %} is-active{% endif %}">
-        {% trans "All News" %}
-        <span class="news-chip-count">{{ news_total_count }}</span>
-      </a>
-      {% for cat in news_categories %}
-      <a href="{% url 'news' %}?category={{ cat.key|urlencode }}"
-         class="news-chip{% if news_active_category == cat.key %} is-active{% endif %}">
-        {{ cat.label }}
-        <span class="news-chip-count">{{ cat.count }}</span>
-      </a>
-      {% endfor %}
-    </nav>
-
-    <div class="news-grid" id="newsGrid">
-      {% for article in articles %}
-      <!-- The whole card links to the detail page (industry-standard newsroom
-           pattern). Gallery photos render there, not here: list cards show one
-           uniform 16:9 cover so the grid stays level.
-
-           v1.10.12: the latest article is no longer marked in any way. The
-           `news-card--featured` class is gone entirely — it once spanned two
-           columns (v1.10.4) and later carried a "Featured" pill, a 21px title
-           and a stronger border (through v1.10.11). All three made one card
-           read differently from its neighbours; the editor asked for "remove
-           Featured, make all three cards identical". The newest article is
-           distinguished by its date only. Do not reintroduce the class: a
-           per-card modifier is exactly what keeps re-breaking this grid. -->
-      <a class="news-card reveal{% if forloop.counter0 >= 9 %} is-hidden{% endif %}"
-         href="{% url 'news_detail' article.slug %}">
-        <div class="news-card-cover">
-          {#v1.10.8: an article may have no cover of its own (the market article carries charts only). The gradient placeholder read as "this card has no picture" — an editor flagged it as an invisible cover. Fall back to the first gallery image, which is a real illustration of the article. Same fallback order as `social_image_url` in data_loaders, so the card, og:image and JSON-LD all show the same picture. #}
-          {% if article.image_url or article.images.0.url %}
-          {# v1.10.18: `firstof ... as cover` (not `with` + `default`) on purpose — `article.images` is an empty list for chart-only articles, and `default` would raise VariableDoesNotExist there, while `firstof` skips unresolvable vars silently. That leniency is the whole point of the fallback. #}
-          {% firstof article.image_url article.images.0.url as cover %}
-          <img src="{{ cover }}" srcset="{{ cover|srcset }}" sizes="(max-width:767px) 100vw, (max-width:1199px) 50vw, 33vw"
-               alt="{{ article.title_t|default:article.title }}"
-               {% if not forloop.first %}loading="lazy"{% endif %} decoding="async">
-          {% else %}
-          <div class="news-card-cover-fallback" aria-hidden="true"></div>
-          {% endif %}
-        </div>
-        <div class="news-card-body">
-          <div class="news-card-meta">
-            <span class="news-card-category">{{ article.category_label|default:article.category }}</span>
-            <span class="news-card-date">{{ article.published_at|date:"Y-m-d" }}</span>
-          </div>
-          <h2 class="news-card-title"><bdi>{{ article.title_t|default:article.title }}</bdi></h2>
-          {% if article.summary %}
-          <p class="news-card-summary">{{ article.summary_t|default:article.summary }}</p>
-          {% endif %}
-          <span class="news-card-more">{% trans "Read article" %}<span class="news-card-more-arrow" aria-hidden="true">&#8594;</span></span>
-        </div>
-      </a>
-      {% endfor %}
-    </div>
-
-    {% if not articles %}
-    <p class="section-body" style="color: var(--ink-mute);">{% trans "No news articles yet." %}</p>
-    {% endif %}
-
-    <div class="news-loadmore">
-      <button type="button" id="newsLoadMore" hidden>{% trans "Load more" %}</button>
-    </div>
-
-  </div>
-</section>
-
+{% block page_css %}
 <style nonce="{{ request.csp_nonce }}">
   .news-page { background: var(--bg); }
   .news-page-header { margin-bottom: 34px; }
@@ -131,7 +49,7 @@
     border: 1px solid var(--line-strong); border-radius: 99px;
     padding: 8px 16px; text-decoration: none; transition: color 0.2s, border-color 0.2s, background 0.2s, box-shadow 0.2s;
   }
-  .news-chip:hover { border-color: var(--accent); color: var(--accent); }
+  .news-chip:hover { border-color: var(--accent); color: var(--accent-text); }
   .news-chip.is-active {
     background: var(--accent); border-color: var(--accent); color: #fff;
     box-shadow: 0 0 0 3px var(--accent-glow);
@@ -196,7 +114,7 @@
     font-family: var(--ff-mono); font-size: 11px;
     letter-spacing: 0.1em; text-transform: uppercase;
   }
-  .news-card-category { color: var(--accent); font-weight: 600; }
+  .news-card-category { color: var(--accent-text); font-weight: 600; }
   .news-card-date { color: var(--ink-mute); }
   /* v1.10.13 — reserve two lines for the title whether it uses one or two.
      Measured against the real Inter hmtx advance widths at the 342px content
@@ -227,7 +145,7 @@
   .news-card-more {
     margin-top: auto; padding-top: 16px;
     font-family: var(--ff-mono); font-size: 12px; letter-spacing: 0.06em;
-    color: var(--accent);
+    color: var(--accent-text);
   }
   .news-card-more-arrow { margin-left: 6px; display: inline-block; }
   html[dir="rtl"] .news-card-more-arrow { transform: scaleX(-1); }
@@ -252,7 +170,7 @@
     padding: 13px 34px; cursor: pointer; transition: color 0.2s, border-color 0.2s, box-shadow 0.2s;
   }
   .news-loadmore button:hover {
-    border-color: var(--accent); color: var(--accent);
+    border-color: var(--accent); color: var(--accent-text);
     box-shadow: 0 0 0 3px var(--accent-glow);
   }
 
@@ -264,6 +182,94 @@
     .news-page { padding-top: 84px !important; }
   }
 </style>
+{% endblock %}
+
+{% block content %}
+
+<section class="news-page" style="padding: 100px 0 80px;">
+  <div class="container">
+
+    {# P2: breadcrumb (JSON-LD + visible trail) sits inside the padded container — above it, the fixed nav covers it. #}
+    {% include "includes/breadcrumb_jsonld.html" with section="news" %}
+
+    <div class="news-page-header">
+      <span class="section-accent-label section-accent-label--compact">{% trans "SolarOne News" %}</span>
+      <h1 class="section-title" style="margin-bottom: 8px;">{% trans "Latest Updates" %}</h1>
+      <p class="section-body" style="max-width: none;">{% trans "News, product launches, and insights from SolarOne." %}</p>
+    </div>
+
+    <!-- Category chips (server-side filtering; labels are precomputed with _t()
+         in the view — the trans tag only accepts literals, see
+         NewsChipsAndCopyTests). -->
+    <nav class="news-chips" aria-label="{% trans "News" %}">
+      <a href="{% url 'news' %}"
+         class="news-chip{% if not news_active_category %} is-active{% endif %}"{% if not news_active_category %} aria-current="page"{% endif %}>
+        {% trans "All News" %}
+        <span class="news-chip-count">{{ news_total_count }}</span>
+      </a>
+      {% for cat in news_categories %}
+      <a href="{% url 'news' %}?category={{ cat.key|urlencode }}"
+         class="news-chip{% if news_active_category == cat.key %} is-active{% endif %}"{% if news_active_category == cat.key %} aria-current="page"{% endif %}>
+        {{ cat.label }}
+        <span class="news-chip-count">{{ cat.count }}</span>
+      </a>
+      {% endfor %}
+    </nav>
+
+    <div class="news-grid" id="newsGrid">
+      {% for article in articles %}
+      <!-- The whole card links to the detail page (industry-standard newsroom
+           pattern). Gallery photos render there, not here: list cards show one
+           uniform 16:9 cover so the grid stays level.
+
+           v1.10.12: the latest article is no longer marked in any way. The
+           `news-card--featured` class is gone entirely — it once spanned two
+           columns (v1.10.4) and later carried a "Featured" pill, a 21px title
+           and a stronger border (through v1.10.11). All three made one card
+           read differently from its neighbours; the editor asked for "remove
+           Featured, make all three cards identical". The newest article is
+           distinguished by its date only. Do not reintroduce the class: a
+           per-card modifier is exactly what keeps re-breaking this grid. -->
+      <a class="news-card reveal{% if forloop.counter0 >= 9 %} is-hidden{% endif %}"
+         href="{% url 'news_detail' article.slug %}">
+        <div class="news-card-cover">
+          {#v1.10.8: an article may have no cover of its own (the market article carries charts only). The gradient placeholder read as "this card has no picture" — an editor flagged it as an invisible cover. Fall back to the first gallery image, which is a real illustration of the article. Same fallback order as `social_image_url` in data_loaders, so the card, og:image and JSON-LD all show the same picture. #}
+          {% if article.image_url or article.images.0.url %}
+          {# v1.10.18: `firstof ... as cover` (not `with` + `default`) on purpose — `article.images` is an empty list for chart-only articles, and `default` would raise VariableDoesNotExist there, while `firstof` skips unresolvable vars silently. That leniency is the whole point of the fallback. #}
+          {% firstof article.image_url article.images.0.url as cover %}
+          <img src="{{ cover }}" srcset="{{ cover|srcset }}" sizes="(max-width:767px) 100vw, (max-width:1199px) 50vw, 33vw"
+               alt="{{ article.title_t|default:article.title }}"
+               {% if not forloop.first %}loading="lazy"{% endif %} decoding="async">
+          {% else %}
+          <div class="news-card-cover-fallback" aria-hidden="true"></div>
+          {% endif %}
+        </div>
+        <div class="news-card-body">
+          <div class="news-card-meta">
+            <span class="news-card-category">{{ article.category_label|default:article.category }}</span>
+            <span class="news-card-date">{{ article.published_at|date:"Y-m-d" }}</span>
+          </div>
+          <h2 class="news-card-title"><bdi>{{ article.title_t|default:article.title }}</bdi></h2>
+          {% if article.summary %}
+          <p class="news-card-summary">{{ article.summary_t|default:article.summary }}</p>
+          {% endif %}
+          <span class="news-card-more">{% trans "Read article" %}<span class="news-card-more-arrow" aria-hidden="true">&#8594;</span></span>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+
+    {% if not articles %}
+    <p class="section-body" style="color: var(--ink-mute);">{% trans "No news articles yet." %}</p>
+    {% endif %}
+
+    <div class="news-loadmore">
+      <button type="button" id="newsLoadMore" hidden>{% trans "Load more" %}</button>
+    </div>
+
+  </div>
+</section>
+
 
 <script nonce="{{ request.csp_nonce }}">
   /* Progressive-enhancement pagination: the server renders every matching

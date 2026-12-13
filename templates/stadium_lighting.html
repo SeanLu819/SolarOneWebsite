@@ -32,8 +32,6 @@ on this template regardless of which sport renders it.
 {% block og_description %}{{ page_description }}{% endblock %}
 
 {% block content %}
-{% include "includes/breadcrumb_jsonld.html" with section="products" leaf_name=page_title|escapejs leaf_url=request.path %}
-
 {# FAQPage JSON-LD: built in Python with json.dumps and injected safe; the FAQ text is a constant authored in the view, never user input. #}
 <script nonce="{{ request.csp_nonce }}" type="application/ld+json">
 {{ faq_json|safe }}
@@ -41,6 +39,9 @@ on this template regardless of which sport renders it.
 
 <section class="page-with-sidebar" style="padding: 100px 0 80px;">
   <div class="container">
+
+    {# P2: breadcrumb (JSON-LD + visible trail) sits inside the padded container — above it, the fixed nav covers it. #}
+    {% include "includes/breadcrumb_jsonld.html" with section="products" leaf_name=page_title leaf_url=request.path %}
 
     {# ---- Intro: the H1 states what the page sells, not just its name ---- #}
     <div class="stadium-intro" style="margin-bottom: 56px;">
