@@ -9,12 +9,27 @@
 {% block og_title %}{% blocktrans %}LED Lighting Projects — SolarOne Projects Worldwide{% endblocktrans %}{% endblock %}
 {% block og_description %}{% blocktrans %}Browse SolarOne's portfolio of 500+ LED lighting projects across 50+ countries. Sports venues, airports, seaports, and industrial facilities worldwide.{% endblocktrans %}{% endblock %}
 
-{% block content %}
-{% include "includes/breadcrumb_jsonld.html" with section="projects" %}
+{% block page_css %}
+<style nonce="{{ request.csp_nonce }}">
+  /* Sidebar nav styles inherited from base.html */
+  .project-card-link {
+    display: inline-block;
+    margin-top: 8px;
+    font-family: var(--ff-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+</style>
+{% endblock %}
 
+{% block content %}
 <!-- Projects page with sidebar -->
 <section class="page-with-sidebar" style="padding: 100px 0 80px;">
   <div class="container">
+    {# P2: breadcrumb (JSON-LD + visible trail) sits inside the padded container — above it, the fixed nav covers it. #}
+    {% include "includes/breadcrumb_jsonld.html" with section="projects" %}
     <div class="sidebar-layout">
 
       <!-- ===== LEFT SIDEBAR ===== -->
@@ -78,7 +93,7 @@
               <div class="project-card-location"><bdi>{{ project.location_t }}</bdi></div>
               <h2 class="project-card-title"><bdi>{{ project.title_t }}</bdi></h2>
               <p class="project-card-desc">{{ project.description_t|descrub }}</p>
-              {% if project.results %}<p class="project-card-desc project-card-results" style="margin-top:12px;">{% trans "Results:" %} <bdi>{{ project.results_t }}</bdi></p>{% endif %}
+              {% if project.results_t %}<p class="project-card-desc project-card-results">{% trans "Results:" %} <bdi>{{ project.results_t }}</bdi></p>{% endif %}
               <span class="project-card-link">{% trans "View project" %} →</span>
             </div>
           </a>
@@ -108,7 +123,7 @@
 
           {% for num in page_obj.paginator.page_range %}
             {% if num == page_obj.number %}
-            <span class="pagination-current" style="display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 8px; background: var(--accent); color: #fff; font-family: var(--ff-mono); font-size: 13px; font-weight: 600;">{{ num }}</span>
+            <span class="pagination-current" aria-current="page" style="display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 8px; background: var(--accent); color: #fff; font-family: var(--ff-mono); font-size: 13px; font-weight: 600;">{{ num }}</span>
             {% elif num > page_obj.number|add:"-3" and num < page_obj.number|add:"3" %}
             <a href="?page={{ num }}{% if active_venue_type %}&venue={{ active_venue_type }}{% endif %}{% if active_sport_type %}&sport={{ active_sport_type }}{% endif %}" class="pagination-btn" style="display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 8px; font-family: var(--ff-mono); font-size: 13px; color: var(--ink); text-decoration: none; transition: all 0.2s;">{{ num }}</a>
             {% elif num == 1 or num == page_obj.paginator.num_pages %}
@@ -154,17 +169,5 @@
 }
 </script>
 
-<style nonce="{{ request.csp_nonce }}">
-  /* Sidebar nav styles inherited from base.html */
-  .project-card-link {
-    display: inline-block;
-    margin-top: 8px;
-    font-family: var(--ff-mono);
-    font-size: 11px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--accent);
-  }
-</style>
 
 {% endblock %}
