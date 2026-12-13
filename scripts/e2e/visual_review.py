@@ -5,10 +5,11 @@ Visual Review — 本地可视化评审脚本（解决"改完只能靠部署才�
 
 做什么：
   1. 自动拉起 Django dev server（随机端口）
-  2. 用 Playwright 驱动本机 Edge，按 手机 / 平板 / 桌面 三档视口 × 深/浅双主题渲染指定页面
+  2. 用 Playwright 驱动本机 Edge，按六档视口 × 深/浅双主题渲染指定页面
+     （390 手机 / 768 平板 / 1024 导航收汉堡 / 1025 全量导航 / 1200 三列网格 / 1280 桌面）
   3. 扫描"横向溢出"元素（元素级 scrollWidth > clientWidth，排除合法滚动容器）
   4. 校验 HTTP 状态与主题是否真的生效（避免静默产出一份"全是 404 / 全是深色"的假报告）
-  5. 生成一份自包含 HTML 报告：每个主题三档截图并排 + 溢出元素清单 + 关键测量值
+  5. 生成一份自包含 HTML 报告：每个主题六档截图并排 + 溢出元素清单 + 关键测量值
 
 页面覆盖（P3-2）：默认路径覆盖**每一种页面模板** —— 首页 / 产品列表 / 产品详情
 （product_detail.html）/ 系列首页（product_overview.html）/ 项目列表 / 项目详情
@@ -62,11 +63,29 @@ DEFAULT_PATHS = [
 ]
 
 # 视口定义：(标签, 宽, 高, 是否模拟移动端)
+# P2（2026-12-13）：除三档布局档位外，必须采到**导航切换点两侧**。base.css 在
+# ≤1024 收起 .nav-links 换成汉堡，≥1025 恢复全量导航；1200 起网格升三列。
+# 1024 / 1025 只差 1px，却是回归最容易漏的一对：汉堡残留、抽屉遮住 CTA、
+# sticky 侧栏 top 与真实导航高度错位，都只会在其中一侧出现。
 VIEWPORTS = [
     ("mobile", 390, 844, True),
     ("tablet", 768, 1024, False),
+    ("nav-collapsed", 1024, 768, False),
+    ("nav-expanded", 1025, 768, False),
+    ("grid-3col", 1200, 800, False),
     ("desktop", 1280, 800, False),
 ]
+
+#: 报告里每个视口的说明。键必须与 VIEWPORTS 的标签一一对应
+#: （守卫 P3VisualReviewCoverageTests.test_viewport_labels_match_viewports）。
+VIEWPORT_LABELS = {
+    "mobile": "iPhone 12",
+    "tablet": "iPad",
+    "nav-collapsed": "1024 · 导航收汉堡",
+    "nav-expanded": "1025 · 全量导航",
+    "grid-3col": "1200 · 三列网格",
+    "desktop": "Desktop",
+}
 
 # 主题轴（P3-2）：dark 是 base.html 的默认主题，light 由用户切换。
 THEMES = ("dark", "light")
@@ -294,7 +313,7 @@ padding:12px 16px;border-radius:0 8px 8px 0;margin-bottom:22px;font-size:13px;co
 
 
 def _shot_grid(r, theme, order) -> str:
-    """三档截图并排。shots 是 theme → label 两级键（P3-2 起）。"""
+    """六档截图并排。shots 是 theme → label 两级键（P3-2 起）。"""
     shots = r["shots"].get(theme) or {}
     out = ["<div class='grid'>"]
     for lbl in order:
@@ -304,7 +323,7 @@ def _shot_grid(r, theme, order) -> str:
         for L, W, H, _ in VIEWPORTS:
             if L == lbl:
                 w, h = W, H
-        dims = {"mobile": "iPhone 12", "tablet": "iPad", "desktop": "Desktop"}[lbl]
+        dims = VIEWPORT_LABELS.get(lbl, lbl)
         out.append(
             f"<div class='vp'><div class='vp-head'>"
             f"<span class='vp-name'>{dims}</span>"
@@ -360,7 +379,7 @@ def _measure_html(block, order) -> str:
 
 
 def _theme_html(r, theme, order) -> str:
-    """一个页面的单个主题区块：主题生效证据 + 三档截图 + 溢出表 + 测量值。"""
+    """一个页面的单个主题区块：主题生效证据 + 六档截图 + 溢出表 + 测量值。"""
     block = r["data"].get(theme) or {}
     ok = [block[lbl] for lbl in order if lbl in block and "error" not in block[lbl]]
     parts = []
@@ -392,11 +411,14 @@ def render(results, outdir: Path, generated: str) -> Path:
         f"<title>响应式可视化评审 {generated}</title><style>{CSS}</style></head><body>",
         "<h1>响应式可视化评审报告</h1>",
         f"<div class='sub'>生成时间 {generated} &nbsp;·&nbsp; "
-        "每个页面 × 深/浅主题 × 三档视口（390 手机 / 768 平板 / 1280 桌面）"
+        "每个页面 × 深/浅主题 × 六档视口（390 手机 / 768 平板 / "
+        "1024 导航收汉堡 / 1025 全量导航 / 1200 三列网格 / 1280 桌面）"
         "真实渲染截图 + 横向溢出扫描</div>",
         "<div class='note'><b>怎么读这份报告：</b>每个页面下按主题分成两块"
-        "（深色 / 浅色），每块三张截图并排，手机档应能看到完整内容、"
-        "不应出现需要左右拖动才能看全的区块。每块标题右侧的 "
+        "（深色 / 浅色），每块六张截图并排，手机档应能看到完整内容、"
+        "不应出现需要左右拖动才能看全的区块。"
+        "1024 与 1025 是导航切换点两侧（只差 1px）：前者应看到汉堡、后者应是全量导航，"
+        "两档的差异就是导航断点的回归证据。每块标题右侧的 "
         "<code>data-theme</code> / <code>body-bg</code> / <code>HTTP</code> "
         "是「这一块确实是这个主题、这个页面确实是 200」的证据 —— "
         "若深浅两块的 <code>body-bg</code> 完全相同，说明主题没切过去，截图不可信。"
