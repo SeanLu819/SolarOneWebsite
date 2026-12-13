@@ -1,8 +1,10 @@
 """E+A plumbing guard (2026-10-12).
 
 E: 法律页 title/meta/og 字面量经 `{% trans %}` 路由到 gettext（见 templates/privacy.html,
-templates/terms.html），并已用 MT 译出五语（用户 2026-10-12 明确指示牺牲「法律文本不机翻」换
-非英语 SERP 标题；正文法律文本仍待 B5/C 专业/法务译文，不在本批）。
+templates/terms.html）。
+2026-12-13（P1 收口）：法律页正文与 H1 也已接入 gettext 并补五语译文 —— 此前
+hreflang 声明了 5 个语种，正文却整页英文。本文件新增 LEGAL_BODY 守卫：
+目录里有条目、运行时可解析、且本地化页面不再出现英文正文。
 
 A: 35 个缺失 gettext 串中，16 个非法律 UI 串已补译文（MT 草稿，待母语复核），其余 19 个
 cookie/GDPR/隐私合规串「不接受机翻」，继续留在 KNOWN_UNTRANSLATED（已编译进 .mo 但 msgstr 为空）。
@@ -80,6 +82,34 @@ LEGAL_METADATA = [
 ]
 
 NON_SOURCE_LANGS = ('fr', 'es', 'de', 'ru', 'ar')
+
+#: 法律页正文代表串（2026-12-13 P1 收口）：目录里必须有五语条目。
+LEGAL_BODY = [
+    '1. Data controller',
+    'The data controller is %(brand)s Lighting Co., Ltd. You can reach us at '
+    '%(email)s for any privacy request.',
+    'We use your data solely to respond to inquiries, provide quotations, '
+    'improve our website, and comply with legal obligations. We do not sell '
+    'your personal data.',
+    'As a global manufacturer, your data may be processed outside your country '
+    'of residence through our service providers (e.g. email and analytics '
+    'platforms). We rely on standard contractual safeguards.',
+    'Accessing or using this website constitutes acceptance of these terms. If '
+    'you do not agree, please do not use the site.',
+    "These terms are governed by the laws of the People's Republic of China. "
+    "Disputes shall be resolved in the competent courts of the manufacturer's "
+    'jurisdiction.',
+]
+
+#: 英文正文特征片段：本地化法律页上出现任意一条即为英文回退。
+LEGAL_ENGLISH_FRAGMENTS = [
+    'We use your data solely to respond to inquiries',
+    'Technical logs such as IP address and browser type',
+    'As a global manufacturer, your data may be processed',
+    'Accessing or using this website constitutes acceptance',
+    "These terms are governed by the laws of the People's Republic",
+    'Specifications, photometric data and prices are provided for reference',
+]
 
 
 def _catalog(lang):
@@ -563,7 +593,11 @@ class ProjectTitleI18nTests(TestCase):
             resp = self.client.get('/%s/projects/%s/' % (lang, slug))
             self.assertEqual(resp.status_code, 200, '%s %s' % (lang, slug))
             body = html.unescape(resp.content.decode('utf-8'))
-            m = re.search(r'<h1 class="section-title"[^>]*>([^<]+)</h1>', body)
+            # P1-12：详情页 H1 现在包了 <bdi>（RTL 隔离），断言必须容忍这层
+            # 包裹元素，但仍比对纯文本内容。
+            m = re.search(
+                r'<h1 class="section-title"[^>]*>(?:<bdi>)?([^<]+)(?:</bdi>)?</h1>',
+                body)
             self.assertIsNotNone(m, '%s %s 缺 H1' % (lang, slug))
             self.assertEqual(m.group(1), expected,
                              '%s %s H1 不是该语 title_t' % (lang, slug))
@@ -578,3 +612,36 @@ class ProjectTitleI18nTests(TestCase):
             self.assertIn('"headline": "%s"' % escapejs(expected), body,
                           '%s %s JSON-LD headline 不是该语 title_t'
                           % (lang, slug))
+
+
+class EaI18nLegalBodyTests(TestCase):
+    """2026-12-13 P1：法律页正文与 H1 必须真的本地化。
+
+    hreflang 已把 /fr|es|de|ru|ar/privacy/ 与 /terms/ 声明成对应语种；如果正文
+    仍回退英文，就是「声明了翻译却给英文」。这里同时守目录条目与渲染结果。
+    """
+
+    def test_legal_body_entries_exist_in_every_catalog(self):
+        for msgid in LEGAL_BODY:
+            for lang in NON_SOURCE_LANGS:
+                catalog = _catalog(lang)
+                self.assertIn(msgid, catalog,
+                              f'{msgid!r} 在 {lang} 的 .mo 里没有条目')
+                self.assertTrue(catalog[msgid].strip(),
+                                f'{msgid!r} 在 {lang} 的译文为空串')
+
+    def test_localized_legal_pages_do_not_fall_back_to_english(self):
+        for lang in NON_SOURCE_LANGS:
+            for page in ('privacy', 'terms'):
+                url = '/%s/%s/' % (lang, page)
+                resp = self.client.get(url, HTTP_HOST='localhost')
+                self.assertEqual(resp.status_code, 200, url)
+                body = resp.content.decode('utf-8')
+                for fragment in LEGAL_ENGLISH_FRAGMENTS:
+                    self.assertNotIn(
+                        fragment, body,
+                        '%s 仍在渲染英文正文: %r' % (url, fragment))
+                msgid = 'Privacy Policy' if page == 'privacy' else 'Terms of Service'
+                with translation.override(lang):
+                    expected_h1 = gettext(msgid)
+                self.assertIn(expected_h1, body, '%s 的 H1 未翻译' % url)

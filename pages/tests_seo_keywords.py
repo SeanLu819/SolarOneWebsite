@@ -297,6 +297,27 @@ class SeoTitleLengthTests(TestCase):
                 f"{item.get('slug')}: title would be truncated in SERP "
                 f'({len(title)} chars) -> {title!r}')
 
+    def test_all_non_english_titles_fit_and_keep_the_model(self):
+        """2026-12-13: longer market phrases must not break the title formula.
+
+        ``build_seo_title`` clamps the *identifier* when the keyword grows. If a
+        keyword is longer than the leftover budget the clamp returns an empty
+        identifier, which silently drops the model number and leaves a double
+        space. A phrase may be up to 28 chars; this test is the tripwire.
+        """
+        seed = _load_seed()
+        for item in seed['products']:
+            model = item.get('model_number') or ''
+            for lang in ('fr', 'es', 'de', 'ru', 'ar'):
+                with self.subTest(slug=item.get('slug'), lang=lang):
+                    title = _DictProduct(item).seo_title(lang)
+                    self.assertLessEqual(len(title), self.MAX_TITLE_LEN, title)
+                    self.assertIn('| SolarOne', title)
+                    self.assertNotIn('  ', title, f'double space in {title!r}')
+                    if model:
+                        self.assertIn(model, title,
+                                      f'{lang} title lost the model number: {title!r}')
+
 
 class SeoTemplateRenderTests(TestCase):
     """End-to-end: the product detail template renders per-page seo_title_t."""

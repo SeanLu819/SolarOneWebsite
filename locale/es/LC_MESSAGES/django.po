@@ -820,49 +820,37 @@ msgstr ""
 "SolarOne — Soluciones profesionales de iluminación LED deportiva desde 2007"
 
 msgid "About SolarOne — LED Lighting Manufacturer Since 2007"
-msgstr "Acerca de SolarOne — Fabricante de iluminación LED desde 2007"
+msgstr "SolarOne — Fabricante de iluminación LED desde 2007"
 
 msgid "Contact SolarOne — Get a LED Lighting Quote Today"
-msgstr ""
-"Contacte con SolarOne — Solicite un presupuesto de iluminación LED hoy"
+msgstr "Contacte con SolarOne — Presupuesto de iluminación LED"
 
 msgid "News — SolarOne LED Lighting Updates"
 msgstr "Noticias — Novedades de iluminación LED de SolarOne"
 
 msgid "LED Lighting Products — SolarOne Professional Lighting"
-msgstr ""
-"Productos de iluminación LED — Soluciones de iluminación profesional "
-"SolarOne"
+msgstr "Productos de iluminación LED profesionales SolarOne"
 
 msgid "LED Lighting Projects — SolarOne Projects Worldwide"
-msgstr "Proyectos de iluminación LED — Proyectos SolarOne en todo el mundo"
+msgstr "Proyectos de iluminación LED SolarOne en todo el mundo"
 
 msgid ""
 "SolarOne designs and manufactures LED sports lighting, high bay, and "
 "industrial lighting. Engineered in Beijing since 2007, trusted in 50+ "
 "countries."
-msgstr ""
-"SolarOne diseña y fabrica sistemas de iluminación LED deportiva, alta bahía "
-"e industrial profesionales. Desarrollados en Pekín desde 2007, con la "
-"confianza de más de 50 países."
+msgstr "SolarOne diseña y fabrica sistemas de iluminación LED deportiva, industrial y de alta bahía. Desde 2007 en Pekín, presente en más de 50 países."
 
 msgid ""
 "Learn about SolarOne, an LED lighting manufacturer since 2007. Specializing "
 "in sports lighting, high bay, roadway, and industrial lighting for 50+ "
 "countries."
-msgstr ""
-"Conozca SolarOne, fabricante de iluminación LED profesional desde 2007. "
-"Especialistas en iluminación deportiva, alta bahía, vial e industrial para "
-"más de 50 países."
+msgstr "Conozca SolarOne, fabricante de iluminación LED desde 2007. Especialistas en iluminación deportiva, high bay, vial e industrial para más de 50 países."
 
 msgid ""
 "Contact SolarOne's engineering team for professional LED lighting solutions."
 " Get a full photometric proposal within 48 hours. Beijing, China "
 "headquarters."
-msgstr ""
-"Contacte con el equipo de ingeniería de SolarOne para soluciones de "
-"iluminación LED profesionales. Reciba una propuesta fotométrica completa en "
-"48 horas. Sede en Pekín, China."
+msgstr "Contacte con el equipo de ingeniería de SolarOne para soluciones de iluminación LED. Propuesta fotométrica completa en 48 horas. Sede en Pekín, China."
 
 msgid ""
 "Latest news, product launches, and insights from SolarOne. Stay updated on "
@@ -876,19 +864,13 @@ msgid ""
 "Explore SolarOne's range of LED lighting products: sports lighting, flood "
 "lighting, high bay, roadway, and area lighting. Precision optics, modular "
 "design."
-msgstr ""
-"Explore la gama de productos de iluminación LED de SolarOne: iluminación "
-"deportiva, de proyectores, alta bahía, vial y de área. Óptica de precisión, "
-"arquitectura modular, fiabilidad probada."
+msgstr "Gama de productos de iluminación LED SolarOne: deportiva, proyectores, high bay, vial y de área. Óptica de precisión y fiabilidad probada."
 
 msgid ""
 "Browse SolarOne's portfolio of 500+ LED lighting projects across 50+ "
 "countries. Sports venues, airports, seaports, and industrial facilities "
 "worldwide."
-msgstr ""
-"Explore el portfolio de más de 500 proyectos de iluminación LED de SolarOne "
-"en más de 50 países. Instalaciones deportivas, aeropuertos, puertos "
-"marítimos y centros industriales en todo el mundo."
+msgstr "Más de 500 proyectos de iluminación LED SolarOne en más de 50 países: instalaciones deportivas, aeropuertos, puertos y plantas industriales."
 
 msgid "Page Not Found"
 msgstr "Página no encontrada"
@@ -930,7 +912,7 @@ msgid "More news"
 msgstr "Más noticias"
 
 msgid "SolarOne — LED Stadium Lighting Solutions Since 2007"
-msgstr "SolarOne — Soluciones de iluminación de estadios con LED desde 2007"
+msgstr "SolarOne — Iluminación LED de estadios desde 2007"
 
 # added by related-solutions anchor block
 msgid "Related Lighting Solutions"
@@ -1302,10 +1284,7 @@ msgstr "Política de privacidad — SolarOne Iluminación LED"
 msgid ""
 "SolarOne privacy policy: what data we collect through our contact form and "
 "analytics, how we use cookies, and your rights under GDPR and CCPA."
-msgstr ""
-"Política de privacidad de SolarOne: datos que recopilamos a través de "
-"nuestro formulario de contacto y analíticas, uso de cookies y sus derechos "
-"según el RGPD y el CCPA."
+msgstr "Política de privacidad de SolarOne: datos recogidos en el formulario de contacto y analíticas, uso de cookies y derechos RGPD y CCPA."
 
 msgid ""
 "How SolarOne collects, uses and protects your personal data when you visit "
@@ -1320,10 +1299,7 @@ msgstr "Términos del servicio — SolarOne Iluminación LED"
 msgid ""
 "SolarOne terms of service: website use, intellectual property, product "
 "information disclaimer, and limitations of liability."
-msgstr ""
-"Términos del servicio de SolarOne: uso del sitio web, propiedad intelectual,"
-" descargo de responsabilidad sobre la información de productos y "
-"limitaciones de responsabilidad."
+msgstr "Términos del servicio de SolarOne: uso del sitio, propiedad intelectual, descargo de responsabilidad sobre productos y limitaciones."
 
 msgid ""
 "The terms governing your use of the SolarOne website and the limitations "
@@ -2086,3 +2062,137 @@ msgstr ""
 #: pages/views/views_stadium.py
 msgid "Do you supply photometric studies for our venue?"
 msgstr "¿Suministran estudios fotométricos para nuestra instalación?"
+
+#: templates/privacy.html, templates/terms.html
+msgid "Legal"
+msgstr "Aviso legal"
+
+#: templates/privacy.html, templates/terms.html
+msgid "Last updated: this policy describes how %(brand)s Lighting Co., Ltd. (\"SolarOne\", \"we\") collects, uses and protects your personal data."
+msgstr "Última actualización: esta política describe cómo %(brand)s Lighting Co., Ltd. («SolarOne», «nosotros») recopila, utiliza y protege sus datos personales."
+
+#: templates/privacy.html, templates/terms.html
+msgid "1. Data controller"
+msgstr "1. Responsable del tratamiento"
+
+#: templates/privacy.html, templates/terms.html
+msgid "The data controller is %(brand)s Lighting Co., Ltd. You can reach us at %(email)s for any privacy request."
+msgstr "El responsable del tratamiento es %(brand)s Lighting Co., Ltd. Puede contactarnos en %(email)s para cualquier solicitud relacionada con la privacidad."
+
+#: templates/privacy.html, templates/terms.html
+msgid "2. What we collect"
+msgstr "2. Qué datos recopilamos"
+
+#: templates/privacy.html, templates/terms.html
+msgid "Contact form data you submit voluntarily: name, email, phone, company and message."
+msgstr "Los datos del formulario de contacto que envía voluntariamente: nombre, correo electrónico, teléfono, empresa y mensaje."
+
+#: templates/privacy.html, templates/terms.html
+msgid "Analytics data collected via Google Analytics (pages viewed, approximate location, device type) — aggregated and non-identifying by default."
+msgstr "Datos analíticos recopilados mediante Google Analytics (páginas vistas, ubicación aproximada, tipo de dispositivo) — agregados y no identificativos por defecto."
+
+#: templates/privacy.html, templates/terms.html
+msgid "Technical logs such as IP address and browser type, retained only for security and diagnostics."
+msgstr "Registros técnicos como la dirección IP y el tipo de navegador, conservados únicamente por motivos de seguridad y diagnóstico."
+
+#: templates/privacy.html, templates/terms.html
+msgid "3. How we use your data"
+msgstr "3. Cómo utilizamos sus datos"
+
+#: templates/privacy.html, templates/terms.html
+msgid "We use your data solely to respond to inquiries, provide quotations, improve our website, and comply with legal obligations. We do not sell your personal data."
+msgstr "Utilizamos sus datos únicamente para responder a consultas, elaborar presupuestos, mejorar nuestro sitio web y cumplir obligaciones legales. No vendemos sus datos personales."
+
+#: templates/privacy.html, templates/terms.html
+msgid "4. Cookies"
+msgstr "4. Cookies"
+
+#: templates/privacy.html, templates/terms.html
+msgid "We use strictly necessary cookies and Google Analytics cookies. You can disable analytics cookies in your browser settings at any time."
+msgstr "Utilizamos cookies estrictamente necesarias y cookies de Google Analytics. Puede desactivar las cookies analíticas en cualquier momento en la configuración de su navegador."
+
+#: templates/privacy.html, templates/terms.html
+msgid "5. Your rights"
+msgstr "5. Sus derechos"
+
+#: templates/privacy.html, templates/terms.html
+msgid "Under GDPR (EU) and CCPA (California) you may request access to, correction of, or deletion of your personal data, and object to its processing. To exercise these rights, contact us at the email above."
+msgstr "En virtud del RGPD (UE) y la CCPA (California), puede solicitar el acceso, la rectificación o la supresión de sus datos personales y oponerse a su tratamiento. Para ejercer estos derechos, contacte con nosotros en el correo electrónico indicado arriba."
+
+#: templates/privacy.html, templates/terms.html
+msgid "6. International transfers"
+msgstr "6. Transferencias internacionales"
+
+#: templates/privacy.html, templates/terms.html
+msgid "As a global manufacturer, your data may be processed outside your country of residence through our service providers (e.g. email and analytics platforms). We rely on standard contractual safeguards."
+msgstr "Como fabricante global, sus datos pueden tratarse fuera de su país de residencia a través de nuestros proveedores de servicios (por ejemplo, plataformas de correo electrónico y analítica). Nos basamos en garantías contractuales estándar."
+
+#: templates/privacy.html, templates/terms.html
+msgid "7. Contact"
+msgstr "7. Contacto"
+
+#: templates/privacy.html, templates/terms.html
+msgid "Questions about this policy? Email %(email)s."
+msgstr "¿Tiene preguntas sobre esta política? Escríbanos a %(email)s."
+
+#: templates/privacy.html, templates/terms.html
+msgid "By using this website you agree to the following terms. %(brand)s Lighting Co., Ltd. may update them without notice."
+msgstr "Al utilizar este sitio web, usted acepta las siguientes condiciones. %(brand)s Lighting Co., Ltd. puede actualizarlas sin previo aviso."
+
+#: templates/privacy.html, templates/terms.html
+msgid "1. Acceptance of terms"
+msgstr "1. Aceptación de las condiciones"
+
+#: templates/privacy.html, templates/terms.html
+msgid "Accessing or using this website constitutes acceptance of these terms. If you do not agree, please do not use the site."
+msgstr "El acceso o uso de este sitio web constituye la aceptación de estas condiciones. Si no está de acuerdo, no utilice el sitio."
+
+#: templates/privacy.html, templates/terms.html
+msgid "2. Intellectual property"
+msgstr "2. Propiedad intelectual"
+
+#: templates/privacy.html, templates/terms.html
+msgid "All content — including product names, specifications, photographs, drawings and text — is the property of SolarOne or its licensors and is protected by applicable intellectual-property laws. Reproduction without written permission is prohibited."
+msgstr "Todo el contenido —incluidos nombres de productos, especificaciones, fotografías, planos y textos— es propiedad de SolarOne o de sus licenciantes y está protegido por las leyes aplicables de propiedad intelectual. Queda prohibida la reproducción sin autorización escrita."
+
+#: templates/privacy.html, templates/terms.html
+msgid "3. Product information"
+msgstr "3. Información del producto"
+
+#: templates/privacy.html, templates/terms.html
+msgid "Specifications, photometric data and prices are provided for reference. Actual performance depends on installation, environment and applicable standards. Confirm all details with our engineering team before purchase or project design."
+msgstr "Las especificaciones, los datos fotométricos y los precios se ofrecen a título informativo. El rendimiento real depende de la instalación, el entorno y las normas aplicables. Confirme todos los detalles con nuestro equipo de ingeniería antes de la compra o del diseño del proyecto."
+
+#: templates/privacy.html, templates/terms.html
+msgid "4. Quotations and orders"
+msgstr "4. Presupuestos y pedidos"
+
+#: templates/privacy.html, templates/terms.html
+msgid "Any quotation is valid only for the period stated and is subject to our formal order confirmation. These terms do not constitute a binding offer."
+msgstr "Cualquier presupuesto es válido únicamente durante el periodo indicado y está sujeto a nuestra confirmación formal del pedido. Estas condiciones no constituyen una oferta vinculante."
+
+#: templates/privacy.html, templates/terms.html
+msgid "5. Limitation of liability"
+msgstr "5. Limitación de responsabilidad"
+
+#: templates/privacy.html, templates/terms.html
+msgid "The website is provided \"as is\". SolarOne is not liable for indirect, incidental or consequential damages arising from its use, to the maximum extent permitted by law."
+msgstr "El sitio web se proporciona «tal cual». SolarOne no será responsable de los daños indirectos, incidentales o consecuentes derivados de su uso, en la máxima medida permitida por la ley."
+
+#: templates/privacy.html, templates/terms.html
+msgid "6. Governing law"
+msgstr "6. Legislación aplicable"
+
+#: templates/privacy.html, templates/terms.html
+msgid "These terms are governed by the laws of the People's Republic of China. Disputes shall be resolved in the competent courts of the manufacturer's jurisdiction."
+msgstr "Estas condiciones se rigen por las leyes de la República Popular China. Las controversias se resolverán ante los tribunales competentes de la jurisdicción del fabricante."
+
+#: templates/privacy.html, templates/terms.html
+msgid "Questions about these terms? Email %(email)s."
+msgstr "¿Tiene preguntas sobre estas condiciones? Escríbanos a %(email)s."
+
+msgid "Skip to main content"
+msgstr "Saltar al contenido principal"
+
+msgid "Breadcrumb"
+msgstr "Ruta de navegación"

@@ -191,47 +191,49 @@ SLUG_KEYWORD_OVERRIDE = {
 #: ``CATEGORY_KEYWORD`` anyway (``/fr/products/rt410-series/`` opened with
 #: ``Projecteur``, the sidebar noun, not the category phrase).
 #:
-#: The strings below are **not new copy**. Each one is the translation the site
-#: already ships for that category in ``pages/views/i18n.py``
-#: (``_SIDEBAR_I18N``) — the label beside the product in the sidebar and on the
-#: collection cards. Reusing them keeps the title, the sidebar and the cards
-#: saying the same thing in every language, and it means this change needs no
-#: new translation review to ship.
+#: The strings below were originally the translated category *labels* the site
+#: already shipped in ``pages/views/i18n.py`` (``_SIDEBAR_I18N``), so the title,
+#: sidebar and cards could not drift. 2026-12-13 replaced the taxonomy
+#: translations (``Zone et Site``, ``Bereich und Standort``, ``Территория и
+#: площадка``) with the phrases buyers actually type in each market, because a
+#: literal translation of "Area and Site" wins no search it would not already
+#: win with the model number. ``_SIDEBAR_I18N`` was updated in the same commit
+#: so the two tables still agree (guarded by
+#: ``tests_seo_keywords.ProductSeoTitleLocalizedTests``).
 #:
-#: A native reviewer may later want a proper search phrase (e.g. French
-#: ``éclairage de stade LED`` rather than the noun phrase ``projecteur``); that
-#: is a copy decision, and until it is made the sidebar wording is strictly
-#: better than an enum. See ``docs/long-tail-keyword-review-2026-10-06.md`` §3.2
-#: for the drafted candidates and the three questions a reviewer must answer.
+#: Every phrase is <= 28 characters so ``{keyword} {model} | SolarOne`` still
+#: fits the 60-char SERP budget with the longest model (``FL12M-1000W-YYK-H-30``)
+#: intact — see ``tests_seo_keywords`` for the all-locale length guard.
 CATEGORY_KEYWORD_I18N = {
     'AREA_SITE': {
-        'fr': 'Zone et Site', 'es': 'Área y Sitio', 'de': 'Bereich und Standort',
-        'ru': 'Территория и площадка', 'ar': 'المنطقة والموقع',
+        'fr': 'Éclairage LED de zone', 'es': 'Iluminación LED de área',
+        'de': 'LED-Flächenbeleuchtung', 'ru': 'Светодиодное освещение зон',
+        'ar': 'إضاءة LED للمناطق',
     },
     'SPORTS_LIGHTING': {
-        'fr': "Système d'Éclairage Sportif",
-        'es': 'Sistema de Iluminación Deportiva',
-        'de': 'Sportbeleuchtungssystem',
-        'ru': 'Система спортивного освещения',
-        'ar': 'نظام إضاءة رياضية',
+        'fr': 'Éclairage sportif LED',
+        'es': 'Iluminación deportiva LED',
+        'de': 'LED-Sportbeleuchtung',
+        'ru': 'Спортивное LED-освещение',
+        'ar': 'إضاءة رياضية LED',
     },
     'FLOODLIGHT': {
-        'fr': 'Projecteurs', 'es': 'Proyectores', 'de': 'Flutlicht',
-        'ru': 'Прожекторное освещение', 'ar': 'إضاءة فيضانية',
+        'fr': 'Projecteurs LED', 'es': 'Proyectores LED', 'de': 'LED-Flutlicht',
+        'ru': 'Светодиодные прожекторы', 'ar': 'كشافات LED',
     },
     'HIGHBAY_LOWBAY': {
-        'fr': 'Haute & Basse Baie', 'es': 'Alta & Baja Bahía',
-        'de': 'Highbay & Lowbay', 'ru': 'Высокий и низкий пролёт',
-        'ar': 'إضاءة عالية ومنخفضة',
+        'fr': 'Éclairage industriel LED', 'es': 'Iluminación industrial LED',
+        'de': 'Highbay & Lowbay', 'ru': 'Промышленное LED-освещение',
+        'ar': 'إضاءة صناعية LED',
     },
     'ROADWAY': {
-        'fr': 'Éclairage Routier', 'es': 'Alumbrado Vial',
-        'de': 'Straßenbeleuchtung', 'ru': 'Дорожное освещение',
-        'ar': 'إنارة الطرق',
+        'fr': 'Éclairage routier LED', 'es': 'Alumbrado vial LED',
+        'de': 'LED-Straßenbeleuchtung', 'ru': 'Дорожное LED-освещение',
+        'ar': 'إنارة طرق LED',
     },
     'ACCESSORY': {
-        'fr': 'Accessoire', 'es': 'Accesorio', 'de': 'Zubehör',
-        'ru': 'Аксессуар', 'ar': 'ملحق',
+        'fr': 'Accessoires LED', 'es': 'Accesorios LED', 'de': 'LED-Zubehör',
+        'ru': 'Аксессуары LED', 'ar': 'ملحقات LED',
     },
 }
 
@@ -541,15 +543,26 @@ def build_project_seo_title(title, sport_type='', lang='en'):
 MAX_SEO_DESCRIPTION_LEN = 160
 
 #: Section markers the seeded project prose uses as pseudo-headings, e.g.
-#: ``【Customer Profile】`` / ``【Scope of Work】``. They are CJK brackets on an
-#: English page, they sit at the very front of the text, and they used to be
-#: the first thing a searcher saw in the SERP snippet. Stripped, not translated
-#: — the heading itself carries no meaning once the sentence is inlined.
-_CJK_SECTION_MARKER_RE = re.compile(r'[【〔][^】〕]*[】〕][ \t]*')
+#: ``【Customer Profile】`` or ``[Scope of Work]``. They sit at the very front
+#: of the text and used to be the first thing a searcher saw in the SERP
+#: snippet. Stripped, not translated — the heading itself carries no meaning
+#: once the sentence is inlined.
+#:
+#: 🔴 2026-12-13 — the ASCII form was the one actually shipping. The seed was
+#: migrated from ``【…】`` to ``[…]`` but this regex was not, so every cleaning
+#: channel (meta, body, JSON-LD) passed 20 English and 18-per-locale project
+#: descriptions through untouched. CJK markers keep their old anywhere-match
+#: behaviour (two Arabic bodies carry one inline); ASCII markers only match at
+#: the start of a line, so a legitimate inline ``[1]`` reference is not eaten.
+_SECTION_MARKER_RE = re.compile(
+    r'[【〔][^】〕\r\n]*[】〕][ \t]*'
+    r'|^[ \t]*\[[^\[\]\r\n]{2,60}\][ \t]*',
+    re.MULTILINE,
+)
 
 
 def scrub_project_markers(text):
-    """Drop the CJK section markers, touching nothing else.
+    """Drop the section markers, touching nothing else.
 
     Line breaks are left **exactly** as they are — no normalisation. The SERP
     channel wants one flat line (``clean_project_prose``), while rendered body
@@ -558,7 +571,7 @@ def scrub_project_markers(text):
     paragraph breaks and repackage the whole body copy, so the two channels
     share only the marker deletion and each does its own whitespace handling.
     """
-    return _CJK_SECTION_MARKER_RE.sub(' ', text or '')
+    return _SECTION_MARKER_RE.sub(' ', text or '')
 
 
 def clean_project_prose(text):

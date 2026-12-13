@@ -1076,3 +1076,134 @@ msgstr ""
 msgid "Your message has been sent successfully!"
 msgstr "Your message has been sent successfully!"
 
+
+#: templates/privacy.html, templates/terms.html
+msgid "Legal"
+msgstr "Legal"
+
+#: templates/privacy.html, templates/terms.html
+msgid "Last updated: this policy describes how %(brand)s Lighting Co., Ltd. (\"SolarOne\", \"we\") collects, uses and protects your personal data."
+msgstr "Last updated: this policy describes how %(brand)s Lighting Co., Ltd. (\"SolarOne\", \"we\") collects, uses and protects your personal data."
+
+#: templates/privacy.html, templates/terms.html
+msgid "1. Data controller"
+msgstr "1. Data controller"
+
+#: templates/privacy.html, templates/terms.html
+msgid "The data controller is %(brand)s Lighting Co., Ltd. You can reach us at %(email)s for any privacy request."
+msgstr "The data controller is %(brand)s Lighting Co., Ltd. You can reach us at %(email)s for any privacy request."
+
+#: templates/privacy.html, templates/terms.html
+msgid "2. What we collect"
+msgstr "2. What we collect"
+
+#: templates/privacy.html, templates/terms.html
+msgid "Contact form data you submit voluntarily: name, email, phone, company and message."
+msgstr "Contact form data you submit voluntarily: name, email, phone, company and message."
+
+#: templates/privacy.html, templates/terms.html
+msgid "Analytics data collected via Google Analytics (pages viewed, approximate location, device type) — aggregated and non-identifying by default."
+msgstr "Analytics data collected via Google Analytics (pages viewed, approximate location, device type) — aggregated and non-identifying by default."
+
+#: templates/privacy.html, templates/terms.html
+msgid "Technical logs such as IP address and browser type, retained only for security and diagnostics."
+msgstr "Technical logs such as IP address and browser type, retained only for security and diagnostics."
+
+#: templates/privacy.html, templates/terms.html
+msgid "3. How we use your data"
+msgstr "3. How we use your data"
+
+#: templates/privacy.html, templates/terms.html
+msgid "We use your data solely to respond to inquiries, provide quotations, improve our website, and comply with legal obligations. We do not sell your personal data."
+msgstr "We use your data solely to respond to inquiries, provide quotations, improve our website, and comply with legal obligations. We do not sell your personal data."
+
+#: templates/privacy.html, templates/terms.html
+msgid "4. Cookies"
+msgstr "4. Cookies"
+
+#: templates/privacy.html, templates/terms.html
+msgid "We use strictly necessary cookies and Google Analytics cookies. You can disable analytics cookies in your browser settings at any time."
+msgstr "We use strictly necessary cookies and Google Analytics cookies. You can disable analytics cookies in your browser settings at any time."
+
+#: templates/privacy.html, templates/terms.html
+msgid "5. Your rights"
+msgstr "5. Your rights"
+
+#: templates/privacy.html, templates/terms.html
+msgid "Under GDPR (EU) and CCPA (California) you may request access to, correction of, or deletion of your personal data, and object to its processing. To exercise these rights, contact us at the email above."
+msgstr "Under GDPR (EU) and CCPA (California) you may request access to, correction of, or deletion of your personal data, and object to its processing. To exercise these rights, contact us at the email above."
+
+#: templates/privacy.html, templates/terms.html
+msgid "6. International transfers"
+msgstr "6. International transfers"
+
+#: templates/privacy.html, templates/terms.html
+msgid "As a global manufacturer, your data may be processed outside your country of residence through our service providers (e.g. email and analytics platforms). We rely on standard contractual safeguards."
+msgstr "As a global manufacturer, your data may be processed outside your country of residence through our service providers (e.g. email and analytics platforms). We rely on standard contractual safeguards."
+
+#: templates/privacy.html, templates/terms.html
+msgid "7. Contact"
+msgstr "7. Contact"
+
+#: templates/privacy.html, templates/terms.html
+msgid "Questions about this policy? Email %(email)s."
+msgstr "Questions about this policy? Email %(email)s."
+
+#: templates/privacy.html, templates/terms.html
+msgid "By using this website you agree to the following terms. %(brand)s Lighting Co., Ltd. may update them without notice."
+msgstr "By using this website you agree to the following terms. %(brand)s Lighting Co., Ltd. may update them without notice."
+
+#: templates/privacy.html, templates/terms.html
+msgid "1. Acceptance of terms"
+msgstr "1. Acceptance of terms"
+
+#: templates/privacy.html, templates/terms.html
+msgid "Accessing or using this website constitutes acceptance of these terms. If you do not agree, please do not use the site."
+msgstr "Accessing or using this website constitutes acceptance of these terms. If you do not agree, please do not use the site."
+
+#: templates/privacy.html, templates/terms.html
+msgid "2. Intellectual property"
+msgstr "2. Intellectual property"
+
+#: templates/privacy.html, templates/terms.html
+msgid "All content — including product names, specifications, photographs, drawings and text — is the property of SolarOne or its licensors and is protected by applicable intellectual-property laws. Reproduction without written permission is prohibited."
+msgstr "All content — including product names, specifications, photographs, drawings and text — is the property of SolarOne or its licensors and is protected by applicable intellectual-property laws. Reproduction without written permission is prohibited."
+
+#: templates/privacy.html, templates/terms.html
+msgid "3. Product information"
+msgstr "3. Product information"
+
+#: templates/privacy.html, templates/terms.html
+msgid "Specifications, photometric data and prices are provided for reference. Actual performance depends on installation, environment and applicable standards. Confirm all details with our engineering team before purchase or project design."
+msgstr "Specifications, photometric data and prices are provided for reference. Actual performance depends on installation, environment and applicable standards. Confirm all details with our engineering team before purchase or project design."
+
+#: templates/privacy.html, templates/terms.html
+msgid "4. Quotations and orders"
+msgstr "4. Quotations and orders"
+
+#: templates/privacy.html, templates/terms.html
+msgid "Any quotation is valid only for the period stated and is subject to our formal order confirmation. These terms do not constitute a binding offer."
+msgstr "Any quotation is valid only for the period stated and is subject to our formal order confirmation. These terms do not constitute a binding offer."
+
+#: templates/privacy.html, templates/terms.html
+msgid "5. Limitation of liability"
+msgstr "5. Limitation of liability"
+
+#: templates/privacy.html, templates/terms.html
+msgid "The website is provided \"as is\". SolarOne is not liable for indirect, incidental or consequential damages arising from its use, to the maximum extent permitted by law."
+msgstr "The website is provided \"as is\". SolarOne is not liable for indirect, incidental or consequential damages arising from its use, to the maximum extent permitted by law."
+
+#: templates/privacy.html, templates/terms.html
+msgid "6. Governing law"
+msgstr "6. Governing law"
+
+#: templates/privacy.html, templates/terms.html
+msgid "These terms are governed by the laws of the People's Republic of China. Disputes shall be resolved in the competent courts of the manufacturer's jurisdiction."
+msgstr "These terms are governed by the laws of the People's Republic of China. Disputes shall be resolved in the competent courts of the manufacturer's jurisdiction."
+
+#: templates/privacy.html, templates/terms.html
+msgid "Questions about these terms? Email %(email)s."
+msgstr "Questions about these terms? Email %(email)s."
+
+msgid "Breadcrumb"
+msgstr "Breadcrumb"

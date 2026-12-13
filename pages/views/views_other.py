@@ -109,7 +109,7 @@ def news_detail(request, slug):
 
 
 def robots_txt(request):
-    return render(request, 'robots.txt', content_type='text/plain')
+    return render(request, 'robots.txt', content_type='text/plain; charset=utf-8')
 
 
 def _site_last_modified():

@@ -107,13 +107,14 @@ _SIDEBAR_I18N = {
         'ru': 'Реальные проекты светодиодного освещения теннисных кортов от SolarOne — в помещении и на открытом воздухе, с измеренными результатами.',
         'ar': 'مشاريع حقيقية لإضاءة LED لملاعب التنس الداخلية والخارجية من SolarOne — أندية وجامعات وملاعب منافسات بنتائج مقاسة.',
     },
-    # Products — categories
-    'Area and Site':            {'fr': 'Zone et Site', 'es': 'Área y Sitio', 'de': 'Bereich und Standort', 'ar': 'المنطقة والموقع', 'ru': 'Территория и площадка'},
-    'Sports Lighting System': {'fr': 'Système d\'Éclairage Sportif', 'es': 'Sistema de Iluminación Deportiva', 'de': 'Sportbeleuchtungssystem', 'ar': 'نظام إضاءة رياضية', 'ru': 'Система спортивного освещения'},
-    'Flood Lighting':           {'fr': 'Projecteurs', 'es': 'Proyectores', 'de': 'Flutlicht', 'ar': 'إضاءة فيضانية', 'ru': 'Прожекторное освещение'},
-    'Highbay & Low Bay':        {'fr': 'Haute & Basse Baie', 'es': 'Alta & Baja Bahía', 'de': 'Highbay & Lowbay', 'ar': 'إضاءة عالية ومنخفضة', 'ru': 'Высокий и низкий пролёт'},
-    'Roadway':                  {'fr': 'Éclairage Routier', 'es': 'Alumbrado Vial', 'de': 'Straßenbeleuchtung', 'ar': 'إنارة الطرق', 'ru': 'Дорожное освещение'},
-    'Accessory':                {'fr': 'Accessoire', 'es': 'Accesorio', 'de': 'Zubehör', 'ar': 'ملحق', 'ru': 'Аксессуар'},
+    # Products — categories (search phrases, mirroring CATEGORY_KEYWORD_I18N;
+    # tests_seo_keywords enforces the two tables stay identical)
+    'Area and Site':            {'fr': 'Éclairage LED de zone', 'es': 'Iluminación LED de área', 'de': 'LED-Flächenbeleuchtung', 'ar': 'إضاءة LED للمناطق', 'ru': 'Светодиодное освещение зон'},
+    'Sports Lighting System': {'fr': 'Éclairage sportif LED', 'es': 'Iluminación deportiva LED', 'de': 'LED-Sportbeleuchtung', 'ar': 'إضاءة رياضية LED', 'ru': 'Спортивное LED-освещение'},
+    'Flood Lighting':           {'fr': 'Projecteurs LED', 'es': 'Proyectores LED', 'de': 'LED-Flutlicht', 'ar': 'كشافات LED', 'ru': 'Светодиодные прожекторы'},
+    'Highbay & Low Bay':        {'fr': 'Éclairage industriel LED', 'es': 'Iluminación industrial LED', 'de': 'Highbay & Lowbay', 'ar': 'إضاءة صناعية LED', 'ru': 'Промышленное LED-освещение'},
+    'Roadway':                  {'fr': 'Éclairage routier LED', 'es': 'Alumbrado vial LED', 'de': 'LED-Straßenbeleuchtung', 'ar': 'إنارة طرق LED', 'ru': 'Дорожное LED-освещение'},
+    'Accessory':                {'fr': 'Accessoires LED', 'es': 'Accesorios LED', 'de': 'LED-Zubehör', 'ar': 'ملحقات LED', 'ru': 'Аксессуары LED'},
     # Products — series
     'M Series':         {'fr': 'Série M', 'es': 'Serie M', 'de': 'M-Serie', 'ar': 'سلسلة M', 'ru': 'Серия M'},
     'RT410 Series':     {'fr': 'Série RT410', 'es': 'Serie RT410', 'de': 'RT410-Serie', 'ar': 'سلسلة RT410', 'ru': 'Серия RT410'},

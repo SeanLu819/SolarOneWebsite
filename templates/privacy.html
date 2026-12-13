@@ -2,9 +2,10 @@
 {% load i18n %}
 {% load static %}
 
-{% comment %} E 段（2026-10-12）：法律页 title/meta/og 字面量经 trans 标签路由到 gettext，并已用 MT 译出
-   五语（用户明确指示牺牲「法律文本不机翻」以换非英语 SERP 标题；正文法律文本仍待 B5/C 专业/
-   法务译文，不在本批）。守卫见 pages/tests_i18n_ea.py（LEGAL_METADATA 必须翻译 + 渲染实证）。 {% endcomment %}
+{% comment %} E 段（2026-10-12）：title/meta/og 字面量经 trans 标签路由到 gettext。
+   2026-12-13（P1 收口）：正文与 H1 一并接入 gettext 并补五语译文，消除
+   「hreflang 声明了 /fr/privacy/ 等 5 个语种、正文却是英文」的空档。
+   守卫见 pages/tests_i18n_ea.py（LEGAL_METADATA + LEGAL_BODY）。 {% endcomment %}
 
 {% block title %}{% trans "Privacy Policy — SolarOne LED Lighting" %}{% endblock %}
 {% block meta_description %}{% trans "SolarOne privacy policy: what data we collect through our contact form and analytics, how we use cookies, and your rights under GDPR and CCPA." %}{% endblock %}
@@ -15,39 +16,39 @@
 
 <section style="padding: 120px 0 80px; border-top: 1px solid var(--line);">
   <div class="container" style="max-width: 860px;">
-    <span class="section-accent-label">Legal</span>
+    <span class="section-accent-label">{% trans "Legal" %}</span>
     <h1 style="font-family: var(--ff-display); font-size: clamp(1.6rem, 3.5vw, 2.4rem); font-weight: 600; color: var(--ink); margin-bottom: 12px;">
-      Privacy Policy
+      {% trans "Privacy Policy" %}
     </h1>
     <p style="color: var(--ink-mute); margin-bottom: 40px;">
-      Last updated: this policy describes how {{ config.brand_name }} Lighting Co., Ltd. ("SolarOne", "we") collects, uses and protects your personal data.
+      {% blocktrans trimmed with brand=config.brand_name %}Last updated: this policy describes how {{ brand }} Lighting Co., Ltd. ("SolarOne", "we") collects, uses and protects your personal data.{% endblocktrans %}
     </p>
 
     <div style="line-height: 1.85; color: var(--ink-soft);">
-      <h2 style="color: var(--ink); font-size: 1.25rem; margin: 32px 0 12px;">1. Data controller</h2>
-      <p>The data controller is {{ config.brand_name }} Lighting Co., Ltd. You can reach us at {{ config.contact_email }} for any privacy request.</p>
+      <h2 style="color: var(--ink); font-size: 1.25rem; margin: 32px 0 12px;">{% trans "1. Data controller" %}</h2>
+      <p>{% blocktrans trimmed with brand=config.brand_name email=config.contact_email %}The data controller is {{ brand }} Lighting Co., Ltd. You can reach us at {{ email }} for any privacy request.{% endblocktrans %}</p>
 
-      <h2 style="color: var(--ink); font-size: 1.25rem; margin: 32px 0 12px;">2. What we collect</h2>
+      <h2 style="color: var(--ink); font-size: 1.25rem; margin: 32px 0 12px;">{% trans "2. What we collect" %}</h2>
       <ul style="margin: 0 0 12px 20px;">
-        <li>Contact form data you submit voluntarily: name, email, phone, company and message.</li>
-        <li>Analytics data collected via Google Analytics (pages viewed, approximate location, device type) — aggregated and non-identifying by default.</li>
-        <li>Technical logs such as IP address and browser type, retained only for security and diagnostics.</li>
+        <li>{% trans "Contact form data you submit voluntarily: name, email, phone, company and message." %}</li>
+        <li>{% trans "Analytics data collected via Google Analytics (pages viewed, approximate location, device type) — aggregated and non-identifying by default." %}</li>
+        <li>{% trans "Technical logs such as IP address and browser type, retained only for security and diagnostics." %}</li>
       </ul>
 
-      <h2 style="color: var(--ink); font-size: 1.25rem; margin: 32px 0 12px;">3. How we use your data</h2>
-      <p>We use your data solely to respond to inquiries, provide quotations, improve our website, and comply with legal obligations. We do not sell your personal data.</p>
+      <h2 style="color: var(--ink); font-size: 1.25rem; margin: 32px 0 12px;">{% trans "3. How we use your data" %}</h2>
+      <p>{% trans "We use your data solely to respond to inquiries, provide quotations, improve our website, and comply with legal obligations. We do not sell your personal data." %}</p>
 
-      <h2 style="color: var(--ink); font-size: 1.25rem; margin: 32px 0 12px;">4. Cookies</h2>
-      <p>We use strictly necessary cookies and Google Analytics cookies. You can disable analytics cookies in your browser settings at any time.</p>
+      <h2 style="color: var(--ink); font-size: 1.25rem; margin: 32px 0 12px;">{% trans "4. Cookies" %}</h2>
+      <p>{% trans "We use strictly necessary cookies and Google Analytics cookies. You can disable analytics cookies in your browser settings at any time." %}</p>
 
-      <h2 style="color: var(--ink); font-size: 1.25rem; margin: 32px 0 12px;">5. Your rights</h2>
-      <p>Under GDPR (EU) and CCPA (California) you may request access to, correction of, or deletion of your personal data, and object to its processing. To exercise these rights, contact us at the email above.</p>
+      <h2 style="color: var(--ink); font-size: 1.25rem; margin: 32px 0 12px;">{% trans "5. Your rights" %}</h2>
+      <p>{% trans "Under GDPR (EU) and CCPA (California) you may request access to, correction of, or deletion of your personal data, and object to its processing. To exercise these rights, contact us at the email above." %}</p>
 
-      <h2 style="color: var(--ink); font-size: 1.25rem; margin: 32px 0 12px;">6. International transfers</h2>
-      <p>As a global manufacturer, your data may be processed outside your country of residence through our service providers (e.g. email and analytics platforms). We rely on standard contractual safeguards.</p>
+      <h2 style="color: var(--ink); font-size: 1.25rem; margin: 32px 0 12px;">{% trans "6. International transfers" %}</h2>
+      <p>{% trans "As a global manufacturer, your data may be processed outside your country of residence through our service providers (e.g. email and analytics platforms). We rely on standard contractual safeguards." %}</p>
 
-      <h2 style="color: var(--ink); font-size: 1.25rem; margin: 32px 0 12px;">7. Contact</h2>
-      <p>Questions about this policy? Email {{ config.contact_email }}.</p>
+      <h2 style="color: var(--ink); font-size: 1.25rem; margin: 32px 0 12px;">{% trans "7. Contact" %}</h2>
+      <p>{% blocktrans trimmed with email=config.contact_email %}Questions about this policy? Email {{ email }}.{% endblocktrans %}</p>
     </div>
   </div>
 </section>

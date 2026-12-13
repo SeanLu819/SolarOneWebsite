@@ -20,55 +20,76 @@ Disallow: /admin/
 # the edge regardless of what robots.txt says. Fix that in the Cloudflare
 # dashboard (Security -> Bots -> AI Crawl Control), not in this file. This block
 # only removes ambiguity for bots that DO consult robots.txt.
+#
+# RFC 9309 group matching: a crawler obeys ONLY the most specific matching
+# group. Directives in the `*` group are NOT merged into a named group, so each
+# named bot below must repeat `Disallow: /admin/` -- otherwise every AI bot
+# would implicitly gain access to Django admin that `*` denies.
 # ---------------------------------------------------------------------------
 User-agent: GPTBot
 Allow: /
+Disallow: /admin/
 
 User-agent: OAI-SearchBot
 Allow: /
+Disallow: /admin/
 
 User-agent: ClaudeBot
 Allow: /
+Disallow: /admin/
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /admin/
 
 User-agent: Google-Extended
 Allow: /
+Disallow: /admin/
 
 User-agent: Applebot-Extended
 Allow: /
+Disallow: /admin/
 
 # --- B1 (2026-10): additional AI answer-engine crawlers (SEO/GEO) ---
 User-agent: meta-externalagent
 Allow: /
+Disallow: /admin/
 
 User-agent: CCBot
 Allow: /
+Disallow: /admin/
 
 User-agent: Bytespider
 Allow: /
+Disallow: /admin/
 
 User-agent: Amazonbot
 Allow: /
+Disallow: /admin/
 
 User-agent: Claude-User
 Allow: /
+Disallow: /admin/
 
 User-agent: ChatGPT-User
 Allow: /
+Disallow: /admin/
 
 User-agent: DuckAssistBot
 Allow: /
+Disallow: /admin/
 
 User-agent: YouBot
 Allow: /
+Disallow: /admin/
 
 User-agent: Omgilibot
 Allow: /
+Disallow: /admin/
 
 User-agent: Diffbot
 Allow: /
+Disallow: /admin/
 
 Sitemap: {{ canonical_origin }}/sitemap.xml
 

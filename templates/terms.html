@@ -2,9 +2,10 @@
 {% load i18n %}
 {% load static %}
 
-{% comment %} E 段（2026-10-12）：法律页 title/meta/og 字面量经 trans 标签路由到 gettext，并已用 MT 译出
-   五语（用户明确指示牺牲「法律文本不机翻」以换非英语 SERP 标题；正文法律文本仍待 B5/C 专业/
-   法务译文，不在本批）。守卫见 pages/tests_i18n_ea.py（LEGAL_METADATA 必须翻译 + 渲染实证）。 {% endcomment %}
+{% comment %} E 段（2026-10-12）：title/meta/og 字面量经 trans 标签路由到 gettext。
+   2026-12-13（P1 收口）：正文与 H1 一并接入 gettext 并补五语译文，消除
+   「hreflang 声明了 /fr/terms/ 等 5 个语种、正文却是英文」的空档。
+   守卫见 pages/tests_i18n_ea.py（LEGAL_METADATA + LEGAL_BODY）。 {% endcomment %}
 
 {% block title %}{% trans "Terms of Service — SolarOne LED Lighting" %}{% endblock %}
 {% block meta_description %}{% trans "SolarOne terms of service: website use, intellectual property, product information disclaimer, and limitations of liability." %}{% endblock %}
@@ -15,35 +16,35 @@
 
 <section style="padding: 120px 0 80px; border-top: 1px solid var(--line);">
   <div class="container" style="max-width: 860px;">
-    <span class="section-accent-label">Legal</span>
+    <span class="section-accent-label">{% trans "Legal" %}</span>
     <h1 style="font-family: var(--ff-display); font-size: clamp(1.6rem, 3.5vw, 2.4rem); font-weight: 600; color: var(--ink); margin-bottom: 12px;">
-      Terms of Service
+      {% trans "Terms of Service" %}
     </h1>
     <p style="color: var(--ink-mute); margin-bottom: 40px;">
-      By using this website you agree to the following terms. {{ config.brand_name }} Lighting Co., Ltd. may update them without notice.
+      {% blocktrans trimmed with brand=config.brand_name %}By using this website you agree to the following terms. {{ brand }} Lighting Co., Ltd. may update them without notice.{% endblocktrans %}
     </p>
 
     <div style="line-height: 1.85; color: var(--ink-soft);">
-      <h2 style="color: var(--ink); font-size: 1.25rem; margin: 32px 0 12px;">1. Acceptance of terms</h2>
-      <p>Accessing or using this website constitutes acceptance of these terms. If you do not agree, please do not use the site.</p>
+      <h2 style="color: var(--ink); font-size: 1.25rem; margin: 32px 0 12px;">{% trans "1. Acceptance of terms" %}</h2>
+      <p>{% trans "Accessing or using this website constitutes acceptance of these terms. If you do not agree, please do not use the site." %}</p>
 
-      <h2 style="color: var(--ink); font-size: 1.25rem; margin: 32px 0 12px;">2. Intellectual property</h2>
-      <p>All content — including product names, specifications, photographs, drawings and text — is the property of SolarOne or its licensors and is protected by applicable intellectual-property laws. Reproduction without written permission is prohibited.</p>
+      <h2 style="color: var(--ink); font-size: 1.25rem; margin: 32px 0 12px;">{% trans "2. Intellectual property" %}</h2>
+      <p>{% trans "All content — including product names, specifications, photographs, drawings and text — is the property of SolarOne or its licensors and is protected by applicable intellectual-property laws. Reproduction without written permission is prohibited." %}</p>
 
-      <h2 style="color: var(--ink); font-size: 1.25rem; margin: 32px 0 12px;">3. Product information</h2>
-      <p>Specifications, photometric data and prices are provided for reference. Actual performance depends on installation, environment and applicable standards. Confirm all details with our engineering team before purchase or project design.</p>
+      <h2 style="color: var(--ink); font-size: 1.25rem; margin: 32px 0 12px;">{% trans "3. Product information" %}</h2>
+      <p>{% trans "Specifications, photometric data and prices are provided for reference. Actual performance depends on installation, environment and applicable standards. Confirm all details with our engineering team before purchase or project design." %}</p>
 
-      <h2 style="color: var(--ink); font-size: 1.25rem; margin: 32px 0 12px;">4. Quotations and orders</h2>
-      <p>Any quotation is valid only for the period stated and is subject to our formal order confirmation. These terms do not constitute a binding offer.</p>
+      <h2 style="color: var(--ink); font-size: 1.25rem; margin: 32px 0 12px;">{% trans "4. Quotations and orders" %}</h2>
+      <p>{% trans "Any quotation is valid only for the period stated and is subject to our formal order confirmation. These terms do not constitute a binding offer." %}</p>
 
-      <h2 style="color: var(--ink); font-size: 1.25rem; margin: 32px 0 12px;">5. Limitation of liability</h2>
-      <p>The website is provided "as is". SolarOne is not liable for indirect, incidental or consequential damages arising from its use, to the maximum extent permitted by law.</p>
+      <h2 style="color: var(--ink); font-size: 1.25rem; margin: 32px 0 12px;">{% trans "5. Limitation of liability" %}</h2>
+      <p>{% trans 'The website is provided "as is". SolarOne is not liable for indirect, incidental or consequential damages arising from its use, to the maximum extent permitted by law.' %}</p>
 
-      <h2 style="color: var(--ink); font-size: 1.25rem; margin: 32px 0 12px;">6. Governing law</h2>
-      <p>These terms are governed by the laws of the People's Republic of China. Disputes shall be resolved in the competent courts of the manufacturer's jurisdiction.</p>
+      <h2 style="color: var(--ink); font-size: 1.25rem; margin: 32px 0 12px;">{% trans "6. Governing law" %}</h2>
+      <p>{% trans "These terms are governed by the laws of the People's Republic of China. Disputes shall be resolved in the competent courts of the manufacturer's jurisdiction." %}</p>
 
-      <h2 style="color: var(--ink); font-size: 1.25rem; margin: 32px 0 12px;">7. Contact</h2>
-      <p>Questions about these terms? Email {{ config.contact_email }}.</p>
+      <h2 style="color: var(--ink); font-size: 1.25rem; margin: 32px 0 12px;">{% trans "7. Contact" %}</h2>
+      <p>{% blocktrans trimmed with email=config.contact_email %}Questions about these terms? Email {{ email }}.{% endblocktrans %}</p>
     </div>
   </div>
 </section>

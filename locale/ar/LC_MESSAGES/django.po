@@ -1245,10 +1245,7 @@ msgstr "سياسة الخصوصية — إضاءة SolarOne LED"
 msgid ""
 "SolarOne privacy policy: what data we collect through our contact form and "
 "analytics, how we use cookies, and your rights under GDPR and CCPA."
-msgstr ""
-"سياسة خصوصية SolarOne: البيانات التي نجمعها عبر نموذج الاتصال وأدوات "
-"التحليل، وكيفية استخدام ملفات تعريف الارتباط، وحقوقك بموجب اللائحة العامة "
-"لحماية البيانات (GDPR) وCCPA."
+msgstr "سياسة خصوصية SolarOne: البيانات التي نجمعها عبر نموذج الاتصال والتحليلات، واستخدام ملفات تعريف الارتباط، وحقوقك بموجب GDPR وCCPA."
 
 msgid ""
 "How SolarOne collects, uses and protects your personal data when you visit "
@@ -1973,3 +1970,137 @@ msgstr ""
 #: pages/views/views_stadium.py
 msgid "Do you supply photometric studies for our venue?"
 msgstr "هل تقدمون دراسات ضوئية لمنشأتنا؟"
+
+#: templates/privacy.html, templates/terms.html
+msgid "Legal"
+msgstr "المعلومات القانونية"
+
+#: templates/privacy.html, templates/terms.html
+msgid "Last updated: this policy describes how %(brand)s Lighting Co., Ltd. (\"SolarOne\", \"we\") collects, uses and protects your personal data."
+msgstr "آخر تحديث: توضح هذه السياسة كيف تجمع %(brand)s Lighting Co., Ltd. («SolarOne»، «نحن») بياناتك الشخصية وتستخدمها وتحميها."
+
+#: templates/privacy.html, templates/terms.html
+msgid "1. Data controller"
+msgstr "1. الجهة المسؤولة عن البيانات"
+
+#: templates/privacy.html, templates/terms.html
+msgid "The data controller is %(brand)s Lighting Co., Ltd. You can reach us at %(email)s for any privacy request."
+msgstr "الجهة المسؤولة عن البيانات هي %(brand)s Lighting Co., Ltd. يمكنك التواصل معنا عبر %(email)s لأي طلب يتعلق بالخصوصية."
+
+#: templates/privacy.html, templates/terms.html
+msgid "2. What we collect"
+msgstr "2. البيانات التي نجمعها"
+
+#: templates/privacy.html, templates/terms.html
+msgid "Contact form data you submit voluntarily: name, email, phone, company and message."
+msgstr "بيانات نموذج الاتصال التي ترسلها طواعية: الاسم والبريد الإلكتروني والهاتف والشركة والرسالة."
+
+#: templates/privacy.html, templates/terms.html
+msgid "Analytics data collected via Google Analytics (pages viewed, approximate location, device type) — aggregated and non-identifying by default."
+msgstr "بيانات التحليلات التي تُجمع عبر Google Analytics (الصفحات التي تمت مشاهدتها، الموقع التقريبي، نوع الجهاز) — مجمّعة وغير محددة للهوية افتراضيًا."
+
+#: templates/privacy.html, templates/terms.html
+msgid "Technical logs such as IP address and browser type, retained only for security and diagnostics."
+msgstr "السجلات التقنية مثل عنوان IP ونوع المتصفح، ويُحتفظ بها فقط لأغراض الأمان والتشخيص."
+
+#: templates/privacy.html, templates/terms.html
+msgid "3. How we use your data"
+msgstr "3. كيف نستخدم بياناتك"
+
+#: templates/privacy.html, templates/terms.html
+msgid "We use your data solely to respond to inquiries, provide quotations, improve our website, and comply with legal obligations. We do not sell your personal data."
+msgstr "نستخدم بياناتك فقط للرد على الاستفسارات وتقديم عروض الأسعار وتحسين موقعنا والامتثال للالتزامات القانونية. نحن لا نبيع بياناتك الشخصية."
+
+#: templates/privacy.html, templates/terms.html
+msgid "4. Cookies"
+msgstr "4. ملفات تعريف الارتباط"
+
+#: templates/privacy.html, templates/terms.html
+msgid "We use strictly necessary cookies and Google Analytics cookies. You can disable analytics cookies in your browser settings at any time."
+msgstr "نستخدم ملفات تعريف ارتباط ضرورية للغاية وملفات تعريف ارتباط Google Analytics. يمكنك تعطيل ملفات تعريف الارتباط التحليلية في أي وقت من إعدادات المتصفح."
+
+#: templates/privacy.html, templates/terms.html
+msgid "5. Your rights"
+msgstr "5. حقوقك"
+
+#: templates/privacy.html, templates/terms.html
+msgid "Under GDPR (EU) and CCPA (California) you may request access to, correction of, or deletion of your personal data, and object to its processing. To exercise these rights, contact us at the email above."
+msgstr "بموجب اللائحة العامة لحماية البيانات (GDPR) في الاتحاد الأوروبي وقانون CCPA في كاليفورنيا، يحق لك طلب الاطلاع على بياناتك الشخصية أو تصحيحها أو حذفها والاعتراض على معالجتها. ولممارسة هذه الحقوق، تواصل معنا عبر البريد الإلكتروني أعلاه."
+
+#: templates/privacy.html, templates/terms.html
+msgid "6. International transfers"
+msgstr "6. النقل الدولي للبيانات"
+
+#: templates/privacy.html, templates/terms.html
+msgid "As a global manufacturer, your data may be processed outside your country of residence through our service providers (e.g. email and analytics platforms). We rely on standard contractual safeguards."
+msgstr "بصفتنا شركة تصنيع عالمية، قد تتم معالجة بياناتك خارج بلد إقامتك من خلال مزودي الخدمة لدينا (مثل منصات البريد الإلكتروني والتحليلات). ونعتمد على ضمانات تعاقدية قياسية."
+
+#: templates/privacy.html, templates/terms.html
+msgid "7. Contact"
+msgstr "7. التواصل"
+
+#: templates/privacy.html, templates/terms.html
+msgid "Questions about this policy? Email %(email)s."
+msgstr "هل لديك أسئلة حول هذه السياسة؟ راسلنا على %(email)s."
+
+#: templates/privacy.html, templates/terms.html
+msgid "By using this website you agree to the following terms. %(brand)s Lighting Co., Ltd. may update them without notice."
+msgstr "باستخدامك هذا الموقع، فإنك توافق على الشروط التالية. يجوز لـ %(brand)s Lighting Co., Ltd. تحديثها دون إشعار."
+
+#: templates/privacy.html, templates/terms.html
+msgid "1. Acceptance of terms"
+msgstr "1. قبول الشروط"
+
+#: templates/privacy.html, templates/terms.html
+msgid "Accessing or using this website constitutes acceptance of these terms. If you do not agree, please do not use the site."
+msgstr "يُعد الوصول إلى هذا الموقع أو استخدامه موافقة على هذه الشروط. وإذا كنت لا توافق، فيرجى عدم استخدام الموقع."
+
+#: templates/privacy.html, templates/terms.html
+msgid "2. Intellectual property"
+msgstr "2. الملكية الفكرية"
+
+#: templates/privacy.html, templates/terms.html
+msgid "All content — including product names, specifications, photographs, drawings and text — is the property of SolarOne or its licensors and is protected by applicable intellectual-property laws. Reproduction without written permission is prohibited."
+msgstr "جميع المحتويات — بما في ذلك أسماء المنتجات والمواصفات والصور والرسومات والنصوص — هي ملك لـ SolarOne أو الجهات المرخِّصة لها، وهي محمية بموجب قوانين الملكية الفكرية المعمول بها. ويُحظر النسخ دون إذن كتابي."
+
+#: templates/privacy.html, templates/terms.html
+msgid "3. Product information"
+msgstr "3. معلومات المنتج"
+
+#: templates/privacy.html, templates/terms.html
+msgid "Specifications, photometric data and prices are provided for reference. Actual performance depends on installation, environment and applicable standards. Confirm all details with our engineering team before purchase or project design."
+msgstr "المواصفات والبيانات الضوئية والأسعار مقدمة للاستئناس فقط. يعتمد الأداء الفعلي على التركيب والبيئة والمعايير المعمول بها. يرجى تأكيد جميع التفاصيل مع فريقنا الهندسي قبل الشراء أو تصميم المشروع."
+
+#: templates/privacy.html, templates/terms.html
+msgid "4. Quotations and orders"
+msgstr "4. عروض الأسعار والطلبات"
+
+#: templates/privacy.html, templates/terms.html
+msgid "Any quotation is valid only for the period stated and is subject to our formal order confirmation. These terms do not constitute a binding offer."
+msgstr "لا يسري أي عرض سعر إلا خلال المدة المحددة، ويخضع لتأكيد الطلب الرسمي من جانبنا. ولا تشكل هذه الشروط عرضًا ملزمًا."
+
+#: templates/privacy.html, templates/terms.html
+msgid "5. Limitation of liability"
+msgstr "5. حدود المسؤولية"
+
+#: templates/privacy.html, templates/terms.html
+msgid "The website is provided \"as is\". SolarOne is not liable for indirect, incidental or consequential damages arising from its use, to the maximum extent permitted by law."
+msgstr "يُقدَّم الموقع \"كما هو\". ولا تتحمل SolarOne المسؤولية عن الأضرار غير المباشرة أو العرضية أو التبعية الناشئة عن استخدامه، إلى أقصى حد يسمح به القانون."
+
+#: templates/privacy.html, templates/terms.html
+msgid "6. Governing law"
+msgstr "6. القانون الحاكم"
+
+#: templates/privacy.html, templates/terms.html
+msgid "These terms are governed by the laws of the People's Republic of China. Disputes shall be resolved in the competent courts of the manufacturer's jurisdiction."
+msgstr "تخضع هذه الشروط لقوانين جمهورية الصين الشعبية. وتُحال النزاعات إلى المحاكم المختصة في نطاق اختصاص الشركة المصنعة."
+
+#: templates/privacy.html, templates/terms.html
+msgid "Questions about these terms? Email %(email)s."
+msgstr "هل لديك أسئلة حول هذه الشروط؟ راسلنا على %(email)s."
+
+msgid "Skip to main content"
+msgstr "تخطي إلى المحتوى الرئيسي"
+
+msgid "Breadcrumb"
+msgstr "مسار التنقل"
