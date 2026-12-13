@@ -11,13 +11,13 @@
 | Python | `E:/Python/python3/python.exe`（Django 相关一律用它；Playwright 只在 `.venv`） |
 | 静态 | Whitenoise + `build.sh` 输出到 `public/static/`，由 Vercel 边缘 CDN 直供 |
 | 语言 | 六语种 en/fr/es/de/ru/ar（ar 为 RTL），`i18n_patterns`，**英文无 `/en/` 前缀** |
-| 版本 | `VERSION` 文件，当前 v1.8.1 |
+| 版本 | `VERSION` 文件，当前 v1.10.46 |
 
 常用命令：
 
 ```bash
 E:/Python/python3/python.exe manage.py check
-E:/Python/python3/python.exe manage.py test          # 全量约 253 用例
+E:/Python/python3/python.exe manage.py test          # 全量约 1044 用例
 E:/Python/python3/python.exe scripts/dev_preview.py  # 本地预览 :8080，runserver --noreload
 E:/Python/python3/python.exe -m pages.seed_sync --json   # JSON → 构建产物（见 §3）
 ```
@@ -60,6 +60,15 @@ E:/Python/python3/python.exe -m pages.seed_sync --json   # JSON → 构建产物
 
 - 生产用 `BundledManifestStaticFilesStorage`（哈希名 + 边缘长缓存）；哈希映射经
   build.sh 写入 `pages/static_index_data.HASHED_FILES`。改 CSS **不需要** bump `?v=N`。
+- 边缘缓存（`pages/edge_cache.py`）：判定前**必须先剥掉可选语言前缀**再匹配排除项，
+  否则只有英文路径受保护，`/fr/admin/…`、`/ar/contact/` 会被判可缓存。
+  `CACHEABLE_HTML_PREFIXES` **绝不能包含根路径 `'/'`** —— 它是所有路径的前缀，会让
+  白名单退化成黑名单（`/search/` 也被缓存）；首页放 `CACHEABLE_EXACT`。守卫按六种
+  语言参数化，见 `tests_edge_cache.py`。
+- `vercel.json` 的静态缓存**只给 12 位内容哈希名**（`<name>.<md5-12>.<ext>`）配一年
+  immutable。`/static/(.*)` 全量规则会把 `cp -R -n static/*` 与清单缺失回退出的
+  **未哈希副本**钉一年；未哈希路径走 Vercel 默认的
+  `public, max-age=0, must-revalidate`。守卫：`tests_build.StaticCacheHeaderGuardTests`。
 - `build.sh` 对 collectstatic / manifest / 静态索引 **fail-closed**，任一失败即中止构建。
 - `vercel.json` 的 `functions.*.excludeFiles` 只能是一条 ≤256 字符的字符串；
   **绝不能写 `"**"`**（会让 exclude 全失效）。
@@ -72,11 +81,11 @@ E:/Python/python3/python.exe -m pages.seed_sync --json   # JSON → 构建产物
 
 ## 6. 测试约定
 
-- 单文件 `pages/tests.py`（约 258 个 test 方法），改动必须配守卫用例。
+- `pages/tests.py`（约 5960 行 / 300+ 个 test 方法）+ 52 个 `tests_*.py` 模块；
+  改动必须配守卫用例。Windows 上 `tests_qa_bgroup` 的 `bash -n` 守卫会因没有 bash
+  报错（Linux/CI 通过），属环境差异而非缺陷。
 - admin 测试 Client 需先 `setup_test_environment()`；打页面要带 `HTTP_HOST='localhost'`
   （ALLOWED_HOSTS 不含 testserver，否则 400）。
-- 已知**与改动无关的 2 个 errors**：`ProductAdminSidebarTreeTests` 缺 `lookup_opts`
-  （`pages/admin/product.py:114`）。另有 2 处故意 fail-closed 的 traceback（cache/SMTP down）。
 - 反转既有契约时，必须同步重写或删除旧守卫（例：bento 布局的 `object-fit: cover`
   与「原尺寸不裁剪」断言直接冲突）。
 - 新增视图要同步导出到 `pages/views/__init__.py`；新增公开路由要登记
@@ -96,12 +105,10 @@ E:/Python/python3/python.exe -m pages.seed_sync --json   # JSON → 构建产物
 - ✅ **未知产品 slug**（v1.8.2 已修）：`product_detail()` 中 `product is None` → `Http404`
   （旧行为是渲染 "Product Not Found" 但返回 200 的软 404）。守卫
   `ProductPageLayoutSplitTests.test_unknown_slug_returns_real_404`。
-- 🟢 **本地 sqlite 锁**：已设 `timeout: 2`；VisitorTrackingMiddleware 每个前台 GET 都写库，
-  长跑的 `manage.py test` 会与 runserver 抢锁，别并行跑。中间件 except-pass 吞写失败，页面不受影响。
-- ✅ **每日独立访客统计**（v1.8.2 修）：原 `visited_at__date=today` 在 SQLite 上按 UTC 求值，
-  而 today 是 Asia/Shanghai → 每天 00:00–08:00 CST 每条访问都算 unique（统计虚高）。
-  现用 `_site_day_bounds_utc()` 显式按站点时区日界转 UTC 区间比较。
-  ⚠️ 该 bug 只在 UTC 与本地日期不同的窗口可复现，白天跑测试是绿的。
+- 🟢 **本地 sqlite 锁**：已设 `timeout: 2`；长跑的 `manage.py test` 会与 runserver 抢锁，别并行跑。
+- ✅ **访客统计已移除**（2026-12-13）：内置 `Visitor` / `DailyStats`、`VisitorTrackingMiddleware`、
+  admin 统计页与 `user-agents` 依赖全部删除（迁移 `0038_delete_visitor_dailystats`）。
+  需要访问量看 GA4，不要再加回每请求写库的内置统计。
 - 另见（2026-09-27 日志）：preview 子域名 `*.vercel.app` 未进 ALLOWED_HOSTS → 预览站 400；
   `images/hero-main.webp` 曾因不在静态哈希清单 → 回退未哈希 URL + 每请求 warning（2026-09-30 已修复：
   回退名改为实际存在的 `images/hero-main-1.webp`，见 `pages/tests_static_assets.py` 守卫）。

@@ -47,7 +47,7 @@ class BuildStaticSpeedGuardTests(TestCase):
 
 
 class StaticCacheHeaderGuardTests(TestCase):
-    """vercel.json 必须给 /static/ 配immutable 缓存头（v1.9.7 新增）。
+    """vercel.json 只许把「哈希化」的 /static/ 文件钉成一年 immutable。
 
     背景：`build.sh` 把 collectstatic 结果镜像进 `public/static/`，由 Vercel
     边缘 CDN 直供 —— 这些字节**从不经过 Django 进程**，所以
@@ -55,9 +55,21 @@ class StaticCacheHeaderGuardTests(TestCase):
     `/static/css/base.<hash>.css` 仍返回 `max-age=0, must-revalidate`，
     浏览器每次访问都要多一次 304 往返。唯一能改的地方是 vercel.json。
 
-    为什么 `immutable` 安全：collectstatic 用 ManifestStaticFilesStorage，
-    所有 /static/ URL 都带 12 位内容哈希（实测全站零漏网），内容变则文件名变。
+    🔴 2026-12-13 修正：原先是 `/static/(.*)` **全量** immutable，但同一目录
+    里还有 `cp -R -n static/* public/static/` 留下的**未哈希副本**（静态清单
+    缺失时 Django 会回退到这些 URL）。全量 immutable 会把
+    `/static/css/base.css` 这类 URL 钉一年，内容一改就不生效。现在只有带 12 位
+    内容哈希的文件名走 immutable，其余交给 Vercel 默认的
+    `public, max-age=0, must-revalidate`。
+
+    只保留**一条** `/static/` 规则、且它只匹配哈希名，刻意不让两条规则同时
+    命中同一路径 —— 见下方 catch-all 守卫：多规则重叠时的优先级不是我们能
+    控制的契约。
     """
+
+    #: build.sh 的 public/static 里唯一的 immutable 例外：Django 的
+    #: ManifestStaticFilesStorage 生成 `<name>.<12 位 md5>.<ext>`。
+    HASHED_SOURCE = r'/static/(.*\.[0-9a-f]{12}\.[A-Za-z0-9]+)'
 
     @staticmethod
     def _vercel():
@@ -81,19 +93,54 @@ class StaticCacheHeaderGuardTests(TestCase):
         cfg = self._vercel()
         sources = [b.get('source') for b in cfg.get('headers', [])]
         self.assertIn(
-            '/static/(.*)', sources,
-            "vercel.json 缺少 source=/static/(.*) 的 headers 块 —— "
+            self.HASHED_SOURCE, sources,
+            "vercel.json 缺少「只匹配哈希名」的 /static/ headers 块 —— "
             "public/ 由边缘 CDN 直供，不配缓存头浏览器每次都要重验证。",
         )
 
     def test_static_assets_are_served_immutable_for_one_year(self):
-        value = self._cache_control_for(self._vercel(), '/static/(.*)')
+        value = self._cache_control_for(self._vercel(), self.HASHED_SOURCE)
         self.assertIsNotNone(value)
         self.assertIn('immutable', value,
                       '哈希化静态资源可安全 immutable，缺失会让每次访问多一次 304。')
         self.assertIn('max-age=31536000', value,
                       'immutable 必须配一年 max-age，否则等于没开。')
         self.assertIn('public', value, '需带 public，否则共享缓存不存。')
+
+    def test_immutable_rule_matches_hashed_names_only(self):
+        """🔴 行为级守卫：未哈希 URL 绝不能命中 immutable 规则。
+
+        未哈希副本有两类真实来源：`build.sh` 的 `cp -R -n static/*`
+        安全网，以及静态清单缺失时 `pages/storage.py` 回退出的未哈希 URL。
+        它们一旦被钉一年，改了内容线上也不会更新。
+        """
+        import re
+        pattern = re.compile('^' + self.HASHED_SOURCE + '$')
+        for path in ('/static/css/base.0123456789ab.css',
+                     '/static/images/products/rt410/rt410-01.0123456789ab.webp',
+                     '/static/files/brochure.0123456789ab.pdf'):
+            with self.subTest(hashed=path):
+                self.assertTrue(pattern.match(path), f'哈希名应命中 immutable：{path}')
+        for path in ('/static/css/base.css',
+                     '/static/css/fonts.css',
+                     '/static/images/hero-main-1.webp',
+                     '/static/fonts/inter-var.woff2',
+                     '/static/files/brochure.pdf',
+                     '/static/staticfiles.json'):
+            with self.subTest(unhashed=path):
+                self.assertFalse(
+                    pattern.match(path),
+                    f'未哈希路径不得命中 immutable 规则（会被钉一年）：{path}')
+
+    def test_no_blanket_static_rule_pins_unhashed_urls(self):
+        cfg = self._vercel()
+        sources = [b.get('source') for b in cfg.get('headers', [])]
+        self.assertNotIn(
+            '/static/(.*)', sources,
+            '禁止 /static/(.*) 全量规则：public/static 里同时有未哈希副本，'
+            '全量 immutable 会把它们钉一年；未哈希应走 Vercel 默认的 '
+            'public, max-age=0, must-revalidate。',
+        )
 
     def test_headers_block_does_not_shadow_itself_with_a_catch_all(self):
         """🔴不能加 `source: /(.*)` 通配规则。

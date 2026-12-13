@@ -1,5 +1,6 @@
 import os
 import sys
+from urllib.parse import urlsplit
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, BASE_DIR)
@@ -161,9 +162,22 @@ try:
     _email_backend = getattr(settings, 'EMAIL_BACKEND', '')
     _db_url = os.environ.get('DATABASE_URL', '')
     _ephemeral = '/tmp/' in _db_url
+    # Never log the URL itself: a Neon/Supabase URL carries user:password.
+    # Log only scheme + host + database name, which is enough to tell
+    # "ephemeral /tmp sqlite" from "persistent managed Postgres" in the logs.
+    if not _db_url:
+        _db_target = 'unset'
+    else:
+        try:
+            _db_parts = urlsplit(_db_url)
+            _db_host = _db_parts.hostname or 'local'
+            _db_name = (_db_parts.path or '').rstrip('/').rsplit('/', 1)[-1] or '?'
+            _db_target = '%s://%s/%s' % (_db_parts.scheme or '?', _db_host, _db_name)
+        except ValueError:
+            _db_target = 'unparseable'
     sys.stderr.write(f'[index.py] contact notify_email set = {bool(_notify)}\n')
     sys.stderr.write(f'[index.py] email backend = {_email_backend}\n')
-    sys.stderr.write(f'[index.py] DB ephemeral(/tmp) = {_ephemeral} (url={_db_url})\n')
+    sys.stderr.write(f'[index.py] DB ephemeral(/tmp) = {_ephemeral} (target={_db_target})\n')
     if getattr(settings, 'IS_VERCEL', False) and not _notify:
         sys.stderr.write(
             '[index.py] WARNING: contact form has NO durable delivery on Vercel '

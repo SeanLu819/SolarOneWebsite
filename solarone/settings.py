@@ -506,6 +506,11 @@ EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
 EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
 EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', 'True').lower() == 'true'
 EMAIL_USE_SSL = os.environ.get('EMAIL_USE_SSL', 'False').lower() == 'true'
+# Hard cap on SMTP I/O. The contact form sends synchronously (fail_silently=False
+# so a delivery failure becomes an honest error), and without this a hung Gmail
+# connection would freeze the request until the OS socket timeout. 10s keeps the
+# request bounded while leaving room for a normal TLS handshake + delivery.
+EMAIL_TIMEOUT = int(os.environ.get('EMAIL_TIMEOUT', '10'))
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'no-reply@solarone.com')
 
 # Recipient for new contact-message notifications. Leave empty to disable
