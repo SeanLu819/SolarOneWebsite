@@ -38,7 +38,14 @@ Safety rules encoded below
   freeze a redirect target, e.g. the apex->www301, into the edge forever).
 * Paths carrying per-user state are excluded: ``/admin/`` (session-bound),
   ``/contact/`` (renders a CSRF token — replaying it to another visitor makes
-  their POST fail with 403) and ``/__diag__/`` (debug output).
+  their POST fail with 403) and ``/__diag__/`` (debug output). These are
+  matched **after** stripping the optional language prefix, so
+  ``/fr/admin/…`` and ``/ar/contact/`` are excluded too — matching the raw
+  path only ever protected the English URLs.
+* Cacheability is a strict allowlist of real page prefixes plus a small exact
+  list (``/``, ``/robots.txt``, ``/sitemap.xml``). The bare root ``'/'`` is
+  deliberately NOT a prefix entry: it prefixes every path and would turn the
+  allowlist into "everything except the exclusions".
 * ``/news/feed.xml`` is excluded by exact match, not prefix — it startswith
   the cacheable ``/news/`` yet must stay fresh for RSS subscribers.
 * Any query string at all is treated as uncacheable, since query-driven views
@@ -62,25 +69,70 @@ settings module in a child process with ``VERCEL=1`` and asserts on live
 responses.
 """
 
+import re
+
 from django.conf import settings
+
+#: Language prefixes ``i18n_patterns`` puts in the URL (English has none).
+#: Kept here rather than derived from ``settings.LANGUAGES`` so the policy is
+#: readable in one place; a new language must be added in both spots.
+_LANGUAGE_PREFIX_RE = re.compile(r'^/(?:fr|es|de|ru|ar)(?=/|$)')
+
+
+def _strip_language_prefix(path):
+    """Return ``path`` with an optional i18n language prefix removed.
+
+    ``/fr/contact/`` -> ``/contact/``, ``/ar/about/`` -> ``/about/``,
+    ``/fr/`` and ``/fr`` -> ``/``. Paths without a language prefix are
+    returned unchanged.
+
+    🔴 Without this, every exclusion written as ``/admin/`` / ``/contact/``
+    only matched the English URL: ``/fr/admin/…`` and ``/fr/contact/`` are
+    real routes under ``i18n_patterns`` and were judged cacheable — an
+    authenticated admin page (or a CSRF-token-bearing contact form) could be
+    cached and served to the next visitor.
+    """
+    match = _LANGUAGE_PREFIX_RE.match(path)
+    if not match:
+        return path
+    return path[match.end():] or '/'
+
 
 #: Only HTML we know is identical for every visitor. Keep this a strict
 #: allowlist: a path added here becomes publicly cacheable at the edge.
+#:
+#: 🔴 The bare root must NOT be in this list. ``'/'`` is a prefix of every
+#: path, so including it silently turns the allowlist into a denylist and any
+#: future route (``/search/``, a preview endpoint, …) becomes publicly
+#: cacheable by default. The home page therefore lives in
+#: ``CACHEABLE_EXACT`` instead.
 CACHEABLE_HTML_PREFIXES = (
-    '/',
     '/news/',
     '/products/',
     '/projects/',
     '/projects/football/',
     '/projects/tennis/',
+    '/stadium-lighting/',
     '/about/',
     '/privacy/',
     '/terms/',
 )
 
+#: Cacheable pages that cannot be expressed as a prefix (or must not be, see
+#: the root note above). Matched against the language-stripped path, so
+#: ``/fr/`` and ``/ar/`` resolve to the same entry as ``/``.
+CACHEABLE_EXACT = (
+    '/',
+    '/robots.txt',
+    '/sitemap.xml',
+)
+
 #: Never cacheable, regardless of method. ``/contact/`` renders a CSRF token
 #: bound to the visitor's cookie; serving a cached copy hands somebody else's
 #: token to the next visitor and their form POST fails with 403.
+#:
+#: Matched against the language-stripped path, so these cover
+#: ``/fr/contact/``, ``/ar/admin/…`` and the rest of the five languages.
 UNCACHEABLE_PREFIXES = (
     '/admin/',
     '/contact/',
@@ -140,7 +192,10 @@ class EdgeCacheHeaderMiddleware:
         # category's filtered page to everyone.
         if request.META.get('QUERY_STRING'):
             return False
-        path = request.path
+        # Language lives in the URL (i18n_patterns), but policy is the same in
+        # every language: strip the prefix so /fr/contact/ is judged exactly
+        # like /contact/ and /ar/admin/… like /admin/….
+        path = _strip_language_prefix(request.path)
         if path in UNCACHEABLE_EXACT:
             return False
         if path.startswith(UNCACHEABLE_PREFIXES):
@@ -152,6 +207,8 @@ class EdgeCacheHeaderMiddleware:
         # immutable rule in vercel.json; matching it here would replace that.
         if path.startswith('/static/') or path.startswith('/media/'):
             return False
+        if path in CACHEABLE_EXACT:
+            return True
         return path.startswith(CACHEABLE_HTML_PREFIXES)
 
     def __call__(self, request):

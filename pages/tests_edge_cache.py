@@ -25,6 +25,7 @@ from django.conf import settings
 from django.test import SimpleTestCase, TestCase, override_settings
 
 from pages.edge_cache import (
+    CACHEABLE_EXACT,
     CACHEABLE_HTML_PREFIXES,
     EDGE_S_MAXAGE,
     EDGE_SWR,
@@ -32,6 +33,10 @@ from pages.edge_cache import (
     UNCACHEABLE_EXACT,
     UNCACHEABLE_PREFIXES,
 )
+
+#: Every language i18n_patterns can put in front of a path. Guards below are
+#: parameterised over these so an exclusion can never be English-only again.
+LANG_PREFIXES = ('', '/fr', '/es', '/de', '/ru', '/ar')
 
 HEADER = 'Vercel-CDN-Cache-Control'
 
@@ -157,11 +162,12 @@ c = Client()
 H = 'Vercel-CDN-Cache-Control'
 HOST = 'www.solaronelighting.com'
 print('MIDDLEWARE_LAST=%s' % settings.MIDDLEWARE[-1])
-for path in ('/', '/news/', '/de/', '/products/rt410-series/'):
+for path in ('/', '/news/', '/de/', '/products/rt410-series/', '/fr/about/'):
     r = c.get(path, HTTP_HOST=HOST, secure=True)
     print('CACHE %s %s %s' % (path, r.status_code, r.headers.get(H, 'NONE')))
 for path in ('/contact/', '/admin/', '/news/?category=Case+Studies',
-             '/static/css/base.css', '/news/feed.xml'):
+             '/static/css/base.css', '/news/feed.xml',
+             '/fr/contact/', '/fr/admin/'):
     r = c.get(path, HTTP_HOST=HOST, secure=True)
     print('NOCACHE %s %s %s' % (path, r.status_code, r.headers.get(H, 'NONE')))
 """
@@ -207,7 +213,7 @@ for path in ('/contact/', '/admin/', '/news/?category=Case+Studies',
 
         # Nothing may be silently skipped: prove the loop actually ran.
         self.assertGreaterEqual(
-            sum(1 for x in lines if x.startswith(('CACHE ', 'NOCACHE '))), 9,
+            sum(1 for x in lines if x.startswith(('CACHE ', 'NOCACHE '))), 12,
             f'子进程未跑完预期的探测项：\n{proc.stdout}')
 
 
@@ -249,9 +255,11 @@ class EdgeCacheHeaderTests(TestCase):
     # ---- the positive case ------------------------------------------------
     def test_public_html_pages_are_cacheable(self):
         for path in ('/', '/news/', '/products/', '/projects/',
-                     '/about/', '/privacy/', '/terms/',
+                     '/about/', '/privacy/', '/terms/', '/stadium-lighting/',
                      '/products/rt410-series/', '/projects/yuanshen-sports-centre-stadium/',
-                     '/de/', '/ar/projects/'):
+                     '/sitemap.xml', '/robots.txt',
+                     '/de/', '/ar/projects/', '/fr/about/',
+                     '/fr/stadium-lighting/', '/es/products/'):
             with self.subTest(path=path):
                 self.assertIn(HEADER, self._run(path=path).headers,
                               f'{path} 应可边缘缓存')
@@ -279,15 +287,71 @@ class EdgeCacheHeaderTests(TestCase):
     # ---- the exclusions that make it safe ---------------------------------
     def test_contact_page_is_never_cached(self):
         """🔴 /contact/ renders {% csrf_token %}. A cached copy hands the next
-        visitor a token bound to someone else's cookie → their POST 403s."""
+        visitor a token bound to someone else's cookie → their POST 403s.
+
+        Parameterised over every language prefix: the contact page exists at
+        ``/fr/contact/`` too, and an English-only exclusion left those copies
+        cacheable."""
         self.assertIn('/contact/', UNCACHEABLE_PREFIXES)
-        self.assertNotIn(HEADER, self._run(path='/contact/').headers)
+        for lang in LANG_PREFIXES:
+            path = f'{lang}/contact/'
+            with self.subTest(path=path):
+                self.assertNotIn(HEADER, self._run(path=path).headers,
+                                 f'{path} 是本地化联系表单，绝不能缓存')
 
     def test_admin_and_diag_are_never_cached(self):
-        for path in ('/admin/', '/admin/products/product/1/change/',
-                     '/__diag__/'):
+        """Admin/diag exclusions must survive the i18n language prefix.
+
+        ``admin`` is registered inside ``i18n_patterns``, so the live routes
+        are ``/fr/admin/…`` and friends. Matching the raw path only excluded
+        ``/admin/`` and left authenticated admin HTML cacheable at the edge.
+        """
+        for lang in LANG_PREFIXES:
+            for suffix in ('/admin/',
+                           '/admin/pages/product/1/change/',
+                           '/__diag__/'):
+                path = f'{lang}{suffix}'
+                with self.subTest(path=path):
+                    self.assertNotIn(HEADER, self._run(path=path).headers,
+                                     f'{path} 绝不能缓存')
+
+    def test_localized_exclusions_survive_a_broad_cacheable_prefix(self):
+        """🔴 Pins the exact production bug this policy was fixed for.
+
+        Historically ``CACHEABLE_HTML_PREFIXES`` contained the bare ``'/'``
+        and ``_is_cacheable`` matched the raw request path. Either alone is
+        harmless now, but together they made ``/fr/admin/…`` and
+        ``/fr/contact/`` publicly cacheable. Simulate the broad prefix and
+        require the localised exclusions to still hold — i.e. prove the
+        language stripping is load-bearing and cannot be "simplified" away.
+        """
+        from unittest import mock
+
+        import pages.edge_cache as edge_cache
+
+        broad = ('/',) + edge_cache.CACHEABLE_HTML_PREFIXES
+        with mock.patch.object(edge_cache, 'CACHEABLE_HTML_PREFIXES', broad):
+            for lang in LANG_PREFIXES:
+                for suffix in ('/admin/', '/contact/', '/__diag__/'):
+                    path = f'{lang}{suffix}'
+                    with self.subTest(path=path):
+                        self.assertNotIn(
+                            HEADER, self._run(path=path).headers,
+                            f'{path} 在宽前缀下仍必须被语言剥离后排除')
+
+    def test_non_page_paths_are_not_cached_by_a_bare_root_prefix(self):
+        """🔴 Regression guard for the '/'-prefix bug.
+
+        With ``'/'`` in ``CACHEABLE_HTML_PREFIXES`` every path startswith it,
+        so ``/search/`` (or any future route) was publicly cacheable by
+        default. The allowlist must stay a real allowlist: unlisted pages are
+        not cached, in every language.
+        """
+        for path in ('/search/', '/preview/', '/api/anything/',
+                     '/fr/search/', '/ar/preview/', '/de/unknown-page/'):
             with self.subTest(path=path):
-                self.assertNotIn(HEADER, self._run(path=path).headers)
+                self.assertNotIn(HEADER, self._run(path=path).headers,
+                                 f'{path} 未列入允许清单，不应缓存')
 
     def test_any_query_string_disables_caching(self):
         """🔴 The whole reason this policy cannot live in vercel.json.
@@ -372,20 +436,26 @@ class EdgeCacheHeaderTests(TestCase):
         self.assertEqual([], exact_overlap,
                          f'精确排除项不该同时是可缓存前缀：{exact_overlap}')
 
-    def test_cacheable_list_is_not_a_bare_root_catch_all(self):
-        """`/` is a prefix, so `/<anything>` technically startswith it.
+    def test_cacheable_list_is_a_real_allowlist(self):
+        """The prefix list must name real page prefixes, never a bare root.
 
-        Keep the intent explicit: the list must name real page prefixes, and
-        must not have been replaced by a single catch-all like `/(.*)`-style
-        entries beyond what is deliberate. This test documents that `/` is the
-        only prefix that is also a prefix of arbitrary paths.
+        🔴 ``'/'`` is a prefix of every path; having it in this tuple silently
+        turned the allowlist into a denylist (``/search/`` was cacheable).
+        The home page is served by ``CACHEABLE_EXACT`` instead.
         """
-        self.assertIn('/', CACHEABLE_HTML_PREFIXES)
+        self.assertNotIn(
+            '/', CACHEABLE_HTML_PREFIXES,
+            "'/' 会让所有路径命中允许清单 —— 首页应放进 CACHEABLE_EXACT")
+        self.assertIn('/', CACHEABLE_EXACT)
         for prefix in CACHEABLE_HTML_PREFIXES:
             with self.subTest(prefix=prefix):
                 self.assertTrue(
-                    prefix == '/' or prefix.endswith('/'),
+                    prefix.endswith('/'),
                     '非根前缀应以 / 结尾，避免 /product 误匹配 /products')
+        # No prefix may itself be a bare root or a catch-all.
+        self.assertEqual(
+            [], [p for p in CACHEABLE_HTML_PREFIXES if p.strip('/') == ''],
+            '可缓存前缀里不得出现根路径或空前缀')
 
     # ---- the two assumptions the design rests on --------------------------
     def test_language_comes_from_the_url_not_accept_language(self):
