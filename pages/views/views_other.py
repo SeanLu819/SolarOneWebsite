@@ -212,9 +212,13 @@ def indexnow_key(request):
 #:    desktop but a ``<source media="(max-width:767px)">`` portrait variant per
 #:    slide; the portrait files are not listed because on mobile the page
 #:    renders one of them *instead of* the landscape file, and a sitemap entry
-#:    for an image a crawler will never see is a dead reference. The light-theme
-#:    product banner is likewise excluded — it is a CSS alternate of the dark
-#:    one, not a second picture.
+#:    for an image a crawler will never see is a dead reference. Slides 2 and 3
+#:    are excluded for a second, stricter reason (2026-12-14): they ship only as
+#:    ``data-src`` / ``data-srcset`` — the carousel swaps them in later — so
+#:    their URL never appears in a ``src``/``srcset`` of the served document.
+#:    Only slide 1, which the initial HTML really requests, is listed. The
+#:    light-theme product banner is likewise excluded — it is a CSS alternate of
+#:    the dark one, not a second picture.
 #: 2. **The file must exist.** A path here that is not on disk ships a 404 to
 #:    the crawler, which is worse than no entry at all. Every path is resolved
 #:    through ``_find_static`` and dropped when missing.
@@ -229,8 +233,6 @@ def indexnow_key(request):
 _COLLECTION_PAGE_IMAGES = {
     'home': (
         ('images/hero-main-1.webp', 'LED sports stadium lighting', ''),
-        ('images/hero-main-2.webp', 'Football field LED lighting', ''),
-        ('images/hero-main-3.webp', 'Industrial LED high bay lighting', ''),
         ('images/home-products.webp',
          'SolarOne LED product lineup including stadium and industrial luminaires',
          ''),

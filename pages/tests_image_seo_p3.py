@@ -487,6 +487,36 @@ class CollectionPageImageSitemapTests(TestCase):
         path = reverse(name)
         return self.origin + path
 
+    def test_home_lists_only_images_the_initial_html_requests(self):
+        """2026-12-14 — hero slides 2/3 ship as ``data-src`` only.
+
+        ``home.html`` defers slides 2 and 3 through ``data-src`` / ``data-srcset``
+        so the first paint downloads one hero, not three. A sitemap entry for a
+        URL that never appears in a ``src``/``srcset`` of the served document is
+        a reference the crawler cannot see — the same class of dead entry as a
+        404, which this table's second rule already forbids.
+        """
+        home = self.pages.get(self._loc('home'))
+        self.assertTrue(home, 'home page missing from the sitemap')
+        names = {IMAGE_LOC_RE.search(block).group(1).rsplit('/', 1)[-1]
+                 for block in home}
+        self.assertIn('hero-main-1.webp', names)
+        self.assertNotIn('hero-main-2.webp', names,
+                         'slide 2 is data-src only; it cannot be in the sitemap')
+        self.assertNotIn('hero-main-3.webp', names,
+                         'slide 3 is data-src only; it cannot be in the sitemap')
+
+        with override_settings(IS_VERCEL=True):
+            html = Client().get('/', HTTP_HOST='localhost').content.decode('utf-8')
+        for name in sorted(names):
+            # ``(?<![-\w])`` stops ``data-src="…"`` from satisfying the guard:
+            # that is exactly the attribute the sitemap must not count on.
+            self.assertRegex(
+                html,
+                r'(?<![-\w])(?:src|srcset)="[^"]*%s' % re.escape(name),
+                'sitemap 收录了 %s，但服务端 HTML 的 src/srcset 从未请求它'
+                % name)
+
     def test_every_collection_page_with_images_has_images(self):
         missing = []
         for name in COLLECTION_PAGES_WITH_IMAGES:

@@ -419,3 +419,46 @@ class ProjectSocialVideoSlotTests(TestCase):
             with self.subTest(slug=p.get('slug')):
                 self.assertIn('social_video_url', p)
                 self.assertIsInstance(p['social_video_url'], str)
+
+
+class SidebarFilterLinkNofollowTests(TestCase):
+    """2026-12-14 — facet links must not compete with the real list URL.
+
+    ``/projects/?venue=…&sport=…`` is a filtered view of one list: its canonical
+    already collapses to ``/projects/`` (see this module's header), so a crawler
+    that follows every facet permutation spends budget re-reading the same
+    projects through URLs that can never rank. The sidebar facet links therefore
+    carry ``rel="nofollow"``. "View All Projects" points at the real, indexable
+    page and must stay followable — the two are asserted together so a blanket
+    rule cannot pass for the correct one.
+    """
+
+    SIDEBAR_RE = re.compile(
+        r'<aside class="sidebar-nav">(.*?)</aside>', re.S)
+    ANCHOR_RE = re.compile(r'<a [^>]*>')
+
+    def _sidebar(self, path):
+        resp = self.client.get(path, HTTP_HOST='localhost')
+        self.assertEqual(200, resp.status_code)
+        html = resp.content.decode('utf-8')
+        found = self.SIDEBAR_RE.search(html)
+        self.assertIsNotNone(found, '%s 没有项目侧栏' % path)
+        return found.group(1)
+
+    def test_facet_links_are_nofollow_on_both_pages(self):
+        for path in ('/projects/', '/projects/football-field-led-retrofit/'):
+            with self.subTest(path=path):
+                sidebar = self._sidebar(path)
+                links = [tag for tag in self.ANCHOR_RE.findall(sidebar)
+                         if 'venue=' in tag]
+                self.assertTrue(links, '%s 侧栏没有筛选链接' % path)
+                for tag in links:
+                    self.assertIn('rel="nofollow"', tag,
+                                  '筛选链接缺 nofollow：%s' % tag)
+
+    def test_view_all_link_stays_followable(self):
+        sidebar = self._sidebar('/projects/')
+        found = re.search(r'<a [^>]*class="sidebar-nav-all[^"]*"[^>]*>', sidebar)
+        self.assertIsNotNone(found, '侧栏没有 View All 链接')
+        self.assertNotIn('nofollow', found.group(0),
+                         'View All 指向真实列表页，不应被 nofollow')

@@ -131,8 +131,48 @@ class StadiumPageTests(TestCase):
                               '%s does not link to the stadium page' % path)
 
     def test_the_hand_off_is_absent_from_the_general_project_index(self):
-        """/projects/ is not a collection page; the link would be noise there."""
-        self.assertNotIn(reverse('stadium_lighting'), self._get('/projects/'))
+        """/projects/ is not a collection page; the hand-off would be noise there.
+
+        2026-12-14: the hub now sits in the global nav and the footer Quick
+        Links, so a whole-page substring check would flag every page on the
+        site. The intent was never "never link it from /projects/" but "do not
+        put the in-body hand-off in the general index" (that block is rendered
+        by ``stadium_lighting.html``). Assert it inside ``<main>``, where the
+        body copy lives, and leave nav/footer alone.
+        """
+        body = self._get('/projects/')
+        main = body.split('<main id="main-content"', 1)[1].split('</main>', 1)[0]
+        self.assertNotIn(reverse('stadium_lighting'), main,
+                         '/projects/ 的正文不该出现 stadium 落地页的交接链接')
+
+    def test_the_hub_is_reachable_from_nav_and_footer_in_every_locale(self):
+        """2026-12-14: /stadium-lighting/ is a first-class destination.
+
+        The nav include is shared by the desktop bar and the mobile drawer, so
+        checking ``.nav-links`` covers both; the footer Quick Links is a second
+        crawlable path. Checked on /about/ — a page that is neither the hub nor
+        a product page — in all six locales, with the localized prefix.
+        """
+        for lang in LANGS:
+            prefix = '' if lang == 'en' else '/%s' % lang
+            with self.subTest(lang=lang):
+                body = self._get('%s/about/' % prefix)
+                nav = body.split('class="nav-links"', 1)[1].split('</ul>', 1)[0]
+                self.assertIn(
+                    '%s/stadium-lighting/' % prefix, nav,
+                    '%s 主导航没有 /stadium-lighting/ 入口' % (prefix or '/'))
+                footer = body.split('<footer>', 1)[1].split('</footer>', 1)[0]
+                self.assertIn(
+                    '%s/stadium-lighting/' % prefix, footer,
+                    '%s 页脚 Quick Links 没有 /stadium-lighting/'
+                    % (prefix or '/'))
+
+    def test_the_hub_marks_its_own_nav_item_as_current(self):
+        """One current item, not two: Products must stop claiming the hub."""
+        body = self._get('/stadium-lighting/')
+        self.assertIn('data-nav="stadium_lighting" aria-current="page"', body)
+        self.assertNotIn('data-nav="products" aria-current', body,
+                         'Products 仍在 /stadium-lighting/ 上标记当前栏')
 
     def test_body_copy_meets_the_word_budget(self):
         for lang in LANGS:

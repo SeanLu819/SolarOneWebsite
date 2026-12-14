@@ -297,6 +297,36 @@ class SeoTitleLengthTests(TestCase):
                 f"{item.get('slug')}: title would be truncated in SERP "
                 f'({len(title)} chars) -> {title!r}')
 
+    def test_no_seed_title_is_cut_into_a_meaningless_phrase(self):
+        """2026-12-14 — ``mseries-gs`` shipped "…Accessories Glare… | SolarOne".
+
+        The word-boundary clamp is right for overlong *project names*, but on a
+        product whose keyword + name barely overflows it leaves one word and an
+        ellipsis: a title that no longer says what the page sells. The fix is
+        the explicit ``translations.en.seo_title`` override on that product;
+        this walk makes sure no other seed product silently joins it.
+        """
+        offenders = [
+            (item.get('slug'), title)
+            for item in _load_seed()['products']
+            for title in [_DictProduct(item).seo_title('en')]
+            if '\u2026' in title
+        ]
+        self.assertEqual(
+            offenders, [],
+            '这些产品标题被词边界截成了省略号短语，请给它们写明确 seo_title: %r'
+            % (offenders,))
+
+    def test_mseries_glare_shield_title_is_complete(self):
+        """The override, not the formula, decides this one page's title."""
+        item = next(p for p in _load_seed()['products']
+                    if p['slug'] == 'mseries-gs')
+        title = _DictProduct(item).seo_title('en')
+        self.assertEqual(
+            'LED Lighting Accessories M Series Glare Shield | SolarOne', title)
+        self.assertNotIn('\u2026', title)
+        self.assertLessEqual(len(title), self.MAX_TITLE_LEN)
+
     def test_all_non_english_titles_fit_and_keep_the_model(self):
         """2026-12-13: longer market phrases must not break the title formula.
 
@@ -321,6 +351,16 @@ class SeoTitleLengthTests(TestCase):
 
 class SeoTemplateRenderTests(TestCase):
     """End-to-end: the product detail template renders per-page seo_title_t."""
+
+    def test_mseries_glare_shield_renders_the_complete_title(self):
+        """Rendered value, not the helper: the template uses seo_title_t."""
+        resp = Client().get('/products/mseries-gs/', HTTP_HOST='localhost')
+        self.assertEqual(resp.status_code, 200)
+        html = resp.content.decode('utf-8')
+        title = re.search(r'<title>(.*?)</title>', html, re.S).group(1)
+        self.assertIn('LED Lighting Accessories M Series Glare Shield | SolarOne',
+                      title)
+        self.assertNotIn('\u2026', title)
 
     def test_product_detail_renders_seo_title_and_description(self):
         seed = _load_seed()

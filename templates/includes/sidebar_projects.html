@@ -21,7 +21,7 @@
       </div>
       <div class="sidebar-nav-children">
         {% for st in vt.sports %}
-        <a href="{% url 'projects' %}?venue={{ vt.key }}&sport={{ st.key }}" class="sidebar-nav-child{% if active_sport_type == st.key %} active{% endif %}">
+        <a href="{% url 'projects' %}?venue={{ vt.key }}&sport={{ st.key }}" rel="nofollow" class="sidebar-nav-child{% if active_sport_type == st.key %} active{% endif %}">
           {{ st.label }}
         </a>
         {% endfor %}

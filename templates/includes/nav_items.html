@@ -17,8 +17,15 @@ no nav entry of its own.
 {% endcomment %}
 {% firstof request.resolver_match.url_name "" as nav_name %}
 <li><a href="{% url 'home' %}" data-nav="home"{% if nav_name == 'home' %} aria-current="page"{% endif %}>{% trans "Home" %}</a></li>
-<li><a href="{% url 'products' %}" data-nav="products"{% if nav_name == 'products' %} aria-current="page"{% elif nav_name == 'product_detail' or nav_name == 'product_series' or nav_name == 'stadium_lighting' %} aria-current="true"{% endif %}>{% trans "Products" %}</a></li>
+<li><a href="{% url 'products' %}" data-nav="products"{% if nav_name == 'products' %} aria-current="page"{% elif nav_name == 'product_detail' or nav_name == 'product_series' %} aria-current="true"{% endif %}>{% trans "Products" %}</a></li>
 <li><a href="{% url 'projects' %}" data-nav="projects"{% if nav_name == 'projects' %} aria-current="page"{% elif nav_name == 'project_detail' or nav_name == 'projects_football' or nav_name == 'projects_tennis' %} aria-current="true"{% endif %}>{% trans "Projects" %}</a></li>
+{% comment %}2026-12-14 — /stadium-lighting/ gets its own nav entry instead of
+   being folded into Products. It is a standalone keyword hub (P4-A) and the site's
+   best-performing sports-lighting entry point, but it was reachable only from
+   the product index and the two project collections; the global nav and the
+   footer make it a first-class destination on every page. Products therefore no
+   longer claims this route as "current".{% endcomment %}
+<li><a href="{% url 'stadium_lighting' %}" data-nav="stadium_lighting"{% if nav_name == 'stadium_lighting' %} aria-current="page"{% endif %}>{% trans "Stadium Lighting" %}</a></li>
 <li><a href="{% url 'news' %}" data-nav="news"{% if nav_name == 'news' %} aria-current="page"{% elif nav_name == 'news_detail' %} aria-current="true"{% endif %}>{% trans "News" %}</a></li>
 <li><a href="{% url 'about' %}" data-nav="about"{% if nav_name == 'about' %} aria-current="page"{% endif %}>{% trans "About" %}</a></li>
 <li class="nav-item-contact"><a href="{% url 'contact' %}" data-nav="contact"{% if nav_name == 'contact' %} aria-current="page"{% endif %}>{% trans "Contact" %}</a></li>
