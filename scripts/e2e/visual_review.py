@@ -5,19 +5,24 @@ Visual Review — 本地可视化评审脚本（解决"改完只能靠部署才�
 
 做什么：
   1. 自动拉起 Django dev server（随机端口）
-  2. 用 Playwright 驱动本机 Edge，按六档视口 × 深/浅双主题渲染指定页面
-     （390 手机 / 768 平板 / 1024 导航收汉堡 / 1025 全量导航 / 1200 三列网格 / 1280 桌面）
+  2. 用 Playwright 驱动本机 Edge，按六档视口 × 深/浅双主题 × 脚本两轮
+     （JS 开启 / JS 关闭）渲染指定页面（390 手机 / 768 平板 / 1024 导航收汉堡 /
+     1025 全量导航 / 1200 三列网格 / 1280 桌面）
   3. 扫描"横向溢出"元素（元素级 scrollWidth > clientWidth，排除合法滚动容器）
   4. 校验 HTTP 状态与主题是否真的生效（避免静默产出一份"全是 404 / 全是深色"的假报告）
   5. 生成一份自包含 HTML 报告：每个主题六档截图并排 + 溢出元素清单 + 关键测量值
 
-页面覆盖（P3-2）：默认路径覆盖**每一种页面模板** —— 首页 / 产品列表 / 产品详情
+页面覆盖（P3-2 / P4）：默认路径覆盖**每一种页面模板** —— 首页 / 产品列表 / 产品详情
 （product_detail.html）/ 系列首页（product_overview.html）/ 项目列表 / 项目详情
 （project_detail.html）/ 新闻 / 关于 / 联系；且**每个页面都跑深色 + 浅色两套主题**。
+P4 起额外覆盖 `/ar/`（RTL）、`/ar/products/`、`/ar/stadium-lighting/`、`/fr/`、
+`/ru/products/` 这五个带语言前缀的路径 —— 阿拉伯语 RTL 与西里尔/拉丁扩展字符
+只在这些路径上出现。脚本关闭（JS 关闭）那轮只采默认深色。
 
 用法：
     python scripts/e2e/visual_review.py
     python scripts/e2e/visual_review.py --paths /products/rt400hb/ /products/
+    python scripts/e2e/visual_review.py --paths /ar/ --widths 390 1024
     python scripts/e2e/visual_review.py --widths 390 768 --no-fullpage
     python scripts/e2e/visual_review.py --themes light                # 只跑浅色
     python scripts/e2e/visual_review.py --themes dark --widths 390 --no-fullpage   # 最快冒烟
@@ -31,6 +36,7 @@ Visual Review — 本地可视化评审脚本（解决"改完只能靠部署才�
 from __future__ import annotations
 
 import argparse
+import base64
 import datetime as dt
 import os
 import re
@@ -60,6 +66,14 @@ DEFAULT_PATHS = [
     "/privacy/",                            # 隐私政策（B1/F1）
     "/terms/",                              # 服务条款（B1/F1）
     "/contact/",                            # 联系
+    # P4（2026-12-14）：非英语语种此前从未被截图。阿语是 RTL（html dir="rtl"），
+    # 卡片排版 / <bdi> 隔离 / 侧栏逻辑属性只能靠真渲染验证；/ru/ 吃 cyrillic
+    # 字体子集，/fr/ 吃 latin-ext。英文仍是基线，这些排在后面。
+    "/ar/",                                 # RTL 首页（阿拉伯语）
+    "/ar/products/",                        # RTL 产品列表（卡片 + 侧栏）
+    "/ar/stadium-lighting/",                # RTL 体育照明落地页
+    "/fr/",                                 # latin-ext 字符集（法语）
+    "/ru/products/",                        # cyrillic 字体子集（俄语）
 ]
 
 # 视口定义：(标签, 宽, 高, 是否模拟移动端)
@@ -89,6 +103,15 @@ VIEWPORT_LABELS = {
 
 # 主题轴（P3-2）：dark 是 base.html 的默认主题，light 由用户切换。
 THEMES = ("dark", "light")
+
+# 脚本轴（P4，2026-12-14）：JS 关闭那一轮是「渐进增强」契约的唯一证据 ——
+# 站内所有「先隐藏再由脚本显示」都必须由 html.js 门控（AGENTS §8），
+# 抽屉 / 语言菜单 / reveal 动画在无 JS 时只能更朴素，不能消失或点不开。
+# ⚠️ 无 JS 时主题初始化脚本（localStorage['theme'] → data-theme）不会执行，
+# 页面只有 base.html 硬编码的默认深色，所以该轮只跑 dark（浅色无从注入）。
+JS_MODES = ("js", "nojs")
+JS_MODE_LABELS = {"js": "JS 开启", "nojs": "JS 关闭 · 仅深色"}
+NOJS_THEMES = ("dark",)
 
 # 主题必须在文档开始前就位，否则首帧会先闪深色再切浅色。
 # base.html 的 <head> 内联脚本读 localStorage['theme']（'dark' | 'light'）后设置
@@ -211,6 +234,28 @@ def _slug(s: str) -> str:
     return re.sub(r"[^a-zA-Z0-9]+", "_", s).strip("_") or "root"
 
 
+def _capture(page, shot: Path, fullpage: bool, via_cdp: bool):
+    """截图。JS 关闭轮必须走 CDP —— 原因见下方注释。"""
+    shot.parent.mkdir(parents=True, exist_ok=True)
+    if not via_cdp:
+        page.screenshot(path=str(shot), full_page=fullpage)
+        return
+    # 🔴 JS 关闭时不能用 Playwright 的 page.screenshot()：它在截图前会注入脚本
+    # 等 document.fonts.ready，而浏览器上下文已禁用 JS，这段注入永远不 resolve，
+    # 于是固定 30s 超时（实测 /products/fl6m/ 的 nojs 轮必超时；/ar/ 不超时只是
+    # 因为它用系统阿语栈、没有 webfont 要等）。CDP 的 Page.captureScreenshot
+    # 不做这件事，且 captureBeyondViewport 等价于 full_page。
+    session = page.context.new_cdp_session(page)
+    try:
+        result = session.send("Page.captureScreenshot", {
+            "format": "png",
+            "captureBeyondViewport": bool(fullpage),
+        })
+    finally:
+        session.detach()
+    shot.write_bytes(base64.b64decode(result["data"]))
+
+
 def run(playwright, base: str, paths, widths, fullpage: bool, outdir: Path,
         themes=THEMES):
     browser = playwright.chromium.launch(channel="msedge")
@@ -219,44 +264,50 @@ def run(playwright, base: str, paths, widths, fullpage: bool, outdir: Path,
     for p in paths:
         url = base + p
         entry = {"path": p, "url": url, "shots": {}, "data": {}}
-        for theme in themes:
-            entry["shots"][theme] = {}
-            entry["data"][theme] = {}
-        for theme in themes:
-            for label, w, h, mobile in VIEWPORTS:
-                if widths and w not in widths:
-                    continue
-                ctx = browser.new_context(
-                    viewport={"width": w, "height": h},
-                    device_scale_factor=2 if mobile else 1,
-                    is_mobile=mobile,
-                    has_touch=mobile,
-                )
-                # P3-2：主题必须在首个字节解析前就位（见 THEME_INIT_JS 注释）
-                ctx.add_init_script(THEME_INIT_JS % (THEME_STORAGE_KEY, theme))
-                page = ctx.new_page()
-                try:
-                    # domcontentloaded 比 load 快得多：只等 HTML 解析 + 同步脚本，
-                    # 不等所有图片/iframe/web 字体。配合 wait_for_timeout 给静态资源
-                    # 留时间渲染，足够拿到真实 layout。
-                    resp = page.goto(url, wait_until="domcontentloaded", timeout=25000)
-                    page.wait_for_timeout(1200)  # 等轮播/字体/懒加载稳定
-                    probe = page.evaluate(
-                        SCAN_JS.replace("__TARGET_VW__", str(w))
+        for mode in JS_MODES:
+            # 无 JS 时主题注入无效（脚本不执行），只能采默认深色。
+            active_themes = tuple(themes) if mode == "js" else NOJS_THEMES
+            entry["shots"][mode] = {t: {} for t in active_themes}
+            entry["data"][mode] = {t: {} for t in active_themes}
+            for theme in active_themes:
+                for label, w, h, mobile in VIEWPORTS:
+                    if widths and w not in widths:
+                        continue
+                    ctx = browser.new_context(
+                        viewport={"width": w, "height": h},
+                        device_scale_factor=2 if mobile else 1,
+                        is_mobile=mobile,
+                        has_touch=mobile,
+                        java_script_enabled=(mode == "js"),
                     )
-                    probe["themeRequested"] = theme
-                    probe["httpStatus"] = resp.status if resp is not None else None
-                    shot = outdir / "shots" / f"{_slug(p)}__{theme}__{label}.png"
-                    shot.parent.mkdir(parents=True, exist_ok=True)
-                    page.screenshot(path=str(shot), full_page=fullpage)
-                    entry["shots"][theme][label] = shot.relative_to(outdir).as_posix()
-                    entry["data"][theme][label] = probe
-                except Exception as e:  # noqa: BLE001
-                    entry["data"][theme][label] = {
-                        "error": str(e)[:300], "themeRequested": theme,
-                    }
-                finally:
-                    ctx.close()
+                    # P3-2：主题必须在首个字节解析前就位（见 THEME_INIT_JS 注释）。
+                    # 无 JS 轮不注入：脚本本来就不会跑。
+                    if mode == "js":
+                        ctx.add_init_script(THEME_INIT_JS % (THEME_STORAGE_KEY, theme))
+                    page = ctx.new_page()
+                    try:
+                        # domcontentloaded 比 load 快得多：只等 HTML 解析 + 同步脚本，
+                        # 不等所有图片/iframe/web 字体。配合 wait_for_timeout 给静态资源
+                        # 留时间渲染，足够拿到真实 layout。
+                        resp = page.goto(url, wait_until="domcontentloaded", timeout=25000)
+                        page.wait_for_timeout(1200)  # 等轮播/字体/懒加载稳定
+                        probe = page.evaluate(
+                            SCAN_JS.replace("__TARGET_VW__", str(w))
+                        )
+                        probe["themeRequested"] = theme
+                        probe["jsMode"] = mode
+                        probe["httpStatus"] = resp.status if resp is not None else None
+                        shot = outdir / "shots" / f"{_slug(p)}__{mode}__{theme}__{label}.png"
+                        _capture(page, shot, fullpage, via_cdp=(mode != "js"))
+                        entry["shots"][mode][theme][label] = shot.relative_to(outdir).as_posix()
+                        entry["data"][mode][theme][label] = probe
+                    except Exception as e:  # noqa: BLE001
+                        entry["data"][mode][theme][label] = {
+                            "error": str(e)[:300], "themeRequested": theme,
+                            "jsMode": mode,
+                        }
+                    finally:
+                        ctx.close()
         results.append(entry)
     browser.close()
     return results
@@ -312,9 +363,9 @@ padding:12px 16px;border-radius:0 8px 8px 0;margin-bottom:22px;font-size:13px;co
 """
 
 
-def _shot_grid(r, theme, order) -> str:
-    """六档截图并排。shots 是 theme → label 两级键（P3-2 起）。"""
-    shots = r["shots"].get(theme) or {}
+def _shot_grid(r, mode, theme, order) -> str:
+    """档位截图并排。shots 是 mode → theme → label 三级键（P4 起）。"""
+    shots = (r["shots"].get(mode) or {}).get(theme) or {}
     out = ["<div class='grid'>"]
     for lbl in order:
         if lbl not in shots:
@@ -378,26 +429,27 @@ def _measure_html(block, order) -> str:
     return f"<div class='kv'>{''.join(kv)}</div>" if kv else ""
 
 
-def _theme_html(r, theme, order) -> str:
-    """一个页面的单个主题区块：主题生效证据 + 六档截图 + 溢出表 + 测量值。"""
-    block = r["data"].get(theme) or {}
+def _theme_html(r, mode, theme, order) -> str:
+    """一个页面 × 一轮脚本 × 一个主题：生效证据 + 档位截图 + 溢出表 + 测量值。"""
+    block = (r["data"].get(mode) or {}).get(theme) or {}
     ok = [block[lbl] for lbl in order if lbl in block and "error" not in block[lbl]]
+    label = f"{THEME_LABELS[theme]} · {JS_MODE_LABELS[mode]}"
     parts = []
     if not ok:
-        parts.append(f"<div class='th'><span class='th-name'>{THEME_LABELS[theme]}</span>"
-                     "<span class='err'>该主题所有视口都失败，见下表</span></div>")
+        parts.append(f"<div class='th'><span class='th-name'>{label}</span>"
+                     "<span class='err'>该组合所有视口都失败，见下表</span></div>")
     else:
         sample = ok[0]
         warn = "" if sample.get("theme") == theme else " ✘ 主题未生效（截图可能仍是默认主题）"
         parts.append(
-            f"<div class='th'><span class='th-name'>{THEME_LABELS[theme]}</span>"
+            f"<div class='th'><span class='th-name'>{label}</span>"
             f"<span class='th-swatch' style='background:{sample.get('bodyBg')}'></span>"
             f"<span class='th-evi'>data-theme=<b>{sample.get('theme')}</b>{warn}"
             f" &nbsp; body-bg=<b>{sample.get('bodyBg')}</b>"
             f" &nbsp; HTTP=<b>{sample.get('httpStatus')}</b>"
             f" &nbsp; 视口数=<b>{len(ok)}/{len(order)}</b></span></div>"
         )
-    parts.append(_shot_grid(r, theme, order))
+    parts.append(_shot_grid(r, mode, theme, order))
     parts.append(_overflow_table(block, order))
     parts.append(_measure_html(block, order))
     return "".join(parts)
@@ -411,14 +463,17 @@ def render(results, outdir: Path, generated: str) -> Path:
         f"<title>响应式可视化评审 {generated}</title><style>{CSS}</style></head><body>",
         "<h1>响应式可视化评审报告</h1>",
         f"<div class='sub'>生成时间 {generated} &nbsp;·&nbsp; "
-        "每个页面 × 深/浅主题 × 六档视口（390 手机 / 768 平板 / "
-        "1024 导航收汉堡 / 1025 全量导航 / 1200 三列网格 / 1280 桌面）"
-        "真实渲染截图 + 横向溢出扫描</div>",
-        "<div class='note'><b>怎么读这份报告：</b>每个页面下按主题分成两块"
-        "（深色 / 浅色），每块六张截图并排，手机档应能看到完整内容、"
-        "不应出现需要左右拖动才能看全的区块。"
+        "每个页面 × 脚本两轮（JS 开 / JS 关）× 深/浅主题 × 六档视口（390 手机 / "
+        "768 平板 / 1024 导航收汉堡 / 1025 全量导航 / 1200 三列网格 / 1280 桌面）"
+        "真实渲染截图 + 横向溢出扫描；路径含 /ar/（RTL）、/fr/、/ru/ 语种前缀</div>",
+        "<div class='note'><b>怎么读这份报告：</b>每个页面下先按脚本分成两块"
+        "（JS 开启 / JS 关闭），每块再按主题分（深色 / 浅色），每块六张截图并排。"
+        "手机档应能看到完整内容、不应出现需要左右拖动才能看全的区块。"
         "1024 与 1025 是导航切换点两侧（只差 1px）：前者应看到汉堡、后者应是全量导航，"
-        "两档的差异就是导航断点的回归证据。每块标题右侧的 "
+        "两档的差异就是导航断点的回归证据。"
+        "<b>JS 关闭那一轮是渐进增强契约的证据</b>：无 JS 时所有内容仍须可见可点"
+        "（隐藏只能由 <code>html.js</code> 门控），该轮只采默认深色，因为没有脚本就"
+        "无法注入浅色主题。每块标题右侧的 "
         "<code>data-theme</code> / <code>body-bg</code> / <code>HTTP</code> "
         "是「这一块确实是这个主题、这个页面确实是 200」的证据 —— "
         "若深浅两块的 <code>body-bg</code> 完全相同，说明主题没切过去，截图不可信。"
@@ -428,21 +483,22 @@ def render(results, outdir: Path, generated: str) -> Path:
     ]
 
     for r in results:
-        themes = list(r["data"])
         worst_all = 0
-        for t in themes:
-            for lbl in order:
-                d = r["data"][t].get(lbl) or {}
-                worst_all = max(worst_all, int(d.get("pageOverflow") or 0))
+        for by_theme in r["data"].values():
+            for block in by_theme.values():
+                for lbl in order:
+                    d = block.get(lbl) or {}
+                    worst_all = max(worst_all, int(d.get("pageOverflow") or 0))
         cls = "b-ok" if worst_all <= 1 else "b-bad"
         txt = "无页面级溢出" if worst_all <= 1 else f"页面级溢出 {worst_all}px"
         parts.append(f"<div class='page'><div class='page-head'>"
                      f"<span class='path'>{r['path']}</span>"
                      f"<span class='badge {cls}'>{txt}</span></div>")
 
-        # 每个主题一块：截图并排 + 溢出表 + 测量值（深/浅各一份）
-        for theme in themes:
-            parts.append(_theme_html(r, theme, order))
+        # 每轮脚本 × 每个主题一块：截图并排 + 溢出表 + 测量值
+        for mode in r["data"]:
+            for theme in r["data"][mode]:
+                parts.append(_theme_html(r, mode, theme, order))
 
         parts.append("</div>")
 
@@ -492,32 +548,35 @@ def main():
     # 404 也照样截图、主题没生效就是两张一模一样的图。所以这里把
     # HTTP 状态 / 实际 data-theme / 页面背景色都打出来，并对任何异常返回非零码。
     problems = []
+    shots_total = 0
     for r in results:
-        for theme, block in r["data"].items():
-            for lbl, d in block.items():
-                where = f"{r['path']} [{theme}/{lbl}]"
-                if not d or "error" in d:
-                    print(f"  {where:46s} ERROR {(d or {}).get('error', 'no data')[:140]}")
-                    problems.append(f"{where} 渲染失败")
-                    continue
-                print(f"  {where:46s} HTTP={d.get('httpStatus')} "
-                      f"theme={d.get('theme')} bg={d.get('bodyBg')} "
-                      f"docScroll={d.get('docScrollWidth')} 基准={d.get('targetVW')} "
-                      f"溢出={d.get('pageOverflow')} 元素数={len(d.get('overflow', []))}")
-                if d.get("httpStatus") != 200:
-                    problems.append(f"{where} HTTP {d.get('httpStatus')}")
-                if d.get("theme") != theme:
-                    problems.append(f"{where} 主题未生效 data-theme={d.get('theme')}")
+        for mode, by_theme in r["data"].items():
+            for theme, block in by_theme.items():
+                for lbl, d in block.items():
+                    shots_total += 1
+                    where = f"{r['path']} [{mode}/{theme}/{lbl}]"
+                    if not d or "error" in d:
+                        print(f"  {where:52s} ERROR {(d or {}).get('error', 'no data')[:140]}")
+                        problems.append(f"{where} 渲染失败")
+                        continue
+                    print(f"  {where:52s} HTTP={d.get('httpStatus')} "
+                          f"theme={d.get('theme')} bg={d.get('bodyBg')} "
+                          f"docScroll={d.get('docScrollWidth')} 基准={d.get('targetVW')} "
+                          f"溢出={d.get('pageOverflow')} 元素数={len(d.get('overflow', []))}")
+                    if d.get("httpStatus") != 200:
+                        problems.append(f"{where} HTTP {d.get('httpStatus')}")
+                    if d.get("theme") != theme:
+                        problems.append(f"{where} 主题未生效 data-theme={d.get('theme')}")
 
     if problems:
         print(f"\n[FAIL] {len(problems)} 个问题：")
         for p in problems[:40]:
             print(f"  - {p}")
-        print("[tips] 页面非 200 → 检查 URL 与视图；主题未生效 → "
-              "确认 base.html 仍从 localStorage['theme'] 读取主题")
+        print("[tips] 页面非 200 → 检查 URL 与视图（语言前缀路径要用对应语种解析）；"
+              "主题未生效 → 确认 base.html 仍从 localStorage['theme'] 读取主题；"
+              "JS 关闭轮只采深色，浅色无从注入")
         return 1
-    print(f"\n[OK] {len(results)} 个页面 × {len(args.themes)} 个主题 = "
-          f"{sum(len(b) for r in results for b in r['data'].values())} 张截图，"
+    print(f"\n[OK] {len(results)} 个页面 × {len(JS_MODES)} 轮脚本 = {shots_total} 张截图，"
           "全部 HTTP 200 且主题已生效")
     return 0
 

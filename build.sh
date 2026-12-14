@@ -127,7 +127,15 @@ mkdir -p public
 export VERCEL_STATIC_ROOT=public/static
 
 echo "=== [build.sh] Generating responsive image variants (batch C) ==="
-python scripts/gen_image_variants.py
+# FAIL CLOSED (P3-1): 模板无条件输出 srcset，变体文件缺失时每个候选都是 404
+# （浏览器会从 srcset 里挑，而不是退回 src）。scripts/gen_image_variants.py
+# 在「源图仍缺档位」时以退出码 1 结束（Pillow 缺失 / 图片损坏），这里不能
+# 沿用 `|| true` 的旧语义。孤儿清理是本地维护动作（--prune-orphans，默认不删），
+# 构建只负责生成，不做删除。
+if ! python scripts/gen_image_variants.py 2>&1; then
+    echo "  ERROR: image variant generation failed — aborting the build."
+    exit 1
+fi
 echo ""
 
 # 2. Run Django collectstatic -> writes the hashed assets into $VERCEL_STATIC_ROOT

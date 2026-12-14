@@ -1516,8 +1516,11 @@ class StaticIndexBuildTests(unittest.TestCase):
 
     def test_build_index_missing_root_returns_empty(self):
         from pages.static_index import build_index
+        # 2026-12-14（性能与图片批次）起索引多一份 sizes（源图固有尺寸，供 {% img_wh %} 输出
+        # width/height）。缺目录时三份都必须为空 —— 缺的是「没有内容」，
+        # 不是「少了某个键」。
         self.assertEqual(build_index(str(Path(tempfile.gettempdir(), 'no-such-dir-xyz'))),
-                         {'dirs': {}, 'hashed': {}})
+                         {'dirs': {}, 'hashed': {}, 'sizes': {}})
 
     def test_build_index_collects_hashed_names_from_manifest(self):
         """staticfiles.json 的 paths 必须被带进生成物（生产存储靠它出哈希 URL）。"""
@@ -3557,8 +3560,29 @@ class P0StyleConsistencyTests(TestCase):
             self.assertIn(token, self.css)
 
     def test_fonts_css_covers_rendered_weights(self):
-        for family, weight in (('Inter', '500'), ('Inter', '700'),
-                               ('IBM Plex Mono', '500'),
+        """渲染用到的字重必须真的被覆盖。
+
+        Inter 自 2026-12-14 起按**可变字体**声明（每个 unicode-range 子集一条
+        `font-weight: 100 900`），所以 500/700 由同一个文件的 wght 轴实例化，
+        不再各有一个独立 face —— 旧的 `font-weight: 500;` 逐条断言会把
+        「收敛成一条范围」误判成「缺字重」。这里按真实契约断言：
+        每个子集必须声明范围且范围覆盖 400/500/600/700。
+        """
+        for subset in ('latin', 'latin-ext', 'cyrillic', 'cyrillic-ext',
+                       'greek', 'greek-ext', 'vietnamese'):
+            m = re.search(
+                rf"font-family:\s*'Inter';\s*font-style:\s*normal;\s*"
+                rf"font-weight:\s*(\d+)\s+(\d+);.*?inter-{re.escape(subset)}-var\.woff2",
+                self.fonts_css, re.S)
+            self.assertIsNotNone(
+                m, f'Inter {subset} 缺「可变字重范围」声明（font-weight: 100 900）')
+            low, high = int(m.group(1)), int(m.group(2))
+            for weight in (400, 500, 600, 700):
+                self.assertTrue(
+                    low <= weight <= high,
+                    f'Inter {subset} 的可变范围 {low}–{high} 不含渲染字重 {weight}')
+        # IBM Plex Mono 是静态字体，仍按字重逐条声明。
+        for family, weight in (('IBM Plex Mono', '500'),
                                ('IBM Plex Mono', '600')):
             self.assertRegex(
                 self.fonts_css,
@@ -3566,24 +3590,44 @@ class P0StyleConsistencyTests(TestCase):
                 rf"font-style:\s*normal;\s*font-weight:\s*{weight};",
                 f'fonts.css 缺 {family} {weight} @font-face')
 
+    def test_first_screen_fonts_are_preloaded(self):
+        """首屏字体必须 preload，且阿拉伯语页面不得预载 Inter。
+
+        字体只能等 fonts.css 解析完才被发现；preload 把它提前一个往返。
+        可变字体让「一条 preload 覆盖所有字重」成立，若哪天回退成静态多字重，
+        这条会提醒同步补 preload（或至少别把 400 以下的字重漏在关键路径上）。
+        """
+        head = self.base_html.split('</head>', 1)[0]
+        self.assertIn('rel="preload" as="font"', head,
+                      '首屏字体没有 preload —— 文本要等 fonts.css 解析才发起请求')
+        # 字体请求即使同源也走 CORS 模式，缺 crossorigin 会取两份。
+        for m in re.finditer(r'<link[^>]*rel="preload" as="font"[^>]*>', head):
+            self.assertIn('crossorigin', m.group(0),
+                          'font preload 缺 crossorigin（浏览器会下载两次）')
+        self.assertIn('fonts/inter-latin-var.woff2', head)
+        # 阿语页面没有 Inter（系统阿语栈），预载它等于白下载 48 KB。
+        anchor = head.index('fonts/inter-latin-var.woff2')
+        self.assertIn("LANGUAGE_CODE != 'ar'", head[max(0, anchor - 600):anchor],
+                      'Inter preload 必须对阿拉伯语页面关闭')
+        self.assertIn('ibm-plex-mono-latin-400.woff2', head)
+
     def test_every_fonts_css_file_exists_and_is_woff2(self):
         fonts_dir = Path(settings.BASE_DIR) / 'static' / 'fonts'
         urls = re.findall(r'url\(\.\./fonts/([^)]+)\)', self.fonts_css)
-        # v1.9.7: 52 -> 43 after removing the 9 unreferenced Space Grotesk
-        # faces (140 KB). The old floor of 52 encoded "we ship Space Grotesk",
-        # which stopped being true in v1.6.3 and only became load-bearing as a
-        # regression tripwire now. The invariant that actually matters is
-        # structural: every url() resolves to a real woff2, and the two families
-        # the render stacks use keep all their weighted faces. Face COUNT is not
-        # the contract — a future subset trim legitimately lowers it, and a
-        # silent weight loss must be caught by the two tests below, not here.
-        self.assertGreaterEqual(
-            len(urls), 43,
-            'fonts.css face 数量异常下降 —— 新增删除须同步确认渲染字重未受影响')
+        # 历史：52 faces（含 Space Grotesk）-> v1.9.7 删 9 个未引用 face = 43
+        # -> 2026-12-14 Inter 改为可变字体，28 个「同文件不同字重」的 face 收成
+        # 7 个 = 22（7 Inter 子集 + 15 条 IBM Plex Mono 静态字重）。
+        # 断言的是**结构契约**而不是历史数字：每个文件仍须真实存在且是 woff2，
+        # 且一个文件不得被多个 @font-face 引用（那正是可变字体收敛掉的重复下载；
+        # 反过来，若把范围改回单字重，这条会立刻红）。
+        self.assertEqual(
+            len(urls), 22,
+            'fonts.css 声明的字体文件数变了 —— 若增减子集请同步本条与 '
+            'fonts.css 头部说明；若是字重回退成静态 face，改回来的应是可变范围')
         self.assertEqual(
             len(urls), len(set(urls)),
             '同一字体文件被多个 @font-face 引用：'
-            '每个 (family, weight, unicode-range) 组合需独立文件')
+            '可变字体应只声明一条 font-weight 范围，静态字重需独立文件')
         for fname in urls:
             fpath = fonts_dir / fname
             self.assertTrue(fpath.exists(), f'声明了但文件不存在：{fname}')
@@ -3604,12 +3648,25 @@ class P0StyleConsistencyTests(TestCase):
             orphans, f'这些 woff2 不在 fonts.css 里，永远不会被下载：{sorted(orphans)}')
 
     def test_cyrillic_subset_present_for_the_ru_locale(self):
-        """/ru/ 是六个语种之一，Inter 与 IBM Plex Mono 必须带 cyrillic face。
+        """ /ru/ 是六个语种之一，Inter 与 IBM Plex Mono 必须带 cyrillic face。
 
         font-display:swap 只保证「先显示后备字体再换字」，不保证后备字体有
         西里尔字形。缺 cyrillic subset 时 /ru/ 会掉字形（显示为豆腐块）。
         删任何 Inter / Plex Mono face 前必须先过这一关。
+
+        2026-12-14：Inter 是可变字体，字重写成 `100 900` 范围。这里把范围展开成
+        具体字重集合再比较，否则正则只取到 100，两边「都等于 {100}」
+        而让守卫变成同义反复。
         """
+        def _weights(block):
+            """单个 @font-face 覆盖的字重集合（范围展开成 400/500/… 步长 100）。"""
+            m = re.search(r'font-weight:\s*(\d+)(?:\s+(\d+))?', block)
+            if not m:
+                return set()
+            low = int(m.group(1))
+            high = int(m.group(2)) if m.group(2) else low
+            return set(range(low, high + 1, 100)) if high > low else {low}
+
         for family, marker in (('Inter', 'U+0400-045F'),
                                ('IBM Plex Mono', 'U+0400-045F')):
             blocks = self.fonts_css.split('@font-face')
@@ -3619,12 +3676,11 @@ class P0StyleConsistencyTests(TestCase):
                 if f"font-family: '{family}'" not in b:
                     continue
                 ur = re.search(r'unicode-range:\s*([^;]+);', b)
-                wt = re.search(r'font-weight:\s*(\d+)', b)
-                if not wt:
+                if 'font-weight' not in b:
                     continue
-                declared_weights.add(int(wt.group(1)))
+                declared_weights |= _weights(b)
                 if ur and marker in ur.group(1):
-                    cyrillic_weights.add(int(wt.group(1)))
+                    cyrillic_weights |= _weights(b)
             self.assertTrue(
                 cyrillic_weights,
                 f'{family} 缺 cyrillic unicode-range —— /ru/ 会掉字形')
@@ -3900,6 +3956,18 @@ class P3StaticBuildGateTests(SimpleTestCase):
                       'build.sh 必须以严格模式生成索引（缺清单＝构建失败）')
         self.assertIn('exit 1', segment, '索引生成失败必须中断构建')
 
+    def test_build_sh_variant_generation_failure_is_fatal(self):
+        """变体生成失败必须中断构建（缺变体 = 每个 srcset 候选 404）。"""
+        segment = self._segment(self.build_sh, 'Generating responsive image variants',
+                                '[build.sh] Running collectstatic')
+        self.assertIn('exit 1', segment,
+                      'gen_image_variants.py 失败必须 exit 1（fail closed）')
+        import re as _re
+        call = _re.search(r'gen_image_variants\.py[^\n]*', segment)
+        self.assertIsNotNone(call, 'build.sh 没有调用 gen_image_variants.py')
+        self.assertNotIn('||', call.group(0),
+                         '变体步骤不得再吞掉失败（旧的 `|| true` 语义必须删除）')
+
     def test_ci_index_generation_stays_permissive(self):
         """CI 不能加 --require-manifest：它从源码 static/ 生成，本来就没有清单。"""
         self.assertIn('--root static --out pages/static_index_data.py', self.ci_yml)
@@ -3952,6 +4020,17 @@ class P3VisualReviewCoverageTests(SimpleTestCase):
         return module
 
     # ---- ① 页面模板覆盖 ---------------------------------------------------
+    @staticmethod
+    def _path_language(path):
+        """从评审路径里取出语言前缀（无前缀 = 英文）。
+
+        `i18n_patterns` 下 resolve() 只尝试「当前激活语言」的那一套 resolver：
+        用 en 去解析 `/ar/products/` 只会得到 Resolver404。所以每条路径必须
+        在它自己的语言下解析，否则「阿语路径是否覆盖了某个视图」根本无从判断。
+        """
+        m = re.match(r'^/(ar|fr|es|de|ru)/', path)
+        return m.group(1) if m else 'en'
+
     def test_default_paths_cover_every_public_page_view(self):
         """每条公开路由都必须有默认评审路径（新增页面忘了加 → 这条会红）。"""
         from django.urls import resolve
@@ -3959,14 +4038,10 @@ class P3VisualReviewCoverageTests(SimpleTestCase):
 
         from pages.urls import urlpatterns
 
-        covered_under_en = set()
-        with translation.override('en'):
-            # i18n_patterns: under any other active language resolve() only
-            # tries the /<code>/ prefixed resolver and raises Resolver404 for an
-            # unprefixed path. The default review paths are the English site.
-            for p in self.module.DEFAULT_PATHS:
-                covered_under_en.add(resolve(p).url_name)
-        covered = covered_under_en
+        covered = set()
+        for p in self.module.DEFAULT_PATHS:
+            with translation.override(self._path_language(p)):
+                covered.add(resolve(p).url_name)
         public = {getattr(p, 'name', None) for p in urlpatterns}
         public = {n for n in public if n} - self.NON_PAGE_ROUTES
         self.assertEqual(
@@ -3974,6 +4049,19 @@ class P3VisualReviewCoverageTests(SimpleTestCase):
             f'这些页面没有任何默认评审路径：{sorted(public - covered)}')
         self.assertNotIn('product_series', covered,
                          '默认路径不应落到 301 别名路由（规范 URL 是 /products/<slug>/）')
+
+    def test_default_paths_cover_the_rtl_and_cyrillic_locales(self):
+        """P4：非英语语种必须被截图（此前 DEFAULT_PATHS 全是英文路径）。
+
+        阿语是唯一的 RTL 语种，`dir="rtl"` 的排版回归（卡片、<bdi> 隔离、
+        侧栏逻辑属性）只能靠真渲染验证；/ru/ 吃 cyrillic 字体子集。
+        """
+        languages = {self._path_language(p) for p in self.module.DEFAULT_PATHS}
+        self.assertIn('ar', languages,
+                      '阿语 RTL 路径缺失 —— RTL 回归没有任何截图证据')
+        self.assertTrue(
+            {'fr', 'ru'} & languages,
+            '缺少 fr（latin-ext）或 ru（cyrillic）路径：非拉丁字符从未被渲染过')
 
     def test_default_paths_are_well_formed_and_unique(self):
         paths = self.module.DEFAULT_PATHS
@@ -4013,6 +4101,23 @@ class P3VisualReviewCoverageTests(SimpleTestCase):
                          '必须同时评审深色与浅色（dark 是 base.html 的默认主题）')
         self.assertEqual(set(self.module.THEME_LABELS), set(self.module.THEMES),
                          'THEMES 与 THEME_LABELS 必须一一对应，否则报告渲染 KeyError')
+
+    def test_javascript_disabled_round_is_reviewed(self):
+        """P4：必须有一轮 java_script_enabled=False 的截图。
+
+        站点所有「先隐藏再由脚本显示」都由 `html.js` 门控（AGENTS §8）。
+        JS 关闭那轮是这条契约唯一的渲染证据；若哪天有人把抽屉/语言菜单
+        改回无条件 display:none，只有这一轮能看出来。
+        无 JS 时主题注入脚本不执行 → 该轮只能采默认深色。
+        """
+        self.assertIn('nojs', self.module.JS_MODES,
+                      '评审缺少 JS 关闭一轮 —— 渐进增强契约无截图证据')
+        self.assertEqual(set(self.module.JS_MODE_LABELS), set(self.module.JS_MODES),
+                         'JS_MODES 与 JS_MODE_LABELS 必须一一对应')
+        self.assertEqual(tuple(self.module.NOJS_THEMES), ('dark',),
+                         '无 JS 时无法注入浅色主题，该轮只应采深色')
+        self.assertIn('java_script_enabled', self.src,
+                      '浏览器上下文必须真的关掉 JS（只改注释不算）')
 
     def test_theme_injection_matches_base_html_contract(self):
         """主题靠 base.html 读 localStorage['theme']；评审脚本必须注入同一个键。"""

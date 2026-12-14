@@ -27,16 +27,27 @@ def main():
     ap = argparse.ArgumentParser(description="Generate responsive image variants (batch C)")
     ap.add_argument("--recompress", action="store_true",
                     help="also recompress oversize SOURCE images in place (C0 step)")
+    ap.add_argument("--prune-orphans", action="store_true",
+                    help="delete variants whose source image no longer exists "
+                         "(default: never delete; additive only)")
     ap.add_argument("--categories", nargs="*", default=None,
                     help="override category subdirs (default: products projects news products_page)")
     args = ap.parse_args()
 
-    kwargs = {"recompress": args.recompress}
+    kwargs = {"recompress": args.recompress, "prune_orphans": args.prune_orphans}
     if args.categories:
         kwargs["categories"] = tuple(args.categories)
 
     summary = generate_all(**kwargs)
     print("[gen_image_variants] summary:", summary)
+    # Fail closed (P3-1 同款语义)：EOF 上「生成了 0 个变体但退出码 0」会让构建
+    # 静默发一版没有 _variants 的站点（所有 srcset 404）。任何源图缺少档位
+    # 都必须以非零码结束，由 build.sh 中断构建。
+    if summary.get("errors"):
+        print("[gen_image_variants] ERROR: %d source image(s) still lack variants "
+              "(Pillow missing or unreadable image) — refusing to report success"
+              % summary["errors"], file=sys.stderr)
+        return 1
     return 0
 
 

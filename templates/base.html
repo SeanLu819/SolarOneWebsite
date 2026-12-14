@@ -21,6 +21,17 @@
 <link rel="preconnect" href="https://www.google-analytics.com" crossorigin>
 <link rel="preload" as="style" href="{% static 'css/fonts.css' %}">
 <link rel="preload" as="style" href="{% static 'css/base.css' %}">
+<!-- 首屏字体 preload（2026-12-14 性能批次）。字体要等 fonts.css 解析完才会被发现，preload
+     把这一步提前到解析期，首屏文本就不必等一次往返。Inter 每页只会下载
+     latin 子集：它是**可变字体**（wght 100–900，见 fonts.css 头部），一个文件
+     覆盖 400/500/600/700 全部字重，所以这里只需一条。crossorigin 不是可选项：
+     字体请求即使同源也走 CORS 模式，缺了它浏览器会取回两份。阿拉伯语页面用
+     系统阿语栈（P1-15 决策），没有 Inter 可预载；/ru/ 额外预载 cyrillic。 -->
+{% if LANGUAGE_CODE != 'ar' %}
+<link rel="preload" as="font" type="font/woff2" href="{% static 'fonts/inter-latin-var.woff2' %}" crossorigin>
+{% if LANGUAGE_CODE == 'ru' %}<link rel="preload" as="font" type="font/woff2" href="{% static 'fonts/inter-cyrillic-var.woff2' %}" crossorigin>
+{% endif %}{% endif %}
+<link rel="preload" as="font" type="font/woff2" href="{% static 'fonts/ibm-plex-mono-latin-400.woff2' %}" crossorigin>
 <script nonce="{{ request.csp_nonce }}">document.documentElement.classList.add('js');</script> <!-- F11: 在 CSS 渲染前标记 JS 可用 → html.js .reveal 才初始隐藏；无 JS 则内容默认可见 -->
 <title>{% block title %}{{ config.meta_title }}{% endblock %}</title>
 <meta name="description" content="{% block meta_description %}{{ config.meta_description }}{% endblock %}">

@@ -2,6 +2,66 @@
 
 All notable changes to this project will be documented in this file.
 
+## v1.10.47 - 2026-12-14
+
+### perf: fonts as one variable face per subset, image dimensions, source
+### recompression, orphan-variant pruning, RTL + no-JS visual review
+
+Performance/images batch only — no content, copy or design changes.
+
+* **Fonts (28 faces -> 7).** The four `inter-<subset>-{400,500,600,700}.woff2`
+  files per subset were byte-identical copies of the *same* variable font
+  (`fvar` wght axis 100–900, verified with fontTools, not by eye). Each weight
+  the render stacks requested was therefore a separate URL and a separate
+  download of the same 48 KB. Each subset is now declared once with
+  `font-weight: 100 900` and the file renamed `inter-<subset>-var.woff2`;
+  the 21 duplicate files are deleted. `static/fonts/` 1002.9 KB -> 362.7 KB,
+  and an English page fetches Inter once instead of three or four times.
+  Rendering is unchanged (the browser already clamped the variable instance to
+  the requested weight). IBM Plex Mono stays static (400/500/600 x 5 subsets).
+* **First-screen font preload.** `base.html` now emits
+  `<link rel="preload" as="font" type="font/woff2" crossorigin>` for
+  `inter-latin-var` (skipped on `/ar/`, which uses the platform Arabic stack
+  per P1-15), adds `inter-cyrillic-var` on `/ru/`, and preloads
+  `ibm-plex-mono-latin-400`. `crossorigin` is mandatory — fonts fetch in CORS
+  mode even same-origin.
+* **Image width/height.** New build-time `IMAGE_SIZES` table in
+  `pages/static_index_data.py` (canonical path -> intrinsic pixels, content
+  hashes stripped, `_variants/` skipped), an `intrinsic_size()` resolver with a
+  disk fallback for local/CI, and a `{% img_wh %}` template tag. Applied to
+  `/products/<slug>/` (9 tags), `/projects/` and `/stadium-lighting/`.
+  Values are the real source dimensions — never an invented ratio; media/CDN
+  URLs emit nothing.
+* **16 oversize sources recompressed.** All files >300 KB (5.81 MB total,
+  largest 466 KB) re-encoded in place to <=300 KB: 5.81 MB -> 4.27 MB
+  (-26%), ICC profiles preserved, quality chosen by a PSNR floor (>=36 dB,
+  >=33.3 dB for two stubborn frames). Alpha cut-outs are scored on visible
+  pixels only — whole-frame PSNR is meaningless once libwebp premultiplies
+  transparent RGB. The 48 affected responsive variants were regenerated.
+* **Orphan variants: `--prune-orphans` (opt-in, default never deletes).**
+  `prune_orphan_variants()` maps each `name~<w>w.webp` back to its source and
+  removes the variant when the source is gone, then drops emptied directories.
+  `gen_image_variants.py` exits non-zero when any source still lacks a variant
+  (`errors`), and `build.sh` now fails the build on that exit code instead of
+  continuing. First run: 252 orphans / 10.61 MB deleted (1239 -> 987 variants,
+  47.45 MB -> 36.84 MB); a follow-up generation pass creates 0 and reports 0
+  errors.
+* **Visual review: locales + no-JS round.** `visual_review.py` default paths
+  now include `/ar/`, `/ar/products/`, `/ar/stadium-lighting/`, `/fr/` and
+  `/ru/products/` (RTL and cyrillic/latin-ext had zero screenshot coverage),
+  and every page runs twice: JS enabled and `java_script_enabled=False`
+  (dark only, since the theme is injected by script). The no-JS round takes its
+  screenshot over CDP `Page.captureScreenshot` — Playwright's screenshot waits
+  for `document.fonts.ready` via an injected script, which never resolves once
+  JS is disabled (30 s timeout on any page that uses a webfont).
+* **Guards.** Font guards rewritten rather than relaxed (variable weight-range
+  coverage, `== 22` declared files, cyrillic range expansion, new
+  preload test); new `IntrinsicImageSizeTests` (real pixels, hash stripping,
+  `_variants` skip, all three target pages); prune/error/build.sh fail-closed
+  guards; visual-review guards now resolve each path under its own language
+  and assert the no-JS round exists. `StaticIndexBuildTests` expected
+  dictionary updated for the new `sizes` key.
+
 ## v1.10.35 - 2026-10-19
 
 ### fix: H-tag audit batch 2 — list-page levels, /projects/ H1 copy, About privacy block

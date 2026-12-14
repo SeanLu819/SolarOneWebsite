@@ -43,6 +43,8 @@ import json
 import os
 import sys
 
+from pages.image_variants import strip_hash_suffix
+
 DEFAULT_ROOT = 'staticfiles'
 DEFAULT_OUT = os.path.join('pages', 'static_index_data.py')
 
@@ -50,9 +52,16 @@ MANIFEST_NAME = 'staticfiles.json'
 
 SKIP_NAMES = {'.DS_Store', 'Thumbs.db'}
 
+#: 需要记录尺寸的图片扩展名（模板据此输出 width/height，消除 CLS）。
+IMAGE_EXTS = ('.webp', '.jpg', '.jpeg', '.png', '.gif')
+#: 变体 / 中间产物目录不进尺寸表：模板拿到的 URL 永远指向源图，
+#: 且变体有 1200+ 个，写进模块纯属浪费（源图约 300 个）。
+IMAGE_SKIP_DIRS = {'_variants', '_source', 'processed'}
+
 
 def build_index(root):
-    """扫描 root，返回 {'dirs': {相对目录: [文件名, ...]}, 'hashed': {原名: 哈希名}}。
+    """扫描 root，返回 {'dirs': {相对目录: [文件名, ...]}, 'hashed': {原名: 哈希名},
+    'sizes': {'images/...': (w, h)}}。
 
     目录用 '/' 分隔，根目录为 ''。'hashed' 来自 collectstatic 写在 root 根下的
     `staticfiles.json`；文件不存在（未跑过带 Manifest storage 的 collectstatic）
@@ -67,7 +76,45 @@ def build_index(root):
             names = sorted(f for f in files if f not in SKIP_NAMES and not f.startswith('.'))
             if names:
                 dirs[rel] = names
-    return {'dirs': dirs, 'hashed': read_hashed_files(root)}
+    return {'dirs': dirs, 'hashed': read_hashed_files(root),
+            'sizes': build_image_sizes(root)}
+
+
+def build_image_sizes(root, subdir='images'):
+    """扫描 root/<subdir>，返回 {'images/<相对路径>': (宽, 高)}。
+
+    键是**去掉内容哈希**的规范相对路径（`images/products/fl6m/x.webp`），因为
+    模板传进来的是 `image_url`（生产带哈希，本地不带），运行期用同一个
+    `strip_hash_suffix()` 归一化后查表。
+
+    Vercel 的函数包里没有 `static/`（被 excludeFiles 排除），所以这份尺寸表
+    必须随构建产物一起进包；本地/CI 磁盘上直接读文件头即可，两条路径由
+    `pages.image_variants.intrinsic_size()` 合并。读不了的文件（损坏、格式不
+    支持）跳过 —— 模板少一对 width/height 不至于让页面 500。
+    """
+    sizes = {}
+    base = os.path.join(root, subdir)
+    if not os.path.isdir(base):
+        return sizes
+    try:
+        from PIL import Image
+    except ImportError:  # pragma: no cover - Pillow 是构建期硬依赖
+        return sizes
+    for dirpath, dirnames, filenames in os.walk(base):
+        dirnames[:] = [d for d in dirnames if d not in IMAGE_SKIP_DIRS]
+        rel_dir = os.path.relpath(dirpath, base).replace('\\', '/')
+        prefix = 'images/' + ('' if rel_dir == '.' else rel_dir + '/')
+        for fn in filenames:
+            if not fn.lower().endswith(IMAGE_EXTS):
+                continue
+            key = prefix + strip_hash_suffix(fn)
+            try:
+                with Image.open(os.path.join(dirpath, fn)) as im:
+                    width, height = im.size
+            except Exception:  # noqa: BLE001 - 单张图坏掉不影响索引
+                continue
+            sizes.setdefault(key, (width, height))
+    return sizes
 
 
 def read_hashed_files(root):
@@ -99,6 +146,10 @@ def render_module(index):
         'HASHED_FILES = collectstatic 的 staticfiles.json -> paths 映射。生产存储',
         '（pages/storage.BundledManifestStaticFilesStorage）优先读它，因为',
         'staticfiles/ 被排除出 Vercel 函数包，磁盘上的 staticfiles.json 不可用。',
+        '',
+        'IMAGE_SIZES = 源图固有尺寸（宽, 高），键为去掉内容哈希的规范相对路径。',
+        '模板标签 {% img_wh %} 据此输出 width/height 以消除布局抖动；生产环境',
+        '没有 static/ 目录，只能靠这份表（本地/CI 回退到磁盘读文件头）。',
         '"""',
         '',
         'STATIC_INDEX = {',
@@ -118,6 +169,14 @@ def render_module(index):
     lines.append('HASHED_FILES = {')
     for src in sorted(hashed):
         lines.append('    %r: %r,' % (src, hashed[src]))
+    lines.append('}')
+    lines.append('')
+    sizes = index.get('sizes') or {}
+    lines.append('# 规范相对路径 -> (宽, 高)；供 {% img_wh %} 输出 width/height')
+    lines.append('IMAGE_SIZES = {')
+    for src in sorted(sizes):
+        width, height = sizes[src]
+        lines.append('    %r: (%d, %d),' % (src, width, height))
     lines.append('}')
     lines.append('')
     return '\n'.join(lines)
@@ -148,7 +207,7 @@ def main(argv=None):
                   'without hash names' % root, file=sys.stderr)
             return 2
         print('[static_index] WARNING: %s/ not found — writing empty index' % root)
-        index = {'dirs': {}, 'hashed': {}}
+        index = {'dirs': {}, 'hashed': {}, 'sizes': {}}
     else:
         index = build_index(root)
         if not index.get('hashed'):
@@ -166,8 +225,9 @@ def main(argv=None):
         os.makedirs(out_dir, exist_ok=True)
     with open(out, 'w', encoding='utf-8') as fh:
         fh.write(render_module(index))
-    print('[static_index] %s → %s: %d dirs, %d files, %d hashed names'
-          % (root, out, len(index['dirs']), total, len(index.get('hashed') or {})))
+    print('[static_index] %s → %s: %d dirs, %d files, %d hashed names, %d image sizes'
+          % (root, out, len(index['dirs']), total, len(index.get('hashed') or {}),
+             len(index.get('sizes') or {})))
     return 0
 
 

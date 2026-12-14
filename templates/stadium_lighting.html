@@ -66,7 +66,7 @@ on this template regardless of which sport renders it.
         {% with card_href=product.card_link_url|default:"" %}
         <a href="{% if card_href %}{{ card_href }}{% else %}{% url 'product_detail' product.slug %}{% endif %}" style="text-decoration: none; color: inherit;">
           {% if product.image_url %}
-          <div class="product-card-img"><img src="{{ product.image_url }}" srcset="{{ product.image_url|srcset }}" sizes="(max-width:768px) 100vw, (max-width:1200px) 50vw, 33vw" alt="{{ product.name_t }} — {{ product.seo_keyword_t }}" loading="lazy" decoding="async"></div>
+          <div class="product-card-img"><img src="{{ product.image_url }}" {% img_wh product.image_url %} srcset="{{ product.image_url|srcset }}" sizes="(max-width:768px) 100vw, (max-width:1200px) 50vw, 33vw" alt="{{ product.name_t }} — {{ product.seo_keyword_t }}" loading="lazy" decoding="async"></div>
           {% endif %}
         </a>
         {% endwith %}
@@ -154,7 +154,7 @@ on this template regardless of which sport renders it.
       <a href="{% url 'project_detail' venue.slug %}" class="project-card reveal" style="text-decoration: none; color: inherit;">
         <div class="project-card-img">
           {% if venue.image_url %}
-          <img src="{{ venue.image_url }}" srcset="{{ venue.image_url|srcset }}" sizes="(max-width:768px) 100vw, (max-width:1200px) 50vw, 33vw" alt="{{ venue.title_t }}" loading="lazy" decoding="async">
+          <img src="{{ venue.image_url }}" {% img_wh venue.image_url %} srcset="{{ venue.image_url|srcset }}" sizes="(max-width:768px) 100vw, (max-width:1200px) 50vw, 33vw" alt="{{ venue.title_t }}" loading="lazy" decoding="async">
           {% else %}
           <div class="project-card-img-placeholder stadium">
             <span class="field-label">{% trans "Project Image" %}</span>

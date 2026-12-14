@@ -32,6 +32,7 @@
 """
 import os
 import re
+from pathlib import Path
 
 from django.conf import settings
 from django.test import SimpleTestCase, override_settings
@@ -274,6 +275,64 @@ class VariantLayoutTests(SimpleTestCase):
         self.assertIn('~720w', build_src(url))
         self.assertIn('~1248w', build_src(url, 1248))
 
+    # ---- 孤儿变体清理（2026-12-14，--prune-orphans）-----------------------
+    @staticmethod
+    def _orphan_fixture():
+        """建一个「一张活图 + 一个活变体 + 一个死变体」的最小目录树。"""
+        import tempfile
+
+        from PIL import Image
+
+        tmp = tempfile.mkdtemp()
+        images_dir = os.path.join(tmp, 'images')
+        live_dir = os.path.join(images_dir, 'products', 'x')
+        var_dir = os.path.join(images_dir, _VARIANT_ROOT, 'products', 'x')
+        os.makedirs(live_dir)
+        os.makedirs(var_dir)
+        Image.new('RGB', (400, 300), (1, 2, 3)).save(
+            os.path.join(live_dir, 'live.webp'), 'WEBP')
+        live_variant = os.path.join(var_dir, 'live~360w.webp')
+        dead_variant = os.path.join(var_dir, 'dead~360w.webp')
+        for path in (live_variant, dead_variant):
+            Image.new('RGB', (100, 75), (4, 5, 6)).save(path, 'WEBP')
+        return images_dir, live_variant, dead_variant
+
+    def test_prune_orphan_variants_removes_only_dead_variants(self):
+        from pages.image_variants import prune_orphan_variants
+
+        images_dir, live_variant, dead_variant = self._orphan_fixture()
+        result = prune_orphan_variants(images_dir)
+        self.assertEqual(result['removed'], 1, '只应删掉没有源图的那一个变体')
+        self.assertGreater(result['bytes'], 0)
+        self.assertTrue(os.path.isfile(live_variant), '源图还在，变体被误删了')
+        self.assertFalse(os.path.exists(dead_variant), '孤儿变体没有被清理')
+
+    def test_generate_all_is_additive_by_default(self):
+        """默认不删：本地批量跑一次生成不能悄悄销毁磁盘上已有的变体。"""
+        from pages.image_variants import generate_all
+
+        images_dir, _live, dead_variant = self._orphan_fixture()
+        summary = generate_all(base_dir=images_dir, categories=('products',),
+                               widths=(360,), quality=80)
+        self.assertEqual(summary['variants_pruned'], 0)
+        self.assertTrue(os.path.isfile(dead_variant),
+                        '未加 --prune-orphans 时不得删除任何文件')
+        self.assertEqual(summary['errors'], 0)
+
+    def test_generate_all_reports_errors_when_variants_are_missing(self):
+        """生成失败必须计入 errors（build.sh 据此非零退出，不能假绿）。"""
+        from unittest import mock
+
+        from pages.image_variants import generate_all
+
+        images_dir, _live, _dead = self._orphan_fixture()
+        with mock.patch('pages.image_variants.ensure_variants', return_value=[]):
+            # 360w 的活变体已存在；用 720w 确保「一档都不存在」，模拟 Pillow 缺失。
+            summary = generate_all(base_dir=images_dir, categories=('products',),
+                                   widths=(720,))
+        self.assertEqual(summary['errors'], 1,
+                         '缺档位必须计入 errors，否则构建会把 404 的 srcset 发上线')
+
 
 class VariantOnDiskTests(SimpleTestCase):
     """磁盘层：变体确实存在于隔离目录，且源目录没被污染。"""
@@ -455,3 +514,98 @@ class RenderedSrcsetTests(SimpleTestCase):
                 self.assertTrue(
                     any(_has_srcset(t) for t in imgs),
                     '%s has no responsive image at all' % url)
+
+
+# ---------------------------------------------------------------------------
+# 图片固有尺寸（width/height）守卫 —— 2026-12-14
+#
+# 问题：图片只有在字节到达后才有尺寸，浏览器先按 0 高排版，落地时整段内容
+# 下移（CLS）。`/products/fl6m/` 15 张、`/projects/` 13 张、
+# `/stadium-lighting/` 14 张 `<img>` 当时都没有 width/height。
+#
+# 修法：构建期把源图固有尺寸写进 `pages/static_index_data.IMAGE_SIZES`，
+# 模板用 `{% img_wh %}` 输出 `width="…" height="…"`。这里锁死：
+#   ① 数值必须等于 Pillow 读到的真实尺寸（绝不编造比例 → 否则图片被拉伸）
+#   ② media / CDN URL 必须返回空（没有本地源图可查）
+#   ③ 三个目标页面的静态图必须全部带上这对属性（渲染层断言，不是查模板源码）
+# ---------------------------------------------------------------------------
+class IntrinsicImageSizeTests(SimpleTestCase):
+    """`{% img_wh %}` / `intrinsic_size()` 的尺寸契约。"""
+
+    TARGET_PAGES = ('/products/fl6m/', '/projects/', '/stadium-lighting/')
+
+    def _get(self, path):
+        with translation.override('en'):
+            with override_settings(IS_VERCEL=True):
+                return self.client.get(path, HTTP_HOST='localhost').content.decode('utf-8')
+
+    # ---- ① 尺寸真实性 -----------------------------------------------------
+    def test_intrinsic_size_matches_pillow_on_a_committed_source(self):
+        """磁盘回退路径必须给出真实像素尺寸（不是猜的 16:9）。"""
+        from PIL import Image
+
+        from pages.image_variants import intrinsic_size
+
+        sources = sorted(
+            p for p in Path(_IMAGES_DIR, 'products').rglob('*.webp')
+            if _VARIANT_ROOT not in p.parts)
+        self.assertTrue(sources, 'products/ 下没有 webp 源图 —— 守卫会空跑')
+        sample = sources[0]
+        url = '/static/images/products/' + \
+            sample.relative_to(Path(_IMAGES_DIR, 'products')).as_posix()
+        with Image.open(sample) as im:
+            expected = tuple(im.size)
+        self.assertEqual(intrinsic_size(url), expected)
+        # 生产 URL 带内容哈希，必须剥掉后才能命中同一条记录。
+        hashed = url.replace('.webp', '.0123456789ab.webp')
+        self.assertEqual(intrinsic_size(hashed), expected)
+
+    def test_media_and_cdn_urls_have_no_intrinsic_size(self):
+        """没有本地源图的 URL 返回 None —— 宁缺属性，不许编一个比例。"""
+        from pages.image_variants import intrinsic_size
+
+        for url in ('/media/products_page/vsp9m-01.webp',
+                    'https://cdn.example.com/a.webp',
+                    '', None):
+            with self.subTest(url=url):
+                self.assertIsNone(intrinsic_size(url))
+
+    def test_build_image_sizes_skips_variants_and_strips_hashes(self):
+        """索引只收源图：`_variants/` 不进表，哈希名归一化成规范路径。"""
+        import tempfile
+
+        from PIL import Image
+
+        from pages.static_index import build_image_sizes
+
+        tmp = tempfile.mkdtemp()
+        os.makedirs(os.path.join(tmp, 'images', 'products', 'x'))
+        os.makedirs(os.path.join(tmp, 'images', '_variants', 'products', 'x'))
+        Image.new('RGB', (640, 480)).save(
+            os.path.join(tmp, 'images', 'products', 'x', 'a.0123456789ab.webp'), 'WEBP')
+        Image.new('RGB', (360, 270)).save(
+            os.path.join(tmp, 'images', '_variants', 'products', 'x', 'a~360w.webp'),
+            'WEBP')
+
+        sizes = build_image_sizes(tmp)
+        self.assertEqual(sizes, {'images/products/x/a.webp': (640, 480)})
+
+    # ---- ② 渲染层：三个目标页面 ------------------------------------------
+    def test_target_pages_render_width_and_height_on_every_image(self):
+        for path in self.TARGET_PAGES:
+            with self.subTest(path=path):
+                imgs = _tag_imgs(self._get(path))
+                static_imgs = [t for t in imgs if '/static/' in t or 'src="images/' in t]
+                self.assertGreaterEqual(
+                    len(static_imgs), 3,
+                    '%s rendered only %d static image(s) — likely an empty list, '
+                    'so this guard would be vacuous' % (path, len(static_imgs)))
+                missing = [
+                    t[:120] for t in static_imgs
+                    if not re.search(r'\bwidth="\d+"', t)
+                    or not re.search(r'\bheight="\d+"', t)
+                ]
+                self.assertEqual(
+                    missing, [],
+                    '%s: %d image(s) without width/height (CLS risk): %s'
+                    % (path, len(missing), missing[:3]))

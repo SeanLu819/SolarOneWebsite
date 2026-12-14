@@ -17,10 +17,31 @@ relative path, and resolves it through Django's ``static()`` — so the URLs are
 correct in both dev (unhashed) and production (hashed manifest).
 """
 from django import template
+from django.utils.html import format_html
 
-from pages.image_variants import build_src, build_srcset
+from pages.image_variants import build_src, build_srcset, intrinsic_size
 
 register = template.Library()
+
+
+@register.simple_tag
+def img_wh(url):
+    """Emit ``width="…" height="…"`` for a static image URL (CLS 兜底).
+
+    Usage::
+
+        <img src="{{ product.image_url }}" {% img_wh product.image_url %} ...>
+
+    The browser derives the aspect ratio from these two attributes *before* the
+    image arrives, so the slot no longer jumps when the bytes land. Values come
+    from the source image's real intrinsic size (build-time map, disk fallback)
+    — never an invented ratio. Returns '' for media/CDN/unknown URLs, which
+    leaves a bare ``<img>``: no attribute is better than a wrong one.
+    """
+    size = intrinsic_size(url)
+    if not size:
+        return ''
+    return format_html('width="{}" height="{}"', size[0], size[1])
 
 
 @register.filter

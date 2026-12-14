@@ -53,6 +53,10 @@ _VARIANT_ROOT = '_variants'
 # `~` is in RFC 3986's unreserved set and is left untouched by static().
 _WIDTH_SEP = '~'
 
+#: 变体文件名尾部的宽度标记 + 扩展名：`name~720w.webp` -> group(1)=720,
+#: group(2)=`.webp`。用于把变体路径反推回源图路径（孤儿判定 / 清理）。
+_WIDTH_MARK_RE = re.compile(r'~(\d+)w(\.[^.]+)$')
+
 # Source category sub-directories under static/images that get variants.
 # 🔴 `products_page` is NOT optional — /products/ renders its banner from
 # static/images/products_page/, and omitting it left those cards srcset-less.
@@ -237,10 +241,71 @@ def recompress_if_oversize(src_abs, threshold=200 * 1024, quality=82):
         return False
 
 
+def prune_orphan_variants(base_dir=None):
+    """Delete variant files whose source image no longer exists.
+
+    Deleting/replacing a source image leaves its ``~<w>w`` variants behind: the
+    generator only ever ADDS files, so the ``_variants`` mirror accumulates
+    dead weight (measured 2026-12-14: 252 orphans / 10.61 MB of 1239 files).
+    Those files are still collected and deployed, wasting bundle size and build
+    time, and can never be requested because no template can point at them.
+
+    Opt-in only (``generate_all(prune_orphans=True)`` / ``--prune-orphans``):
+    a default run stays additive, so a stale-but-present variant is never
+    silently destroyed by a routine build. NOTE the variants are *committed*
+    build artifacts (not git-ignored), so a prune shows up as tracked-file
+    deletions — run it deliberately and review the diff.
+
+    A variant is an orphan when the mirrored source path
+    (``_variants/<cat>/.../name~<w>w.webp`` -> ``<cat>/.../name.webp``) does not
+    exist. Returns ``{'removed': n, 'bytes': n}``; bytes are the reclaimable
+    size that was actually freed.
+    """
+    if base_dir is None:
+        base_dir = os.path.join(
+            os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'static', 'images')
+    variant_root = os.path.join(base_dir, _VARIANT_ROOT)
+    if not os.path.isdir(variant_root):
+        return {'removed': 0, 'bytes': 0}
+
+    removed = 0
+    freed = 0
+    touched_dirs = []
+    for dirpath, _dirnames, filenames in os.walk(variant_root):
+        for fn in filenames:
+            match = _WIDTH_MARK_RE.search(fn)
+            if not match:
+                continue
+            head, tail = os.path.split(os.path.relpath(
+                os.path.join(dirpath, fn), variant_root))
+            src_tail = _WIDTH_MARK_RE.sub(lambda m: m.group(2), tail)
+            if os.path.isfile(os.path.join(base_dir, head, src_tail)):
+                continue
+            vabs = os.path.join(dirpath, fn)
+            try:
+                size = os.path.getsize(vabs)
+                os.remove(vabs)
+            except OSError:
+                continue
+            removed += 1
+            freed += size
+        touched_dirs.append(dirpath)
+
+    # 只删空目录，且绝不删 `_variants` 根本身（下次生成还要用它）。
+    for path in sorted(touched_dirs, key=len, reverse=True):
+        if path == variant_root:
+            continue
+        try:
+            os.rmdir(path)
+        except OSError:
+            pass
+    return {'removed': removed, 'bytes': freed}
+
+
 def generate_all(base_dir=None, categories=CATEGORIES,
                 widths=SRCSET_WIDTHS, quality=82, threshold=200 * 1024,
                 skip_dirs=('_variants', '_source', 'processed'),
-                recompress=False):
+                recompress=False, prune_orphans=False):
     """Walk the source image categories and (re)generate all variants.
 
     ``recompress`` is opt-in: when True, oversize SOURCE images are also
@@ -248,15 +313,25 @@ def generate_all(base_dir=None, categories=CATEGORIES,
     False so a local/batch-C run only ADDS variant files and never dirties the
     tracked source images in the working tree. (The C0 source recompression is
     a deliberate, separately-reviewed change.)
-    """
-    """Walk the source image categories and (re)generate all variants + recompress
-    oversize sources. Returns a summary dict (counts). Safe to run repeatedly.
+
+    ``prune_orphans`` is opt-in: when True, variants whose source image is gone
+    are deleted first (see ``prune_orphan_variants``). Default False keeps the
+    additive contract.
+
+    ``summary['errors']`` counts sources that still lack one of the requested
+    variants after generation — the build turns that into a non-zero exit so a
+    missing Pillow / unreadable image cannot ship as a silent "0 variants" run.
     """
     if base_dir is None:
         # pages/image_variants.py -> repo root
         base_dir = os.path.join(
             os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'static', 'images')
-    summary = {'sources': 0, 'variants_created': 0, 'recompressed': 0, 'skipped': 0}
+    summary = {'sources': 0, 'variants_created': 0, 'recompressed': 0, 'skipped': 0,
+               'errors': 0, 'variants_pruned': 0, 'orphan_bytes': 0}
+    if prune_orphans:
+        pruned = prune_orphan_variants(base_dir)
+        summary['variants_pruned'] = pruned['removed']
+        summary['orphan_bytes'] = pruned['bytes']
     for cat in categories:
         cat_dir = os.path.join(base_dir, cat)
         if not os.path.isdir(cat_dir):
@@ -273,10 +348,71 @@ def generate_all(base_dir=None, categories=CATEGORIES,
                     summary['recompressed'] += 1
                 made = ensure_variants(src, widths=widths, quality=quality)
                 summary['variants_created'] += len(made)
+                if any(not os.path.isfile(_variant_abs(src, w)) for w in widths):
+                    summary['errors'] += 1
     return summary
 
 
 # --- Django-side helpers (only call these inside a Django process) ---
+
+_size_cache = {}
+
+
+def _bundled_image_sizes():
+    """构建期写进 `pages/static_index_data.py` 的源图尺寸表（缺则空字典）。"""
+    try:
+        from pages.static_index_data import IMAGE_SIZES
+    except Exception:  # 本地/CI 生成物缺失属正常
+        return {}
+    return IMAGE_SIZES if isinstance(IMAGE_SIZES, dict) else {}
+
+
+def _disk_image_size(canonical_rel):
+    """本地/CI：直接读 `static/<rel>` 的文件头。生产没有 static/，必然返回 None。"""
+    try:
+        from django.conf import settings
+    except Exception:  # pragma: no cover - 非 Django 进程
+        return None
+    roots = []
+    base_dir = getattr(settings, 'BASE_DIR', None)
+    if base_dir:
+        roots.append(os.path.join(str(base_dir), 'static'))
+    for entry in (getattr(settings, 'STATICFILES_DIRS', None) or []):
+        roots.append(str(entry))
+    rel_parts = canonical_rel.split('/')
+    for root in roots:
+        path = os.path.join(root, *rel_parts)
+        if not os.path.isfile(path):
+            continue
+        try:
+            from PIL import Image
+            with Image.open(path) as im:
+                return tuple(im.size)
+        except Exception:  # noqa: BLE001 - 损坏/不支持的格式不该让页面报错
+            return None
+    return None
+
+
+def intrinsic_size(image_url):
+    """Return ``(width, height)`` of the committed source image behind a static
+    image URL, or ``None`` when it cannot be determined.
+
+    Used by the ``{% img_wh %}`` template tag to emit ``width``/``height`` so the
+    browser reserves the aspect ratio before the bytes arrive (CLS). The lookup
+    mirrors srcset resolution: the URL is reversed to a canonical
+    ``images/...`` path (hash stripped, media/CDN URLs rejected), then resolved
+    against the build-time size map first and the source tree on disk second.
+    """
+    canonical = canonical_rel_from_url(image_url)
+    if not canonical:
+        return None
+    if canonical in _size_cache:
+        return _size_cache[canonical]
+    size = _bundled_image_sizes().get(canonical) or _disk_image_size(canonical)
+    size = tuple(size) if size else None
+    _size_cache[canonical] = size
+    return size
+
 
 def build_srcset(image_url, widths=SRCSET_WIDTHS):
     """Return an ``srcset`` attribute value (no ``srcset=`` prefix) for an
