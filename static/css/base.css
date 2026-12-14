@@ -170,9 +170,6 @@
   [data-theme="light"] .footer-bottom { border-top-color: rgba(255,255,255,0.08); color: #9CA3AF; }
   [data-theme="light"] .footer-social a { color: #9CA3AF; }
   [data-theme="light"] .footer-social a:hover { color: #FFFFFF; }
-  [data-theme="light"] .footer-contact-item { color: #9CA3AF; }
-  [data-theme="light"] .footer-contact-item a { color: #D1D5DB; }
-  [data-theme="light"] .footer-contact-item a:hover { color: #FFFFFF; }
 
   /* Light theme cards need subtle shadow */
   [data-theme="light"] .about-pillar,
@@ -835,20 +832,11 @@
     margin-bottom: 40px;
   }
   .hero-title .line { display: block; }
-  .hero-title .line.accent {
-    background: linear-gradient(90deg, var(--accent) 0%, #4D9BFF 100%);
-    /* P0: 终点改为从 accent 派生（默认 #0088FF+30%白 ≈ 原 #4D9BFF，视觉无感）；
-       字面行保老浏览器，color-mix 行跟 admin 换色。 */
-    background: linear-gradient(90deg, var(--accent) 0%, color-mix(in srgb, var(--accent), #fff 30%) 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    font-weight: 600;
-  }
-  .hero-title .bracket {
-    color: var(--accent);
-    font-weight: 400;
-  }
+  /* P2 (2026-12-14): `.hero-title .line.accent` and `.hero-title .bracket`
+     deleted — the hero H1 has been a single text run (`{{ config.hero_title }}`)
+     since the decorative-layer cleanup, so the gradient-text and bracket rules
+     matched nothing. `.hero-title .line` stays: base.html's stagger script still
+     queries it. */
 
   /* Text shadow for readability over any hero background image */
   .hero-title,
@@ -964,18 +952,8 @@
     filter: drop-shadow(0 0 16px rgba(16, 104, 201, 0.45));
     filter: drop-shadow(0 0 16px color-mix(in srgb, var(--accent), transparent 55%));
   }
-  .hero-stat-num .unit {
-    font-size: 0.4em;
-    font-weight: 600;
-    margin-left: 2px;
-    letter-spacing: -0.03em;
-    background: linear-gradient(135deg, #5899D9 0%, #1068C9 100%);
-    background: linear-gradient(135deg, color-mix(in srgb, var(--accent), #fff 30%) 0%, var(--accent) 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    filter: none;
-  }
+  /* P2 (2026-12-14): `.hero-stat-num .unit` deleted — the stat figures render
+     as a single text node (`{{ config.stat_* }}`), there is no `.unit` span. */
   .hero-stat-label {
     font-family: var(--ff-mono);
     font-size: 11px;
@@ -1332,26 +1310,9 @@
     border-top: 1px solid rgba(0, 119, 237, 0.12);
     border-radius: 40% 40% 0 0;
   }
-  .project-card-img-placeholder.arena {
-    background: linear-gradient(135deg, #0d1420 0%, #101a2e 30%, #0e1830 60%, #0a1020 100%);
-  }
-  .project-card-img-placeholder.arena::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background:
-      radial-gradient(ellipse 50% 50% at 50% 50%, rgba(0, 119, 237, 0.12) 0%, transparent 60%),
-      radial-gradient(circle at 50% 50%, rgba(77, 155, 255, 0.06) 0%, transparent 40%);
-  }
-  .project-card-img-placeholder.arena::after {
-    content: '';
-    position: absolute;
-    top: 50%; left: 50%;
-    transform: translate(-50%, -50%);
-    width: 60%; height: 50%;
-    border: 1px solid rgba(0, 119, 237, 0.08);
-    border-radius: 50%;
-  }
+  /* P2 (2026-12-14): `.project-card-img-placeholder.arena` (+ ::before/::after)
+     deleted — only the `.stadium` variant is rendered (projects.html,
+     stadium_lighting.html), the arena placeholder never appears. */
   .project-card-img-placeholder .field-label {
     position: absolute;
     bottom: 16px; left: 16px;
@@ -1415,14 +1376,12 @@
   }
 
   /* ============ ABOUT / WHY SOLARONE ============ */
-  .about-section {
-    background: var(--bg-soft);
-    border-top: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
-  }
   /* P1-11: `.about-content` / `.about-text` / `.about-stats` / `.about-stat*`
      deleted — about.html renders `.about-story-*` / `.about-stat-circle*`,
-     which live at the end of this file. */
+     which live at the end of this file.
+     P2 (2026-12-14): `.about-section` removed too — no template ever carried
+     that class (about.html's sections use inline backgrounds/borders). The
+     dead-class guard in `tests_markup_hygiene` now keeps it from coming back. */
 
   /* ============ CONTACT ============ */
   .contact-grid {
@@ -2015,6 +1974,12 @@
     gap: 64px;
     align-items: center;
   }
+  /* RTL mirror: the text column must stay on the reading-start side (right)
+     with the photo trailing. `dir="rtl"` inheritance already swaps the tracks,
+     but this statement makes the intent non-negotiable — same pattern as
+     `[dir="rtl"] .footer-grid` — so a future `direction: ltr` on an ancestor
+     cannot silently flip the story layout back for Arabic. */
+  [dir="rtl"] .about-story-grid { direction: rtl; }
   @media (max-width: 767px) {
     .about-story-grid { grid-template-columns: 1fr; }
   }
@@ -2167,14 +2132,10 @@
     box-shadow: 0 16px 36px -16px color-mix(in srgb, var(--accent), transparent 85%);
   }
 
-  .about-simple-steps {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 32px;
-  }
-  @media (max-width: 767px) {
-    .about-simple-steps { grid-template-columns: 1fr; }
-  }
+  /* P2 (2026-12-14): `.about-simple-steps` deleted — about.html's services
+     section renders `.about-services-grid`, so these two rules (base + the
+     767px one-column override) styled nothing. */
+
 
   /* ============ WCAG 2.2.2 — carousel pause / play ============ */
   /* Both auto-rotating carousels ship a control: the home hero (5s) and the

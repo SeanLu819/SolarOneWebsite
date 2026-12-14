@@ -5064,6 +5064,25 @@ class RtlBidiIsolationTests(TestCase):
         self.assertIn('<div class="project-card-location"><bdi>', src)
         self.assertIn('<bdi>{{ project.results_t }}</bdi>', src)
 
+    def test_related_project_location_is_isolated(self):
+        """P2: the "related projects" cards on a product page had a bare
+        ``{{ pj.location_t }}`` — the same "Beijing, China" string that is
+        <bdi>-wrapped on /projects/ and in the project detail hero. On /ar/ it
+        re-ordered against the Arabic paragraph."""
+        src = self._template('product_detail.html')
+        self.assertIn('<span class="related-project-loc"><bdi>', src,
+                      'product_detail 的相关项目地点未包 <bdi>')
+
+    def test_about_story_grid_is_mirrored_for_rtl(self):
+        """The about page's text/photo grid needs an explicit RTL mirror."""
+        from django.conf import settings
+        css = (settings.BASE_DIR / 'static' / 'css' / 'base.css').read_text(
+            encoding='utf-8')
+        self.assertRegex(
+            css,
+            r'\[dir="rtl"\]\s*\.about-story-grid\s*\{[^}]*direction:\s*rtl',
+            '.about-story-grid 缺少 [dir="rtl"] 镜像声明')
+
     def test_detail_headings_are_isolated(self):
         for name in ('news_detail.html', 'product_detail.html',
                      'product_overview.html'):

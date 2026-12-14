@@ -1,0 +1,39 @@
+{% load i18n %}
+{% comment %}
+项目分类侧栏 —— projects.html / project_detail.html 共用的一份导航树
+（此前两份逐字复制）。
+
+入参：
+  sidebar_dense=True  详情页变体：header 与分组用内联样式、标题为
+                      "Project Categories"、View All 为内联样式。
+  不传                列表页变体：标题为 "Filter by Application"，
+                      View All 走 .sidebar-nav-all 并带 active 态。
+{% endcomment %}
+<input type="checkbox" id="sidebarToggle" class="sidebar-toggle-input">
+<label for="sidebarToggle" class="sidebar-toggle-label">{% trans "Filter / Categories" %}</label>
+<aside class="sidebar-nav">
+  <div class="sidebar-nav-header"{% if sidebar_dense %} style="font-family: var(--ff-mono); font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent-text); margin-bottom: 20px;"{% endif %}>{% if sidebar_dense %}{% trans "Project Categories" %}{% else %}{% trans "Filter by Application" %}{% endif %}</div>
+  <nav class="sidebar-nav-list">
+    {% for vt in venue_types %}
+    <div class="sidebar-nav-group"{% if sidebar_dense %} style="margin-bottom: 3px;"{% endif %}>
+      <div class="sidebar-nav-parent{% if active_venue_type == vt.key %} active{% endif %}">
+        {{ vt.label }}
+      </div>
+      <div class="sidebar-nav-children">
+        {% for st in vt.sports %}
+        <a href="{% url 'projects' %}?venue={{ vt.key }}&sport={{ st.key }}" class="sidebar-nav-child{% if active_sport_type == st.key %} active{% endif %}">
+          {{ st.label }}
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+  </nav>
+
+  <!-- View all link -->
+  {% if sidebar_dense %}
+  <a href="{% url 'projects' %}" style="display: block; margin-top: 24px; padding: 10px 0; font-family: var(--ff-mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-mute); text-decoration: none; transition: color 0.2s; border-top: 1px solid var(--line);">{% trans "View All Projects" %}</a>
+  {% else %}
+  <a href="{% url 'projects' %}" class="sidebar-nav-all{% if not active_sport_type %} active{% endif %}">{% trans "View All Projects" %}</a>
+  {% endif %}
+</aside>

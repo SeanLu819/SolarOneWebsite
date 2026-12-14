@@ -32,31 +32,8 @@
     {% include "includes/breadcrumb_jsonld.html" with section="projects" %}
     <div class="sidebar-layout">
 
-      <!-- ===== LEFT SIDEBAR ===== -->
-      <input type="checkbox" id="sidebarToggle" class="sidebar-toggle-input">
-      <label for="sidebarToggle" class="sidebar-toggle-label">{% trans "Filter / Categories" %}</label>
-      <aside class="sidebar-nav">
-        <div class="sidebar-nav-header">{% trans "Filter by Application" %}</div>
-        <nav class="sidebar-nav-list">
-          {% for vt in venue_types %}
-          <div class="sidebar-nav-group">
-            <div class="sidebar-nav-parent{% if active_venue_type == vt.key %} active{% endif %}">
-              {{ vt.label }}
-            </div>
-            <div class="sidebar-nav-children">
-              {% for st in vt.sports %}
-              <a href="{% url 'projects' %}?venue={{ vt.key }}&sport={{ st.key }}" class="sidebar-nav-child{% if active_sport_type == st.key %} active{% endif %}">
-                {{ st.label }}
-              </a>
-              {% endfor %}
-            </div>
-          </div>
-          {% endfor %}
-        </nav>
-
-        <!-- View all link -->
-        <a href="{% url 'projects' %}" class="sidebar-nav-all{% if not active_sport_type %} active{% endif %}">{% trans "View All Projects" %}</a>
-      </aside>
+      <!-- ===== LEFT SIDEBAR — shared tree in includes/sidebar_projects.html ===== -->
+      {% include "includes/sidebar_projects.html" %}
 
       <!-- ===== MAIN CONTENT ===== -->
       <div class="sidebar-content">

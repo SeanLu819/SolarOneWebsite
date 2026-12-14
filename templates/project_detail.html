@@ -430,31 +430,8 @@
     {% if project %}{% include "includes/breadcrumb_jsonld.html" with section="projects" leaf_name=project.title_t leaf_url=request.path %}{% endif %}
     <div class="sidebar-layout">
 
-      <!-- ===== LEFT SIDEBAR ===== -->
-      <input type="checkbox" id="sidebarToggle" class="sidebar-toggle-input">
-      <label for="sidebarToggle" class="sidebar-toggle-label">{% trans "Filter / Categories" %}</label>
-      <aside class="sidebar-nav">
-        <div class="sidebar-nav-header" style="font-family: var(--ff-mono); font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent-text); margin-bottom: 20px;">{% trans "Project Categories" %}</div>
-        <nav class="sidebar-nav-list">
-          {% for vt in venue_types %}
-          <div class="sidebar-nav-group" style="margin-bottom: 3px;">
-            <div class="sidebar-nav-parent{% if active_venue_type == vt.key %} active{% endif %}">
-              {{ vt.label }}
-            </div>
-            <div class="sidebar-nav-children">
-              {% for st in vt.sports %}
-              <a href="{% url 'projects' %}?venue={{ vt.key }}&sport={{ st.key }}" class="sidebar-nav-child{% if active_sport_type == st.key %} active{% endif %}">
-                {{ st.label }}
-              </a>
-              {% endfor %}
-            </div>
-          </div>
-          {% endfor %}
-        </nav>
-
-        <!-- View all link -->
-        <a href="{% url 'projects' %}" style="display: block; margin-top: 24px; padding: 10px 0; font-family: var(--ff-mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-mute); text-decoration: none; transition: color 0.2s; border-top: 1px solid var(--line);">{% trans "View All Projects" %}</a>
-      </aside>
+      <!-- ===== LEFT SIDEBAR — shared tree in includes/sidebar_projects.html ===== -->
+      {% include "includes/sidebar_projects.html" with sidebar_dense=True %}
 
       <!-- ===== MAIN CONTENT ===== -->
       <div class="detail-content">
