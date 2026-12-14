@@ -6491,3 +6491,134 @@ class ProjectCardResultsTests(TestCase):
         self.assertIn('class="project-card-desc project-card-results"', src)
         self.assertNotIn('project-card-results" style=', src,
                          '间距已移进 base.css，别再写内联 style')
+
+
+class CriticalCssTokenParityTests(SimpleTestCase):
+    """base.html 内联 critical CSS 的颜色 token 必须与 base.css 逐字一致。
+
+    这一块在 base.css 之前生效（首帧兜底），所以它漂移的后果不是「样式旧一点」，
+    而是首帧直接用旧颜色 —— 真实事故：`--ink-subtle` 在这里仍是 WCAG 修正前的
+    `#6E675E` / `#9CA3AF`，而 base.css 早已是 `#9A948A` / `#5F6A78`；`--accent-text`
+    也只在 base.css 里有，首帧下所有 accent 文本都没有可用值。
+    """
+
+    TOKEN_RE = re.compile(r'(--[A-Za-z0-9-]+)\s*:\s*([^;}]+)')
+    #: 不是颜色的 token 前缀（var() 形式的字号/字体/间距引用会误命中颜色过滤）
+    NON_COLOR_PREFIXES = ('--ff-', '--fs-', '--sp-', '--radius-')
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        base_html = (Path(settings.BASE_DIR, 'templates', 'base.html')
+                     .read_text(encoding='utf-8'))
+        cls.critical = base_html.split('id="critical-css"', 1)[1].split('</style>', 1)[0]
+        cls.css = (Path(settings.BASE_DIR, 'static', 'css', 'base.css')
+                   .read_text(encoding='utf-8'))
+
+    # ---- helpers ---------------------------------------------------------
+    @staticmethod
+    def _block(source, selector_regex):
+        """取选择器后的第一个花括号块（这两块里没有嵌套花括号）。"""
+        match = re.search(selector_regex + r'\s*\{', source)
+        if match is None:
+            raise AssertionError(f'找不到 {selector_regex}')
+        start = source.index('{', match.start())
+        depth = 0
+        for pos in range(start, len(source)):
+            char = source[pos]
+            if char == '{':
+                depth += 1
+            elif char == '}':
+                depth -= 1
+                if depth == 0:
+                    return source[start + 1:pos]
+        raise AssertionError(f'{selector_regex} 块没有闭合')
+
+    @classmethod
+    def _colors(cls, block):
+        """{token: 规范化后的颜色值}，只收颜色型 token。"""
+        found = {}
+        for name, value in cls.TOKEN_RE.findall(block):
+            if name.startswith(cls.NON_COLOR_PREFIXES):
+                continue
+            value = re.sub(r'\s+', ' ', value).strip()
+            if not (value.startswith('#') or value.startswith('rgb')
+                    or value.startswith('var(')):
+                continue
+            # 只抹平无意义的空白差异：rgba(16, 104, 201, 0.1) == rgba(16,104,201,0.1)
+            value = re.sub(r',\s+', ',', value)
+            if value.startswith('#'):
+                value = value.upper()
+            found[name] = value
+        return found
+
+    # ---- 断言 ------------------------------------------------------------
+    def test_dark_theme_tokens_match_base_css(self):
+        critical = self._colors(self._block(self.critical, r':root'))
+        canonical = self._colors(self._block(self.css, r':root'))
+        self.assertEqual(
+            critical, canonical,
+            'critical CSS 的深色 token 与 base.css :root 不一致 —— 首帧会用旧颜色')
+
+    def test_light_theme_tokens_match_base_css(self):
+        critical = self._colors(self._block(self.critical, r'\[data-theme="light"\]'))
+        canonical = self._colors(self._block(self.css, r'\[data-theme="light"\]'))
+        self.assertEqual(
+            critical, canonical,
+            'critical CSS 的浅色 token 与 base.css [data-theme=light] 不一致')
+
+    def test_contrast_critical_tokens_are_the_current_values(self):
+        """单独钉住那对曾经漂移的值，避免只改一边。"""
+        critical = self._colors(self._block(self.critical, r':root'))
+        self.assertEqual(critical['--ink-subtle'], '#9A948A')
+        self.assertEqual(critical['--accent-text'], '#5B9EE0')
+        light = self._colors(self._block(self.critical, r'\[data-theme="light"\]'))
+        self.assertEqual(light['--ink-subtle'], '#5F6A78')
+
+
+class LangSwitchNoJsFallbackTests(TestCase):
+    """无 JS 时语言菜单必须可见可点（AGENTS §8：隐藏一律用 html.js 门控）。"""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.css = (Path(settings.BASE_DIR, 'static', 'css', 'base.css')
+                   .read_text(encoding='utf-8'))
+        cls.base = (Path(settings.BASE_DIR, 'templates', 'base.html')
+                    .read_text(encoding='utf-8'))
+
+    def test_menu_is_forced_visible_when_the_js_class_is_absent(self):
+        self.assertIn(
+            'html:not(.js) .lang-switch-menu { display: block; }', self.css,
+            '无 JS 兜底丢失：菜单又变成点不开的死按钮')
+
+    def test_default_rule_still_hides_it_for_js_users(self):
+        """JS 交互不变：默认仍是 display:none，靠 .open 打开。"""
+        block = self._menu_block()
+        self.assertIn('display: none', block)
+        self.assertIn('.lang-switch-menu.open { display: block; }', self.css)
+
+    def test_js_class_is_set_before_any_stylesheet_is_evaluated(self):
+        """兜底不能造成「先看见菜单再收起」的闪烁。"""
+        marker = self.base.index("classList.add('js')")
+        # 注意要跟 <link rel="stylesheet"> 比，而不是跟 preload 提示比 ——
+        # preload 只是提前抓取，不会应用样式。
+        self.assertLess(marker, self.base.index('rel="stylesheet"'),
+                        '.js 必须在第一份 <link rel="stylesheet"> 之前标记')
+
+    def test_language_links_are_real_anchors_not_js_handlers(self):
+        """无 JS 也能切换：每个选项都带服务端生成的本地化 href。"""
+        resp = self.client.get('/', HTTP_HOST='localhost')
+        self.assertEqual(resp.status_code, 200)
+        html = resp.content.decode()
+        hrefs = re.findall(
+            r'<a href="([^"]*)" class="lang-switch-option', html)
+        self.assertGreaterEqual(len(hrefs), 6, '语言选项少于六种')
+        for href in hrefs:
+            self.assertTrue(href.startswith('/'), f'{href}: 不是站内真实链接')
+            self.assertNotIn('javascript:', href)
+
+    @classmethod
+    def _menu_block(cls):
+        start = cls.css.index('\n  .lang-switch-menu {')
+        return cls.css[start:cls.css.index('\n  }', start)]

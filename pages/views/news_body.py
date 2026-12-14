@@ -55,17 +55,6 @@ _BLANK_LINE_RE = re.compile(r'\n\s*\n')
 _HASH_INFIX_RE = re.compile(r'\.[0-9a-f]{8,}(?=\.(?:webp|jpe?g|png|avif|gif)$)')
 
 
-def _bare_name(url):
-    """File name of ``url`` with any storage hash infix removed.
-
-    ``/static/images/news/x/chart-a.bb4fc8b043bc.webp`` → ``chart-a.webp``.
-    An empty ``url`` yields ``''``. The exact (hashed) base name stays in the
-    lookup too, so a marker that *does* spell out the hashed name keeps working.
-    """
-    name = (url or '').rsplit('/', 1)[-1]
-    return _HASH_INFIX_RE.sub('', name)
-
-
 def _paragraphs(text):
     """Split ``text`` into non-empty stripped paragraphs."""
     if not text:
@@ -73,20 +62,6 @@ def _paragraphs(text):
     normalized = text.replace('\r\n', '\n').replace('\r', '\n')
     chunks = _BLANK_LINE_RE.split(normalized)
     return [c.strip() for c in chunks if c and c.strip()]
-
-
-def _image_key(image):
-    """The identifier an editor types in ``{{figure:…}}`` for this image.
-
-    Tries the admin id first (stable across renames), then the file name, then
-    the alt text — so an article written before the gallery gained ids still
-    binds by file name without a migration.
-    """
-    for candidate in (image.get('id'), image.get('name'),
-                      image.get('file_name'), image.get('alt')):
-        if candidate:
-            return str(candidate)
-    return _bare_name(image.get('url') or '')
 
 
 def _build_lookup(images):

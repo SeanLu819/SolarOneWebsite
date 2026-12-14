@@ -257,6 +257,10 @@ is legacy and redirects to `/products/<slug>/`.
 Site-level meta descriptions follow the same discipline (v1.9.6): home,
 about, products and the two keyword landing pages were reworded from
 171-187 characters down to 148-157, so no snippet is cut mid-sentence. English
-is the budgeted source; the fr/es/de/ru/ar translations are deliberately kept
-whole rather than clipped to 160, because those scripts carry more meaning
-per character and cutting them would remove facts, not filler.
+is the budgeted source; for those pages the fr/es/de/ru/ar translations are
+deliberately kept whole rather than clipped to 160, because those scripts
+carry more meaning per character and cutting them would remove facts, not
+filler. News articles are the exception: the per-language summary
+(`summary_t`) is rendered through `|truncatechars:160` in
+`templates/news_detail.html`, so a long news teaser is clipped at 160
+characters in every locale.

@@ -109,9 +109,10 @@ class BuildArticleBodyTests(SimpleTestCase):
     def test_every_image_carries_at_least_one_bindable_alias(self):
         """A marker can only bind by id / name / file name / alt / URL.
 
-        If `_image_key` were ever narrowed to a field the DB path does not send,
-        every marker would silently stop resolving and all photos would fall
-        back to the top grid. This pins that at least one alias always exists.
+        If `_build_lookup` were ever narrowed to a field the DB path does not
+        send, every marker would silently stop resolving and all photos would
+        fall back to the top grid. This pins that at least one alias always
+        exists.
         """
         for images, expected in (
             ([_image(7, '/static/x.webp')], '7'),

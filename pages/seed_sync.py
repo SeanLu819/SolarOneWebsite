@@ -133,18 +133,6 @@ def _static_file_exists(rel_path, base_dir=None):
     return rel_path in _static_cache
 
 
-def _build_static_set(base_dir=None):
-    """Build a set of all static file paths.
-
-    A5: directory discovery + walk are shared with the request-time resolver via
-    ``pages.static_scan``. That module already handles the "no Django configured"
-    case by scanning ``static``/``staticfiles``/``public/static`` under
-    ``base_dir`` (default cwd), which is what the CLI mode here needs.
-    """
-    from pages.static_scan import build_file_set
-    return build_file_set(base_dir=base_dir)
-
-
 def _product_gallery_paths(product):
     """Return list of canonical static paths for a product's gallery images."""
     paths = []

@@ -69,12 +69,16 @@
      本块位于 base.css 之前，作为未来把 base.css 改为异步加载时的首帧兜底。
      受 CSP style-src 'self' 'unsafe-inline' 允许。 -->
 <style nonce="{{ request.csp_nonce }}" id="critical-css">
+/* 颜色 token 必须与 static/css/base.css 的 :root / [data-theme="light"] 逐字一
+   致（守卫 CriticalCssTokenParityTests）。本块在 base.css 之前生效，一旦漂移，
+   首帧就会用旧颜色 —— 曾发生：--ink-subtle 仍是 WCAG 修正前的 #6E675E。 */
 :root{
   --bg:#1F1E1C;--bg-soft:#262420;--bg-raised:#2E2B26;
-  --ink:#FFFFFF;--ink-soft:#E4DFD7;--ink-mute:#9C958B;--ink-subtle:#6E675E;
+  --ink:#FFFFFF;--ink-soft:#E4DFD7;--ink-mute:#9C958B;--ink-subtle:#9A948A;
   --accent-brand:#1068C9;--accent:var(--accent-brand,#1068C9);
   --accent-hover:#3E8FD8;--accent-soft:rgba(16,104,201,0.10);
   --accent-glow:rgba(16,104,201,0.22);--accent-deep:#0E56A8;
+  --accent-text:#5B9EE0;
   --success:#22C55E;--info:#38BDF8;--warning:#F59E0B;
   --line:rgba(237,233,227,0.08);--line-strong:rgba(237,233,227,0.15);
   --accent-warm:#B89076;--accent-warm-deep:#9A7256;--accent-warm-soft:#D8B89E;
@@ -86,9 +90,10 @@
 }
 [data-theme="light"]{
   --bg:#F5F7FA;--bg-soft:#EBEEF3;--bg-raised:#FFFFFF;
-  --ink:#111827;--ink-soft:#374151;--ink-mute:#6B7280;--ink-subtle:#9CA3AF;
-  --accent:#0E56A8;--accent-hover:#3E8FD8;--accent-soft:rgba(16,104,201,0.08);
-  --accent-glow:rgba(16,104,201,0.12);--accent-deep:#0E56A8;
+  --ink:#111827;--ink-soft:#374151;--ink-mute:#6B7280;--ink-subtle:#5F6A78;
+  --accent:#0E56A8;--accent-soft:rgba(16,104,201,0.08);
+  --accent-glow:rgba(16,104,201,0.12);--accent-text:var(--accent);
+  --success:#16A34A;--info:#0284C7;--warning:#D97706;
   --line:rgba(0,0,0,0.07);--line-strong:rgba(0,0,0,0.12)
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}

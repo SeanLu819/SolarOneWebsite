@@ -238,6 +238,14 @@
     box-shadow: 0 8px 24px -8px rgba(0,0,0,0.3);
   }
   .lang-switch-menu.open { display: block; }
+  /* P2 (2026-12-13): no-JS fallback. The menu is hidden by default and only
+     `.open` (added by the nav script) reveals it, so with JS disabled the
+     switcher was a dead button — the six links existed but were unreachable.
+     Project convention (AGENTS §8): JS-enhanced hiding is gated on `html.js`.
+     base.html adds that class in an inline <head> script before the stylesheets
+     are evaluated, so JS users never see this rule apply (no flash); no-JS users
+     get exactly the same panel geometry as `.open`. */
+  html:not(.js) .lang-switch-menu { display: block; }
   .lang-switch-option {
     display: block;
     padding: 10px 16px;
