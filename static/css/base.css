@@ -420,8 +420,12 @@
   a { color: inherit; text-decoration: none; }
   button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
 
+  /* P3 (2026-12-14): 内联 `style="color: var(--accent)"` 的语义化落点。
+     `a { color: inherit }` 之上的一条类规则，特异性与内联搬迁前一致。 */
+  .link-accent { color: var(--accent); }
+  .link-accent--strong { font-weight: 600; }
+
   .container { max-width: 1280px; margin: 0 auto; padding: 0 16px; }
-  @media (min-width: 768px) { .container { padding: 0 32px; } }
 
   /* ============ NAV ============ */
   .nav {
@@ -520,7 +524,6 @@
     z-index: 110;
     flex-shrink: 0;
   }
-  @media (min-width: 1025px) { .hamburger { display: none; } }
   .hamburger svg { width: 20px; height: 20px; color: var(--ink); }
 
   /* Compact nav bar (phones + tablets): keep only brand + hamburger so the
@@ -621,8 +624,11 @@
   /* N-29: the drawer is compact-nav-only (the hamburger that opens it is hidden
      at >=1025px). Keep it out of the desktop render entirely so its off-screen
      box-shadow can never bleed a dark strip onto the right edge on PC. The
-     visibility rule above handles the same bleed on mobile/tablet. */
+     visibility rule above handles the same bleed on mobile/tablet.
+     P3 (2026-12-14): the single-rule `@media (min-width: 1025px)` that hid
+     `.hamburger` was folded into this block (same breakpoint, same order). */
   @media (min-width: 1025px) {
+    .hamburger { display: none; }
     .mobile-panel,
     .mobile-panel-overlay { display: none; }
   }
@@ -974,8 +980,6 @@
 
   /* ============ SECTION GENERIC ============ */
   section { position: relative; padding: 80px 0; }
-  @media (min-width: 768px) { section { padding: 120px 0; } }
-  @media (min-width: 1200px) { section { padding: 140px 0; } } /* F7: 1024→1200，断点收敛 3 档 */
   /* P1-11: `.section-label` / `.page-hero` deleted — no template has emitted
      either class since the labels moved to `.section-accent-label` (below). */
   .section-title {
@@ -1004,8 +1008,9 @@
     border-top: 1px solid var(--line);
     border-left: 1px solid var(--line);
   }
-  @media (min-width: 768px) { .products-grid { grid-template-columns: repeat(2, 1fr); margin-top: 40px; } }
-  @media (min-width: 1200px) { .products-grid { grid-template-columns: repeat(3, 1fr); margin-top: 48px; } } /* F7: 1024→1200 */
+  /* P3: the >=768px / >=1200px grid overrides live in the consolidated
+     `@media` blocks near the end of this file (search "CONSOLIDATED
+     RESPONSIVE OVERRIDES"). */
   .product-card {
     background: transparent;
     border-right: 1px solid var(--line);
@@ -1018,7 +1023,6 @@
     display: flex;
     flex-direction: column;
   }
-  @media (min-width: 768px) { .product-card { padding: 5px 20px 20px; } }
   .product-card:hover {
     background: var(--bg-soft);
     transform: translateY(-8px);
@@ -1086,9 +1090,9 @@
   }
   /* Stadium landing page: exactly two featured products, so the desktop grid
      must stay at two columns instead of the default three. Without this the
-     third column is empty and the page looks lopsided on PC browsers. */
-  @media (min-width: 768px) { .stadium-products-grid { grid-template-columns: repeat(2, 1fr); } }
-  @media (min-width: 1200px) { .stadium-products-grid { grid-template-columns: repeat(2, 1fr); } }
+     third column is empty and the page looks lopsided on PC browsers.
+     P3: the two single-rule `@media` blocks that carried this were folded into
+     the consolidated 768px / 1200px blocks near the end of this file. */
   /* Stadium landing page: the hero intro and the section lead sit in an
      otherwise empty right-hand third on desktop. Remove the readability
      max-width so the copy fills the container and the page feels balanced. */
@@ -1111,6 +1115,43 @@
       max-height: 240px;
     }
   }
+
+  /* ============ STADIUM LANDING PAGE (P3, 2026-12-14) ============ */
+  /* Hoisted from stadium_lighting.html's inline `style="…"` attributes. That
+     one template renders /stadium-lighting/, /projects/football/ and
+     /projects/tennis/, so every value below serves all three landing pages.
+     The declarations are verbatim: only the carrier changed (attribute → class),
+     and each class sits at or after its base rule so the cascade is unchanged. */
+  .stadium-intro { margin-bottom: 56px; }
+  .stadium-h1 { margin-bottom: 12px; }
+  .stadium-h2 { font-size: clamp(26px, 2.4vw, 34px); margin-bottom: 8px; }
+  .stadium-section-lead { margin-bottom: 28px; }
+  .stadium-products-grid { margin-bottom: 72px; }
+  .stadium-table-scroll { overflow-x: auto; margin-bottom: 72px; }
+  .stadium-selection-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+  }
+  .stadium-selection-table th {
+    text-align: left;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line);
+    font-weight: 600;
+  }
+  .stadium-selection-table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .stadium-note { margin: -48px 0 72px; }
+  .stadium-venue-lead { margin-bottom: 28px; max-width: 760px; }
+  .stadium-venues-grid { margin-bottom: 48px; }
+  .stadium-all-projects { margin-bottom: 56px; }
+  .stadium-faq { margin-bottom: 72px; }
+  .stadium-categories-lead { margin-bottom: 24px; max-width: 760px; }
+  .stadium-category-link { margin-right: 18px; }
+  .stadium-category-link--block { display: inline-block; }
+  .stadium-hub-link { margin-top: 28px; }
   /* Stadium landing page FAQ (v1.10.24), reused by the project-detail FAQ
      (GEO 2026-10-30) through the :is() group below. product_detail.html
      carries its own inline copy of these rules; this is the same visual
@@ -1223,8 +1264,10 @@
     gap: 16px;
     margin-top: 12px;
   }
-  @media (min-width: 768px) { .projects-grid { gap: 16px; margin-top: 12px; } }
-  @media (min-width: 1200px) { .projects-grid { gap: 16px; margin-top: 12px; } } /* F7: 1024→1200 */
+  /* P3 (2026-12-14): the two single-rule `@media` blocks here only repeated
+     the base values above (`gap: 16px; margin-top: 12px;` at >=768px and
+     >=1200px). They were dead weight — min-width blocks inherit upward — so
+     they are deleted instead of being folded into the consolidated blocks. */
   .project-card {
     background: var(--bg-soft);
     border: 1px solid var(--line);
@@ -1330,7 +1373,7 @@
     flex-direction: column;
     justify-content: center;
   }
-  @media (min-width: 768px) { .project-card-body { padding: 18px 22px; } }
+  /* P3: the >=768px padding override lives in the consolidated `@media` block. */
   .project-card-location {
     font-family: var(--ff-mono);
     font-size: 11px;
@@ -1375,28 +1418,206 @@
     color: var(--ink-soft);
   }
 
+  /* ---- Projects list page chrome (P3, 2026-12-14) ---- */
+  /* Hoisted from projects.html. The heading/lead pair repeats for each
+     collection branch (sport / venue / all projects) and carried identical
+     inline values. */
+  .projects-list-title { margin-bottom: 8px; }
+  .projects-list-lead { max-width: none; }
+  .projects-stadium-handoff { margin-top: 36px; }
+
+  /* Pagination (projects.html). Hoisted verbatim: every button used to repeat
+     the full inline declaration list, so a padding tweak meant editing six
+     attributes. `.pagination-btn` carries the shared box, the modifiers only
+     the two shapes that actually differ (chevron buttons vs page numbers). */
+  .pagination-wrap {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 40px;
+    align-items: center;
+  }
+  .pagination-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-family: var(--ff-mono);
+    font-size: 13px;
+    color: var(--ink);
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .pagination-btn--nav { gap: 6px; padding: 8px 16px; }
+  .pagination-btn--num { width: 36px; height: 36px; }
+  .pagination-current {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #fff;
+    font-family: var(--ff-mono);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .pagination-ellipsis {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    font-family: var(--ff-mono);
+    font-size: 13px;
+    color: var(--ink-subtle);
+  }
+
   /* ============ ABOUT / WHY SOLARONE ============ */
   /* P1-11: `.about-content` / `.about-text` / `.about-stats` / `.about-stat*`
      deleted — about.html renders `.about-story-*` / `.about-stat-circle*`,
      which live at the end of this file.
-     P2 (2026-12-14): `.about-section` removed too — no template ever carried
-     that class (about.html's sections use inline backgrounds/borders). The
-     dead-class guard in `tests_markup_hygiene` now keeps it from coming back. */
+     P2 (2026-12-14): `.about-section` removed — no template carried that class.
+     P3 (2026-12-14): the band backgrounds/paddings moved from inline
+     attributes into `.about-band*` at the end of this file, so the removal is
+     still correct: nothing refers to `.about-section`. */
 
   /* ============ CONTACT ============ */
+  /* P3 (2026-12-14): the >=768px / >=1200px overrides that used to live here
+     (gap 64, margin-top 64 / 80) never reached the browser — contact.html
+     pinned grid-template-columns / gap / margin-top with an inline attribute,
+     which beats any stylesheet rule. The declarations below are what actually
+     rendered, so hoisting the inline style means adopting its values here. */
   .contact-grid {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr 1fr;
     gap: 48px;
-    margin-top: 48px;
+    margin-top: 24px;
+    align-items: flex-start;
   }
-  @media (min-width: 768px) { .contact-grid { grid-template-columns: 1fr 1fr; gap: 64px; margin-top: 64px; } }
-  @media (min-width: 1200px) { .contact-grid { margin-top: 80px; } } /* F7: 1024→1200 */
+  @media (max-width: 767px) {
+    /* `gap: 32px` used to live in contact.html's page CSS with `!important`
+       (it had to beat the inline gap). Same value, now a plain declaration. */
+    .contact-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  }
 
-  /* P1-11: `.contact-info-list/-item/-icon/-detail/-label/-value` and
-     `.contact-whatsapp` deleted — the contact page moved to inline grid rows
-     in v1.10.x (contact.html). Nothing in templates/, JS or tests referenced
-     them; the leftover selectors were the biggest dead block in this file. */
+  /* Contact page blocks hoisted from contact.html's inline styles. */
+  .contact-section { padding: 100px 0 40px; }
+  .contact-status { max-width: 960px; margin: 0 auto; }
+  .contact-status--spaced { margin-bottom: 24px; }
+  .contact-message {
+    padding: 16px 20px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    color: var(--accent-text);
+    font-family: var(--ff-body);
+    font-size: 0.95rem;
+  }
+  .contact-wrap { max-width: 960px; margin: 0 auto; }
+  .contact-eyebrow { margin-bottom: 16px; }
+  .contact-title {
+    font-family: var(--ff-display);
+    font-size: clamp(1.4rem, 3vw, 2rem);
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.2;
+    margin-bottom: 16px;
+  }
+  .contact-title--spaced { margin-bottom: 24px; }
+  .contact-intro {
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--ink-soft);
+    margin-bottom: 24px;
+    max-width: 640px;
+  }
+  .contact-submit {
+    align-self: flex-start;
+    padding: 12px 32px;
+    background: var(--accent);
+    color: #fff;
+    font-family: var(--ff-mono);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .contact-honeypot { position: absolute; left: -9999px; top: -9999px; }
+  .contact-hq-name {
+    font-family: var(--ff-display);
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--ink);
+    margin: 1em 0 24px;
+    line-height: 1.3;
+  }
+  .contact-info-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    border-top: 1px solid var(--line);
+  }
+  .contact-info-row { padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .contact-info-label {
+    display: block;
+    font-family: var(--ff-mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-subtle);
+    margin-bottom: 4px;
+  }
+  .contact-info-value { font-size: 0.9rem; color: var(--ink-soft); }
+  .contact-info-value--tight { line-height: 1.5; }
+  .contact-info-value--accent { color: var(--accent); }
+  .contact-agents-band { padding: 60px 0 88px; border-top: 1px solid var(--line); }
+  .contact-agents-wrap { max-width: 800px; margin: 0 auto; }
+  .contact-agents-head { margin-bottom: 32px; }
+  .contact-agents-head .section-title { margin-bottom: 0; }
+  .contact-agents-list { display: grid; gap: 16px; }
+  .contact-agent-card {
+    background: var(--bg-soft);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 12px 28px;
+    display: flex;
+    gap: 24px;
+    align-items: center;
+  }
+  .contact-agent-logo-box {
+    width: 100px;
+    height: 100px;
+    border-radius: 14px;
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  .contact-agent-logo { width: 90px; height: 90px; object-fit: contain; }
+  .contact-agent-name {
+    font-family: var(--ff-display);
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .contact-agent-text { font-size: 0.92rem; line-height: 1.5; color: var(--ink-soft); }
+  .contact-agent-text--tight { margin-bottom: 2px; }
+
+  /* P1-11: the old `.contact-info-item/-icon/-detail` markup and
+     `.contact-whatsapp` are gone — the contact page uses a flat row list.
+     P3 (2026-12-14): the row list now has real classes again
+     (`.contact-info-list/-row/-label/-value`) because the inline attributes
+     that replaced them were hoisted here. */
 
   /* Contact form */
   .contact-form { display: flex; flex-direction: column; gap: 20px; }
@@ -1446,15 +1667,12 @@
     border-top: 2px solid var(--accent-warm);
     padding: 28px 0 16px;
   }
-  @media (min-width: 768px) { footer { padding: 32px 0 16px; } }
   .footer-grid {
     display: grid;
     grid-template-columns: 1fr;
     gap: 20px;
     margin-bottom: 16px;
   }
-  @media (min-width: 768px) { .footer-grid { grid-template-columns: 1fr 1fr; gap: 20px; } }
-  @media (min-width: 1200px) { .footer-grid { grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 24px; margin-bottom: 20px; } } /* F7: 1024→1200 */
   .footer-brand-name {
     font-family: var(--ff-display);
     font-size: clamp(22px, 2vw, 28px);
@@ -1513,7 +1731,9 @@
     gap: 16px;
     flex-wrap: wrap;
   }
-  @media (min-width: 768px) { .footer-bottom { padding-top: 10px; } }
+  /* P3 (2026-12-14): `.footer-bottom` used to repeat `padding-top: 10px`
+     inside `@media (min-width: 768px)` — the same value as the base rule
+     above, so the block was deleted instead of being consolidated. */
   .footer-copy {
     font-family: var(--ff-mono);
     font-size: 11px;
@@ -1532,6 +1752,40 @@
     transition: color 0.2s;
   }
   .footer-legal a:hover { color: var(--accent); }
+
+  /* ============ CONSOLIDATED RESPONSIVE OVERRIDES (P3, 2026-12-14) ============ */
+  /* Eighteen one-declaration `@media` blocks used to be scattered from the
+     container rule to the footer. Twelve are folded into the two blocks below,
+     one (`.hamburger`, min-width 1025px) joined the existing drawer block up in
+     the nav section, and five were deleted outright because they only repeated
+     their base rule (`.projects-grid` ×2, `.footer-bottom`) or never applied at
+     all (`.contact-grid` ×2 — the inline attribute beat them).
+     The rules are kept in the SAME relative order they had, and these blocks sit
+     after every base rule they touch, so the cascade result is identical to the
+     scattered version (the only cross-rule dependency, `.products-grid` vs
+     `.stadium-products-grid` at >=1200px, keeps its last-wins order inside the
+     1200 block).
+     Breakpoints stay inside the N-31 whitelist (max-width 767/1024/1199,
+     min-width 768/1025/1200); no new breakpoint is introduced. */
+  @media (min-width: 768px) {
+    .container { padding: 0 32px; }
+    section { padding: 120px 0; }
+    .products-grid { grid-template-columns: repeat(2, 1fr); margin-top: 40px; }
+    .product-card { padding: 5px 20px 20px; }
+    .stadium-products-grid { grid-template-columns: repeat(2, 1fr); }
+    .project-card-body { padding: 18px 22px; }
+    footer { padding: 32px 0 16px; }
+    .footer-grid { grid-template-columns: 1fr 1fr; gap: 20px; }
+  }
+  /* F7: 1024→1200，断点收敛 3 档（≤767 / 768–1199 / ≥1200） */
+  @media (min-width: 1200px) {
+    section { padding: 140px 0; }
+    .products-grid { grid-template-columns: repeat(3, 1fr); margin-top: 48px; }
+    /* Must stay after `.products-grid`: the two-featured stadium grid keeps two
+       columns even though the global grid turns to three above 1200px. */
+    .stadium-products-grid { grid-template-columns: repeat(2, 1fr); }
+    .footer-grid { grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 24px; margin-bottom: 20px; }
+  }
 
   /* ============ SIDEBAR NAV (shared across sidebar pages) ============ */
   /* Typography hierarchy:
@@ -1833,6 +2087,13 @@
      favor of this CSS-driven approach (fixes 364px overflow on mobile
      where inline styles with high specificity defeated the media
      query !important override). */
+  /* P3 (2026-12-14): the padded section wrapper of every sidebar page. Six
+     templates carried the identical inline `style="padding: 100px 0 80px;"`;
+     projects.html and stadium_lighting.html now use this rule (the other four
+     keep the attribute for a later batch — same value either way). */
+  .page-with-sidebar { padding: 100px 0 80px; }
+  /* P3: the projects list header gap used to be an inline `margin-bottom`. */
+  .sidebar-content-header { margin-bottom: 12px; }
   .sidebar-layout {
     display: grid;
     grid-template-columns: 270px 1fr;
@@ -1968,6 +2229,25 @@
   }
 
   /* ============ ABOUT PAGE ============ */
+  /* P3 (2026-12-14): about.html's five full-width bands carried their padding
+     and background in an inline `style` attribute each. These classes are the
+     same values, hoisted; `.about-band` covers "plain 80px band", the
+     modifiers the three variants that add a background / border / centering. */
+  .about-band { padding: 80px 0; }
+  .about-band--hero { padding: 100px 0 80px; border-top: 1px solid var(--line); }
+  .about-band--optics {
+    padding: 80px 0;
+    background: var(--bg-soft);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .about-band--cta {
+    padding: 80px 0;
+    text-align: center;
+    background: var(--bg-soft);
+    border-top: 1px solid var(--line);
+  }
+
   .about-story-grid {
     display: grid;
     grid-template-columns: 1.35fr 1fr;
@@ -1983,6 +2263,33 @@
   @media (max-width: 767px) {
     .about-story-grid { grid-template-columns: 1fr; }
   }
+
+  /* Story column (P3: hoisted from about.html inline styles). `position:
+     relative` used to be an inline attribute on the photo cell; it is the only
+     thing this grid child declares, hence it is the rule that keeps the class
+     out of `UNSTYLED_HOOKS` in tests_markup_hygiene. */
+  .about-story-image { position: relative; }
+  .about-story-figure {
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+  }
+  .about-story-img { width: 100%; height: auto; display: block; }
+  .about-lead-title {
+    font-family: var(--ff-display);
+    font-size: clamp(1.4rem, 3vw, 2rem);
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.3;
+    margin-bottom: 32px;
+  }
+  .about-story-text {
+    font-size: 1.05rem;
+    line-height: 1.85;
+    color: var(--ink-soft);
+    margin-bottom: 20px;
+  }
+  .about-story-text:last-child { margin-bottom: 0; }
 
   .section-accent-label {
     font-family: var(--ff-mono);
@@ -2047,10 +2354,20 @@
     color: var(--ink-mute);
   }
 
+  /* Shared section header on the About page: the technical-advantages,
+     CPG-optics and services sections all centre the same eyebrow + h2 + lead
+     stack, so the three blocks reuse this one class (P3, 2026-12-14). */
   .about-tech-header {
     text-align: center;
     max-width: 800px;
     margin: 0 auto 40px;
+  }
+  .about-tech-header .section-accent-label { margin-bottom: 16px; }
+  .about-tech-header .section-title { margin-bottom: 20px; }
+  .about-tech-header .section-body {
+    text-align: center;
+    margin-left: auto;
+    margin-right: auto;
   }
 
   .about-tech-pillars {
@@ -2089,6 +2406,27 @@
     object-fit: contain;
   }
 
+  /* P3: pillar copy hoisted from about.html (the icon disc, the h3 and the
+     paragraph each carried the same inline declaration twice). */
+  .about-pillar-icon-wrap {
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 28px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .about-pillar-title {
+    font-family: var(--ff-display);
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 12px;
+  }
+  .about-pillar-body { font-size: 0.95rem; line-height: 1.7; color: var(--ink-mute); }
+
   .about-optics-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -2111,6 +2449,97 @@
   @media (max-width: 767px) {
     .about-services-grid { grid-template-columns: 1fr; }
   }
+
+  /* P3 (2026-12-14): the card surfaces and their inner blocks were inline
+     attributes on every instance (three optics cards, six service cards).
+     Values are verbatim; the hover rules below are untouched. */
+  .about-optic-card {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .about-optic-figure {
+    height: 220px;
+    background: var(--bg-raised);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .about-optic-inner { padding: 32px 28px; }
+  .about-optic-layer {
+    font-family: var(--ff-mono);
+    font-size: 11px;
+    color: var(--accent-text);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .about-optic-title {
+    font-family: var(--ff-display);
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 16px;
+  }
+  .about-optic-text { font-size: 0.92rem; line-height: 1.75; color: var(--ink-mute); }
+
+  .about-service-card {
+    background: var(--bg-soft);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 36px 28px;
+  }
+  .about-service-head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .about-service-num {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-family: var(--ff-display);
+    font-weight: 700;
+    font-size: 1rem;
+    color: #fff;
+  }
+  .about-service-title {
+    font-family: var(--ff-display);
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .about-service-text { font-size: 0.92rem; line-height: 1.7; color: var(--ink-mute); }
+
+  /* Closing CTA band */
+  .about-cta-title {
+    font-family: var(--ff-display);
+    font-size: clamp(1.5rem, 3vw, 2.2rem);
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 16px;
+  }
+  .about-cta-text {
+    font-size: 1.05rem;
+    color: var(--ink-mute);
+    max-width: 500px;
+    margin: 0 auto 32px;
+  }
+  .about-cta-actions {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
   .about-pillar, .about-service-card, .about-optic-card {
     transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
   }

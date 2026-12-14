@@ -234,6 +234,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
         <ul class="footer-list">
           <li><a href="{% url 'products' %}">{% trans "Products" %}</a></li>
           <li><a href="{% url 'projects' %}">{% trans "Projects" %}</a></li>
+          <li><a href="{% url 'stadium_lighting' %}">{% trans "Stadium Lighting" %}</a></li>
           <li><a href="{% url 'news' %}">{% trans "News" %}</a></li>
           <li><a href="{% url 'about' %}">{% trans "About" %}</a></li>
           <li><a href="{% url 'contact' %}">{% trans "Contact" %}</a></li>
@@ -629,7 +630,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 </script>
 
 {% if not request.COOKIES.cookie_consent_accepted %}
-<div id="cookie-banner" role="dialog" aria-labelledby="cookie-title" aria-describedby="cookie-desc" style="position:fixed;bottom:0;left:0;right:0;z-index:9999;background:var(--bg-raised);border-top:1px solid var(--line);padding:20px;padding-bottom:max(20px, calc(env(safe-area-inset-bottom, 0px) + 8px));display:none;font-family:var(--ff-body);">
+<div id="cookie-banner" role="dialog" aria-modal="true" tabindex="-1" aria-labelledby="cookie-title" aria-describedby="cookie-desc" style="position:fixed;bottom:0;left:0;right:0;z-index:9999;background:var(--bg-raised);border-top:1px solid var(--line);padding:20px;padding-bottom:max(20px, calc(env(safe-area-inset-bottom, 0px) + 8px));display:none;font-family:var(--ff-body);">
   <div style="max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:16px;">
     <div style="flex:1;min-width:280px;">
       <p id="cookie-desc" style="margin:0;font-size:14px;color:var(--ink-mute);">
@@ -649,17 +650,44 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   if (!banner) return;
   var consent = localStorage.getItem('cookie_consent');
   if (consent) return;
+
+  // P3 a11y (2026-12-14): the banner is a dialog, so it behaves like one —
+  //   * aria-modal + tabindex="-1" are on the element (markup above),
+  //   * focus moves INTO the banner when it opens,
+  //   * Escape closes it,
+  //   * focus returns to whatever had it before (the banner is injected at the
+  //     end of <body>, so that is normally <body> itself — focus() on a
+  //     non-focusable node is a no-op, hence the guard).
+  // Escape stores the same state as "Reject" instead of silently hiding the
+  // banner: a dismissed banner must not pop up again on the next page, and
+  // dismissing is never consent.
+  var previouslyFocused = document.activeElement;
+  var dismissed = false;
   banner.style.display = 'block';
-  document.getElementById('cookie-accept').onclick = function() {
-    localStorage.setItem('cookie_consent', 'accepted', {expires: 365});
+  banner.focus();
+
+  function finish(value) {
+    if (dismissed) return;
+    dismissed = true;
+    localStorage.setItem('cookie_consent', value, {expires: 365});
     banner.style.display = 'none';
-    document.cookie = 'cookie_consent_accepted=accepted;path=/;max-age=31536000;SameSite=Lax';
-  };
-  document.getElementById('cookie-reject').onclick = function() {
-    localStorage.setItem('cookie_consent', 'rejected', {expires: 365});
-    banner.style.display = 'none';
-    document.cookie = 'cookie_consent_accepted=rejected;path=/;max-age=31536000;SameSite=Lax';
-  };
+    document.cookie = 'cookie_consent_accepted=' + value + ';path=/;max-age=31536000;SameSite=Lax';
+    if (previouslyFocused && previouslyFocused !== document.body &&
+        typeof previouslyFocused.focus === 'function') {
+      previouslyFocused.focus();
+    }
+  }
+
+  document.getElementById('cookie-accept').onclick = function() { finish('accepted'); };
+  document.getElementById('cookie-reject').onclick = function() { finish('rejected'); };
+  // One window-level listener: keydown from inside the banner bubbles here,
+  // and the banner is the only thing on screen that Escape should close.
+  window.addEventListener('keydown', function(e) {
+    if ((e.key === 'Escape' || e.key === 'Esc') && !dismissed) {
+      e.preventDefault();
+      finish('rejected');
+    }
+  });
   // Hover states (replaces onmouseover/onmouseout=; CSP nonce tightening, v1.6.2)
   var rejectBtn = document.getElementById('cookie-reject');
   var acceptBtn = document.getElementById('cookie-accept');

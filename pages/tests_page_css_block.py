@@ -37,7 +37,7 @@ PAGES = (
     ('/news/financial-street-forum-lighting-2026/', '.news-detail-title {'),
     ('/projects/', '.project-card-link {'),
     ('/projects/yuanshen-sports-centre-stadium/', '.project-citable {'),
-    ('/contact/', '.contact-grid {'),
+    ('/contact/', 'input:focus, textarea:focus {'),
 )
 
 

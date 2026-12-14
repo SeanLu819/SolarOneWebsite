@@ -3796,10 +3796,13 @@ class P2SectionLabelTests(SimpleTestCase):
 
     def test_existing_label_variants_remain_unchanged(self):
         self.assertIn('class="section-accent-label"', self.about)
-        self.assertIn('style="font-family: var(--ff-mono); font-size: 11px;', self.contact)
-        self.assertIn('margin-bottom: 16px;', self.contact)
+        # P3 (2026-12-14): the contact page's 16px eyebrow is now
+        # `.section-accent-label contact-eyebrow` (see base.css) instead of an
+        # inline monospace stack; the 12px hero eyebrows reuse `--compact`.
+        self.assertIn('class="section-accent-label contact-eyebrow"',
+                      self.contact)
+        self.assertIn('.contact-eyebrow { margin-bottom: 16px; }', self.css)
         self.assertNotIn('section-accent-label--compact', self.about)
-        self.assertNotIn('section-accent-label--compact', self.contact)
 
     def test_news_detail_media_is_a_bento_grid_with_object_fit_cover(self):
         """详情页媒体区是 bento 网格：左大图跨两行，右侧小图上下叠放。
@@ -6194,8 +6197,12 @@ class FrontendP1CssGuardsTests(SimpleTestCase):
     def test_dead_selectors_are_deleted(self):
         # 注释里会提到被删的选择器（说明为什么删），所以先剥掉 /* … */ 再断言。
         css = re.sub(r'/\*.*?\*/', '', self.css, flags=re.DOTALL)
+        # P3 (2026-12-14): `.contact-info-value` 从本清单移除 —— 它不再是死类：
+        # contact.html 的内联字号/颜色被搬进 `.contact-info-value`（连同
+        # `-list` / `-row` / `-label`），规则在 base.css 的 CONTACT 段。
+        # `-item` / `.contact-whatsapp` 仍然没有任何引用，继续钉死。
         for selector in ('.section-label', '.page-hero', '.contact-info-item',
-                         '.contact-info-value', '.contact-whatsapp',
+                         '.contact-whatsapp',
                          '.form-group', '.form-submit', '.form-whatsapp-row',
                          '.project-card-quote', '.project-card-attribution',
                          '.about-content', '.about-text', '.about-stats',

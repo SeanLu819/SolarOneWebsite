@@ -26,7 +26,7 @@
 
 {% block content %}
 <!-- Projects page with sidebar -->
-<section class="page-with-sidebar" style="padding: 100px 0 80px;">
+<section class="page-with-sidebar">
   <div class="container">
     {# P2: breadcrumb (JSON-LD + visible trail) sits inside the padded container — above it, the fixed nav covers it. #}
     {% include "includes/breadcrumb_jsonld.html" with section="projects" %}
@@ -37,26 +37,26 @@
 
       <!-- ===== MAIN CONTENT ===== -->
       <div class="sidebar-content">
-        <div class="sidebar-content-header" style="margin-bottom: 12px;">
+        <div class="sidebar-content-header">
           {% if page_intro %}
-          <h1 class="section-title" style="margin-bottom: 8px;">{{ active_sport_type_label }}</h1>
-          <p class="section-body" style="max-width: none;">{{ page_intro }}</p>
+          <h1 class="section-title projects-list-title">{{ active_sport_type_label }}</h1>
+          <p class="section-body projects-list-lead">{{ page_intro }}</p>
           {% elif active_sport_type_label %}
-          <h1 class="section-title" style="margin-bottom: 8px;">{{ active_sport_type_label }}</h1>
-          <p class="section-body" style="max-width: none;">{{ active_sport_type_label }} {% trans "lighting projects delivered worldwide." %}</p>
+          <h1 class="section-title projects-list-title">{{ active_sport_type_label }}</h1>
+          <p class="section-body projects-list-lead">{{ active_sport_type_label }} {% trans "lighting projects delivered worldwide." %}</p>
           {% elif active_venue_type_label %}
-          <h1 class="section-title" style="margin-bottom: 8px;">{{ active_venue_type_label }} {% trans "Projects" %}</h1>
-          <p class="section-body" style="max-width: none;">{% trans "Professional lighting solutions for outdoor venues." %}</p>
+          <h1 class="section-title projects-list-title">{{ active_venue_type_label }} {% trans "Projects" %}</h1>
+          <p class="section-body projects-list-lead">{% trans "Professional lighting solutions for outdoor venues." %}</p>
           {% else %}
           <span class="section-accent-label section-accent-label--compact">{% trans "SolarOne Projects" %}</span>
-          <h1 class="section-title" style="margin-bottom: 8px;">{% trans "Our Lighting Projects" %}</h1>
-          <p class="section-body" style="max-width: none;">{% trans "Over 500+ projects delivered across 50+ countries. From professional sports venues to industrial facilities, airports and seaports — we bring first-hand knowledge and experience." %}</p>
+          <h1 class="section-title projects-list-title">{% trans "Our Lighting Projects" %}</h1>
+          <p class="section-body projects-list-lead">{% trans "Over 500+ projects delivered across 50+ countries. From professional sports venues to industrial facilities, airports and seaports — we bring first-hand knowledge and experience." %}</p>
           {% endif %}
         </div>
 
         <div class="projects-grid">
           {% for project in projects %}
-          <a href="{% url 'project_detail' project.slug %}" class="project-card reveal" style="text-decoration: none; color: inherit;">
+          <a href="{% url 'project_detail' project.slug %}" class="project-card reveal">
             <div class="project-card-img">
               {% if project.image_url %}
               <img src="{{ project.image_url }}" {% img_wh project.image_url %} srcset="{{ project.image_url|srcset }}" sizes="(max-width:768px) 100vw, (max-width:1200px) 50vw, 33vw" alt="{{ project.title }}" loading="lazy" decoding="async">
@@ -84,15 +84,15 @@
         not on the general index, where it would be a fifth thing to scroll past.
         {% endcomment %}
         {% if collection_key %}
-        <p style="margin-top: 36px;">
-          <a href="{% url 'stadium_lighting' %}" style="color: var(--accent);">{% trans "Which luminaire do these venues use?" %} &rarr;</a>
+        <p class="projects-stadium-handoff">
+          <a href="{% url 'stadium_lighting' %}" class="link-accent">{% trans "Which luminaire do these venues use?" %} &rarr;</a>
         </p>
         {% endif %}
 
         {% if page_obj.has_other_pages %}
-        <div class="pagination-wrap" style="display: flex; justify-content: center; gap: 8px; margin-top: 40px; align-items: center;">
+        <div class="pagination-wrap">
           {% if page_obj.has_previous %}
-          <a href="?page={{ page_obj.previous_page_number }}{% if active_venue_type %}&venue={{ active_venue_type }}{% endif %}{% if active_sport_type %}&sport={{ active_sport_type }}{% endif %}" class="pagination-btn" style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 8px; font-family: var(--ff-mono); font-size: 13px; color: var(--ink); text-decoration: none; transition: all 0.2s;">
+          <a href="?page={{ page_obj.previous_page_number }}{% if active_venue_type %}&venue={{ active_venue_type }}{% endif %}{% if active_sport_type %}&sport={{ active_sport_type }}{% endif %}" class="pagination-btn pagination-btn--nav">
             <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             {% trans "Previous" %}
           </a>
@@ -100,18 +100,18 @@
 
           {% for num in page_obj.paginator.page_range %}
             {% if num == page_obj.number %}
-            <span class="pagination-current" aria-current="page" style="display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 8px; background: var(--accent); color: #fff; font-family: var(--ff-mono); font-size: 13px; font-weight: 600;">{{ num }}</span>
+            <span class="pagination-current" aria-current="page">{{ num }}</span>
             {% elif num > page_obj.number|add:"-3" and num < page_obj.number|add:"3" %}
-            <a href="?page={{ num }}{% if active_venue_type %}&venue={{ active_venue_type }}{% endif %}{% if active_sport_type %}&sport={{ active_sport_type }}{% endif %}" class="pagination-btn" style="display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 8px; font-family: var(--ff-mono); font-size: 13px; color: var(--ink); text-decoration: none; transition: all 0.2s;">{{ num }}</a>
+            <a href="?page={{ num }}{% if active_venue_type %}&venue={{ active_venue_type }}{% endif %}{% if active_sport_type %}&sport={{ active_sport_type }}{% endif %}" class="pagination-btn pagination-btn--num">{{ num }}</a>
             {% elif num == 1 or num == page_obj.paginator.num_pages %}
-            <a href="?page={{ num }}{% if active_venue_type %}&venue={{ active_venue_type }}{% endif %}{% if active_sport_type %}&sport={{ active_sport_type }}{% endif %}" class="pagination-btn" style="display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 8px; font-family: var(--ff-mono); font-size: 13px; color: var(--ink); text-decoration: none; transition: all 0.2s;">{{ num }}</a>
+            <a href="?page={{ num }}{% if active_venue_type %}&venue={{ active_venue_type }}{% endif %}{% if active_sport_type %}&sport={{ active_sport_type }}{% endif %}" class="pagination-btn pagination-btn--num">{{ num }}</a>
             {% elif num == page_obj.number|add:"-3" or num == page_obj.number|add:"3" %}
-            <span style="display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; font-family: var(--ff-mono); font-size: 13px; color: var(--ink-subtle);">…</span>
+            <span class="pagination-ellipsis">…</span>
             {% endif %}
           {% endfor %}
 
           {% if page_obj.has_next %}
-          <a href="?page={{ page_obj.next_page_number }}{% if active_venue_type %}&venue={{ active_venue_type }}{% endif %}{% if active_sport_type %}&sport={{ active_sport_type }}{% endif %}" class="pagination-btn" style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 8px; font-family: var(--ff-mono); font-size: 13px; color: var(--ink); text-decoration: none; transition: all 0.2s;">
+          <a href="?page={{ page_obj.next_page_number }}{% if active_venue_type %}&venue={{ active_venue_type }}{% endif %}{% if active_sport_type %}&sport={{ active_sport_type }}{% endif %}" class="pagination-btn pagination-btn--nav">
             {% trans "Next" %}
             <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </a>

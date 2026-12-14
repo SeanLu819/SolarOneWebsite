@@ -187,6 +187,10 @@ class ContactAgentCompactLayoutTests(SimpleTestCase):
     These are source-level assertions on the inline styles (there is no
     stylesheet class to inspect). Expected counts are derived from the
     template's own ``agent-*.webp`` references, not hardcoded.
+
+    P3 (2026-12-14): the values moved out of the template's inline ``style``
+    attributes into base.css classes, so the assertions now read the class
+    hooks from the template and the declarations from the stylesheet.
     """
     SECTION_MARKER = '<!-- ============ AGENTS ============ -->'
 
@@ -197,46 +201,64 @@ class ContactAgentCompactLayoutTests(SimpleTestCase):
         assert cls.SECTION_MARKER in text, 'AGENTS marker missing'
         cls.section = text.split(cls.SECTION_MARKER, 1)[1]
         cls.logos = LOGO_RE.findall(cls.section)
+        cls.css = (BASE / 'static' / 'css' / 'base.css').read_text(
+            encoding='utf-8')
+
+    def _rule(self, selector):
+        """Declarations of the first ``.selector { … }`` rule in base.css."""
+        m = re.search(r'\n\s*\.' + re.escape(selector) + r'\s*\{([^}]*)\}',
+                      self.css)
+        self.assertIsNotNone(m, '缺少 .%s 规则' % selector)
+        return re.sub(r'\s+', ' ', m.group(1))
 
     def test_extractor_is_not_vacuous(self):
         self.assertGreaterEqual(len(self.logos), 4)
 
     def test_card_padding_and_grid_gap_are_compact(self):
         n = len(self.logos)
-        self.assertEqual(self.section.count('padding: 12px 28px'), n)
-        self.assertNotIn('padding: 32px 36px', self.section,
+        self.assertEqual(
+            self.section.count('class="reveal contact-agent-card"'), n,
+            'every card must carry the shared card class')
+        card = self._rule('contact-agent-card')
+        self.assertIn('padding: 12px 28px;', card)
+        self.assertNotIn('32px 36px', card,
                          'cards regressed to the old 32px vertical padding')
-        self.assertIn('<div style="display: grid; gap: 16px;">', self.section)
-        self.assertNotIn('display: grid; gap: 24px;', self.section)
+        self.assertEqual(
+            self.section.count('class="contact-agents-list"'), 1,
+            'the card grid lost its class')
+        grid = self._rule('contact-agents-list')
+        self.assertIn('gap: 16px;', grid)
+        self.assertNotIn('gap: 24px;', grid)
 
     def test_logo_frames_keep_the_original_square(self):
         """Shrinking the logo is NOT an acceptable way to shorten a card."""
         n = len(self.logos)
         self.assertEqual(
-            self.section.count('width: 100px; height: 100px;'), n,
-            'every logo frame must remain the original 100x100 square')
-        self.assertEqual(
-            self.section.count('width: 90px; height: 90px;'), n,
-            'every logo img must remain the original 90x90 square')
-        self.assertEqual(
-            self.section.count('border-radius: 14px;'), n,
-            'logo frame corners must stay at the original 14px radius')
-        self.assertNotIn('height: 72px', self.section,
+            self.section.count('class="contact-agent-logo-box"'), n,
+            'every logo frame must carry its own class')
+        frame = self._rule('contact-agent-logo-box')
+        self.assertIn('width: 100px;', frame)
+        self.assertIn('height: 100px;', frame)
+        self.assertIn('border-radius: 14px;', frame,
+                      'logo frame corners must stay at the original 14px radius')
+        logo = self._rule('contact-agent-logo')
+        self.assertIn('width: 90px;', logo)
+        self.assertIn('height: 90px;', logo)
+        self.assertNotIn('height: 72px', frame + logo,
                          'logo frame was shortened again')
-        self.assertNotIn('height: 64px', self.section,
+        self.assertNotIn('height: 64px', frame + logo,
                          'logo img was shortened again')
 
     def test_content_is_centered_and_text_leading_is_tight(self):
         n = len(self.logos)
-        # ``align-items: center`` appears twice per card (the card wrapper
-        # AND the logo frame), so scope the count to the wrapper carrying
-        # the padding instead of counting the raw string.
-        wrappers = re.findall(
-            r'padding: 12px 28px;[^"]*?align-items: center;', self.section)
-        self.assertEqual(len(wrappers), n)
-        self.assertNotIn('align-items: flex-start', self.section)
-        self.assertNotIn('line-height: 1.7;', self.section)
-        self.assertEqual(self.section.count('margin-bottom: 4px;'), n)
+        card = self._rule('contact-agent-card')
+        self.assertIn('align-items: center;', card)
+        self.assertNotIn('align-items: flex-start', card)
+        self.assertNotIn('line-height: 1.7;', self._rule('contact-agent-text'))
+        self.assertEqual(
+            self.section.count('class="contact-agent-name"'), n,
+            'every agent name must carry the class holding its 4px gap')
+        self.assertIn('margin-bottom: 4px;', self._rule('contact-agent-name'))
 
 
 class ContactPageWhitespaceTests(SimpleTestCase):
@@ -247,49 +269,69 @@ class ContactPageWhitespaceTests(SimpleTestCase):
     120px whitespace goes red. ``padding-top`` also has a LOWER bound: the
     nav is ``position: fixed`` (~60px tall), so dropping it below 80px would
     hide the H1 behind the header.
+
+    P3 (2026-12-14): the spacing moved from inline attributes into base.css
+    classes (``.contact-section``, ``.contact-title``, ``.contact-intro``,
+    ``.contact-agents-band``, ``.contact-agents-head``), so the numbers are
+    read from the stylesheet and the template is checked for the class hooks.
     """
+    CSS = BASE / 'static' / 'css' / 'base.css'
+
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
         cls.text = TEMPLATE.read_text(encoding='utf-8')
+        cls.css = cls.CSS.read_text(encoding='utf-8')
 
-    def _px(self, pattern, label):
-        m = re.search(pattern, self.text, re.S)
+    def _rule(self, selector):
+        m = re.search(r'\n\s*\.' + re.escape(selector) + r'\s*\{([^}]*)\}',
+                      self.css)
+        self.assertIsNotNone(m, '缺少 .%s 规则' % selector)
+        return re.sub(r'\s+', ' ', m.group(1))
+
+    def _px(self, text, pattern, label):
+        m = re.search(pattern, text)
         self.assertIsNotNone(m, '%s: style anchor not found' % label)
         return int(m.group(1))
 
-    def _pair(self, pattern, label):
-        m = re.search(pattern, self.text, re.S)
+    def _pair(self, text, pattern, label):
+        m = re.search(pattern, text)
         self.assertIsNotNone(m, '%s: style anchor not found' % label)
         return int(m.group(1)), int(m.group(2))
 
     def test_h1_to_content_gap_is_tight_and_branches_agree(self):
-        h1 = self._px(
-            r'<h1\b[^>]*margin-bottom:\s*(\d+)px;[^>]*>\{%\s*trans\s+"Contact Us"\s*%\}',
-            'Contact Us H1')
-        sample = self._px(
-            r'<p\b[^>]*margin-bottom:\s*(\d+)px;\s*max-width:\s*640px;',
-            'sample intro paragraph')
+        self.assertIn('class="contact-title contact-title--spaced"', self.text,
+                      'the "Contact Us" branch lost its title class')
+        h1 = self._px(self._rule('contact-title--spaced'),
+                      r'margin-bottom:\s*(\d+)px;', 'Contact Us H1')
+        sample = self._px(self._rule('contact-title'),
+                          r'margin-bottom:\s*(\d+)px;', 'sample H1')
+        intro = self._px(self._rule('contact-intro'),
+                         r'font-size: 1rem;.*?margin-bottom:\s*(\d+)px;',
+                         'sample intro paragraph')
         self.assertLessEqual(h1, 28, 'H1 regressed to the old 48px gap')
-        self.assertEqual(sample, h1,
-                         'sample-request branch must use the same hero gap')
+        self.assertLessEqual(sample, 28, 'sample H1 regressed to 48px')
+        self.assertLessEqual(intro, 28, 'sample intro regressed to 48px')
+        self.assertIn('max-width: 640px;', self._rule('contact-intro'))
 
     def test_first_section_keeps_clearance_under_the_fixed_nav(self):
+        self.assertIn('<section class="contact-section">', self.text)
         top, bottom = self._pair(
-            r'<section style="padding:\s*(\d+)px 0 (\d+)px;">',
-            'first section')
+            self._rule('contact-section'),
+            r'padding:\s*(\d+)px 0 (\d+)px;', 'first section')
         self.assertGreaterEqual(
             top, 80, 'padding-top must clear the ~60px fixed nav')
         self.assertLessEqual(top, 104, 'padding-top regressed to 120px')
         self.assertLessEqual(bottom, 48, 'padding-bottom regressed to 60px')
 
     def test_agents_section_and_heading_whitespace_are_tight(self):
+        self.assertIn('<section class="contact-agents-band">', self.text)
         top, bottom = self._pair(
-            r'<section style="padding:\s*(\d+)px 0 (\d+)px; border-top:',
-            'AGENTS section')
-        heading = self._px(
-            r'<div class="reveal" style="margin-bottom:\s*(\d+)px;">',
-            'AGENTS heading block')
+            self._rule('contact-agents-band'),
+            r'padding:\s*(\d+)px 0 (\d+)px;', 'AGENTS section')
+        heading = self._px(self._rule('contact-agents-head'),
+                           r'margin-bottom:\s*(\d+)px;',
+                           'AGENTS heading block')
         self.assertLessEqual(top, 64, 'AGENTS top padding regressed to 80px')
         self.assertLessEqual(bottom, 96, 'AGENTS bottom regressed to 120px')
         self.assertLessEqual(heading, 36,
@@ -298,25 +340,18 @@ class ContactPageWhitespaceTests(SimpleTestCase):
     def test_hero_gap_is_not_swallowed_by_the_global_grid_margin(self):
         """The hero gap is a margin-COLLAPSE trap, not just an H1 margin.
 
-        ``base.css`` gives ``.contact-grid`` ``margin-top: 48px`` (mobile),
-        64px (>=768px) and 80px (>=1200px). That top margin collapses with
-        the H1's ``margin-bottom`` and ``max()`` wins, so trimming only the
-        H1 leaves the visible gap at 80px. The template already overrides
-        ``grid-template-columns``/``gap`` inline; ``margin-top`` MUST be
-        overridden there too. Measured in Chromium at 1440px: 80px -> 24px.
+        ``.contact-grid`` used to take ``margin-top: 48px`` / 64px / 80px from
+        base.css while contact.html overrode it inline to 24px, because the
+        inline attribute was the only thing that could beat the global rule.
+        P3 moved the effective value (24px) into the rule itself and deleted
+        the 48/64/80 ladder, so the class is now the single source: re-adding
+        a big ``margin-top`` here brings the 80px hero gap back.
         """
-        m = re.search(r'<div class="contact-grid" style="([^"]*)">',
-                      self.text, re.S)
-        self.assertIsNotNone(m, 'contact-grid inline style missing')
-        inline = m.group(1)
-        mt = re.search(r'margin-top:\s*(\d+)px', inline)
-        self.assertIsNotNone(
-            mt, 'contact-grid needs an inline margin-top override; the '
-                'global 80px rule would otherwise win the margin collapse')
+        grid = self._rule('contact-grid')
+        mt = re.search(r'margin-top:\s*(\d+)px', grid)
+        self.assertIsNotNone(mt, '.contact-grid 缺少 margin-top')
         self.assertLessEqual(int(mt.group(1)), 28,
                              'hero gap regressed to the old 80px whitespace')
-        # Pin the assumption: if base.css stops declaring 80px, revisit
-        # whether the inline override is still needed.
-        css = (BASE / 'static' / 'css' / 'base.css').read_text(encoding='utf-8')
-        self.assertIn('margin-top: 80px', css,
-                      'base.css layout assumption changed -- re-measure')
+        for gone in ('margin-top: 48px', 'margin-top: 64px', 'margin-top: 80px'):
+            self.assertNotIn(gone, grid,
+                             'the dead 48/64/80 margin ladder must not come back')

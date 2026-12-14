@@ -36,27 +36,25 @@ _STYLE_BLOCK_RE = re.compile(r'<style[^>]*>(.*?)</style>', re.S)
 
 #: Classes that intentionally carry no CSS rule. Every entry must say why;
 #: a renamed/removed class has to be removed from here as well.
+#:
+#: P3 (2026-12-14): `page-with-sidebar`, `sidebar-content-header`,
+#: `about-story-image`, `pagination-wrap`, `pagination-btn` and
+#: `pagination-current` left this list — their inline `style` attributes were
+#: hoisted into base.css, so they now have real rules.
 UNSTYLED_HOOKS = {
     # ---- 结构性包裹（几何来自父级 grid / 子元素 inline style） ----
-    'page-with-sidebar': 'section wrapper; padding lives in the inline style',
     'sidebar-content': 'grid column of .sidebar-layout',
-    'sidebar-content-header': 'wrapper, typography comes from its children',
     'sidebar-nav-group': 'flex child of .sidebar-nav-list (gap spaces it)',
     'detail-content': 'grid column of .sidebar-layout',
     'detail-hero': 'wrapper, every visible child is styled inline',
     'detail-info-left': 'grid child, no own geometry',
     'detail-info-right': 'grid child, no own geometry',
-    'about-story-image': 'grid child of .about-story-grid',
     'footer-brand-block': 'wrapper, children carry the typography',
     'news-detail-article': 'wrapper, children carry the typography',
     'news-related--cross': 'BEM modifier; children are styled individually',
     'lang-switch-current': 'span inheriting .lang-switch-btn typography',
     'panel-action': 'drawer stacking hook; .panel-actions styles the parent',
     'hero-carousel': 'block hook; base.html binds [data-carousel], the track is styled',
-    # ---- 逐个元素带 inline style 的分页器 ----
-    'pagination-wrap': 'flex box declared inline on the element',
-    'pagination-btn': 'every instance carries its inline style',
-    'pagination-current': 'every instance carries its inline style',
     # ---- JS 图标开关（display 由 base.html 脚本切换） ----
     'theme-icon-sun': 'JS toggles display on it',
     'theme-icon-moon': 'JS toggles display on it',

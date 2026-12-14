@@ -37,7 +37,12 @@ when Django's 500 handler renders this without a request context.
   <h2>{% trans "Server Error" %}</h2>
   <p>{% trans "Something went wrong on our end. Please try again later." %}</p>
   {% endif %}
-  <a href="/">{% trans "Back to Home" %}</a>
+  {% comment %}P3 (2026-12-14): `{% url 'home' %}` instead of a literal "/" so
+  the link picks up the active i18n prefix (/fr/, /ar/ …). The 404/500 handlers
+  have no request context, but reverse() only needs the active language — the
+  English site is served without a prefix, so "/" is what it resolves to.
+  (A `{# … #}` comment cannot span lines: it renders as visible text.){% endcomment %}
+  <a href="{% url 'home' %}">{% trans "Back to Home" %}</a>
 </div>
 </body>
 </html>

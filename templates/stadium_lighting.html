@@ -37,34 +37,34 @@ on this template regardless of which sport renders it.
 {{ faq_json|safe }}
 </script>
 
-<section class="page-with-sidebar" style="padding: 100px 0 80px;">
+<section class="page-with-sidebar">
   <div class="container">
 
     {# P2: breadcrumb (JSON-LD + visible trail) sits inside the padded container — above it, the fixed nav covers it. #}
     {% include "includes/breadcrumb_jsonld.html" with section="products" leaf_name=page_title leaf_url=request.path %}
 
     {# ---- Intro: the H1 states what the page sells, not just its name ---- #}
-    <div class="stadium-intro" style="margin-bottom: 56px;">
+    <div class="stadium-intro">
       {% trans "Stadium Lighting" as d_accent %}
       <span class="section-accent-label section-accent-label--compact">{{ landing_accent|default:d_accent }}</span>
       {% trans "LED Stadium Lighting" as d_h1 %}
-      <h1 class="section-title" style="margin-bottom: 12px;">{{ landing_h1|default:d_h1 }}</h1>
+      <h1 class="section-title stadium-h1">{{ landing_h1|default:d_h1 }}</h1>
       {% trans "Venue lighting is decided by two things: whether the fixture can be aimed without glare into the camera positions, and whether the photometric file matches the seating geometry. SolarOne builds both — broadcast-grade stadium floodlights for televised matches, and modular LED flood lights from 80 W to 1280 W for training grounds and club venues." as d_intro %}
       <p class="section-body">{{ landing_intro|default:d_intro }}</p>
     </div>
 
     {# ---- Luminaires -------------------------------------------------- #}
     {% trans "Stadium Floodlights" as d_product_heading %}
-    <h2 class="section-title" style="font-size: clamp(26px, 2.4vw, 34px); margin-bottom: 8px;">{{ product_heading|default:d_product_heading }}</h2>
+    <h2 class="section-title stadium-h2">{{ product_heading|default:d_product_heading }}</h2>
     {% trans "Two platforms cover the brief: the M Series modular floodlight from 80 W to 1280 W for training grounds and club venues, and the VSP series — broadcast-grade, with asymmetric optics and 12 / 18 / 30 / 50 degree distributions for the seating bowl." as d_product_lead %}
-    <p class="section-body stadium-section-lead" style="margin-bottom: 28px;">{{ product_lead|default:d_product_lead }}</p>
+    <p class="section-body stadium-section-lead">{{ product_lead|default:d_product_lead }}</p>
 
-    <div class="products-grid stadium-products-grid" style="margin-bottom: 72px;">
+    <div class="products-grid stadium-products-grid">
       {% for product in landing_products %}
       <div class="product-card reveal">
         <div class="product-card-top"><span class="index">/0{{ forloop.counter }}</span><span>{{ product.category_display }}</span></div>
         {% with card_href=product.card_link_url|default:"" %}
-        <a href="{% if card_href %}{{ card_href }}{% else %}{% url 'product_detail' product.slug %}{% endif %}" style="text-decoration: none; color: inherit;">
+        <a href="{% if card_href %}{{ card_href }}{% else %}{% url 'product_detail' product.slug %}{% endif %}">
           {% if product.image_url %}
           <div class="product-card-img"><img src="{{ product.image_url }}" {% img_wh product.image_url %} srcset="{{ product.image_url|srcset }}" sizes="(max-width:768px) 100vw, (max-width:1200px) 50vw, 33vw" alt="{{ product.name_t }} — {{ product.seo_keyword_t }}" loading="lazy" decoding="async"></div>
           {% endif %}
@@ -83,54 +83,54 @@ on this template regardless of which sport renders it.
 
     {# ---- Selecting ---------------------------------------------------- #}
     {% trans "Choosing the Right Output" as d_selection_heading %}
-    <h2 class="section-title" style="font-size: clamp(26px, 2.4vw, 34px); margin-bottom: 8px;">{{ selection_heading|default:d_selection_heading }}</h2>
+    <h2 class="section-title stadium-h2">{{ selection_heading|default:d_selection_heading }}</h2>
     {% trans "Two numbers decide a stadium package: the target illuminance on the playing surface, and the number of mounting points the structure allows. This is the range our delivered projects actually use." as d_selection_lead %}
-    <p class="section-body stadium-section-lead" style="margin-bottom: 28px;">{{ selection_lead|default:d_selection_lead }}</p>
+    <p class="section-body stadium-section-lead">{{ selection_lead|default:d_selection_lead }}</p>
 
-    <div style="overflow-x: auto; margin-bottom: 72px;">
-      <table style="width: 100%; border-collapse: collapse; font-size: 15px;">
+    <div class="stadium-table-scroll">
+      <table class="stadium-selection-table">
         <thead>
           <tr>
-            <th style="text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); font-weight: 600;">{% trans "Venue type" %}</th>
-            <th style="text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); font-weight: 600;">{% trans "Typical fixture" %}</th>
-            <th style="text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); font-weight: 600;">{% trans "Distribution" %}</th>
-            <th style="text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); font-weight: 600;">{% trans "Mounting" %}</th>
+            <th>{% trans "Venue type" %}</th>
+            <th>{% trans "Typical fixture" %}</th>
+            <th>{% trans "Distribution" %}</th>
+            <th>{% trans "Mounting" %}</th>
           </tr>
         </thead>
         <tbody>
           {% if selection_rows %}
           {% for row in selection_rows %}
           <tr>
-            <td style="padding: 12px 14px; border-bottom: 1px solid var(--line);">{{ row.venue_type }}</td>
-            <td style="padding: 12px 14px; border-bottom: 1px solid var(--line);">{{ row.fixture }}</td>
-            <td style="padding: 12px 14px; border-bottom: 1px solid var(--line);">{{ row.distribution }}</td>
-            <td style="padding: 12px 14px; border-bottom: 1px solid var(--line);">{{ row.mounting }}</td>
+            <td>{{ row.venue_type }}</td>
+            <td>{{ row.fixture }}</td>
+            <td>{{ row.distribution }}</td>
+            <td>{{ row.mounting }}</td>
           </tr>
           {% endfor %}
           {% else %}
           <tr>
-            <td style="padding: 12px 14px; border-bottom: 1px solid var(--line);">{% blocktrans %}Professional stadium, televised{% endblocktrans %}</td>
-            <td style="padding: 12px 14px; border-bottom: 1px solid var(--line);">{% blocktrans %}VSP-XXXXW-12M-YP, 1000 W+{% endblocktrans %}</td>
-            <td style="padding: 12px 14px; border-bottom: 1px solid var(--line);">{% blocktrans %}12 / 18 / 30 / 50°{% endblocktrans %}</td>
-            <td style="padding: 12px 14px; border-bottom: 1px solid var(--line);">{% blocktrans %}Roof rim, 30–45 m{% endblocktrans %}</td>
+            <td>{% blocktrans %}Professional stadium, televised{% endblocktrans %}</td>
+            <td>{% blocktrans %}VSP-XXXXW-12M-YP, 1000 W+{% endblocktrans %}</td>
+            <td>{% blocktrans %}12 / 18 / 30 / 50°{% endblocktrans %}</td>
+            <td>{% blocktrans %}Roof rim, 30–45 m{% endblocktrans %}</td>
           </tr>
           <tr>
-            <td style="padding: 12px 14px; border-bottom: 1px solid var(--line);">{% blocktrans %}Training ground, club venue{% endblocktrans %}</td>
-            <td style="padding: 12px 14px; border-bottom: 1px solid var(--line);">{% blocktrans %}FL6M–FL9M, 480–720 W{% endblocktrans %}</td>
-            <td style="padding: 12px 14px; border-bottom: 1px solid var(--line);">{% blocktrans %}12 / 18 / 30 / 50°{% endblocktrans %}</td>
-            <td style="padding: 12px 14px; border-bottom: 1px solid var(--line);">{% blocktrans %}Pole, 8–12 m{% endblocktrans %}</td>
+            <td>{% blocktrans %}Training ground, club venue{% endblocktrans %}</td>
+            <td>{% blocktrans %}FL6M–FL9M, 480–720 W{% endblocktrans %}</td>
+            <td>{% blocktrans %}12 / 18 / 30 / 50°{% endblocktrans %}</td>
+            <td>{% blocktrans %}Pole, 8–12 m{% endblocktrans %}</td>
           </tr>
           <tr>
-            <td style="padding: 12px 14px; border-bottom: 1px solid var(--line);">{% blocktrans %}Multi-sport hall, velodrome{% endblocktrans %}</td>
-            <td style="padding: 12px 14px; border-bottom: 1px solid var(--line);">{% blocktrans %}RT410-RGBW or RT400HB, 400–600 W{% endblocktrans %}</td>
-            <td style="padding: 12px 14px; border-bottom: 1px solid var(--line);">{% blocktrans %}60 / 90 / 120°{% endblocktrans %}</td>
-            <td style="padding: 12px 14px; border-bottom: 1px solid var(--line);">{% blocktrans %}Roof truss, 12–20 m{% endblocktrans %}</td>
+            <td>{% blocktrans %}Multi-sport hall, velodrome{% endblocktrans %}</td>
+            <td>{% blocktrans %}RT410-RGBW or RT400HB, 400–600 W{% endblocktrans %}</td>
+            <td>{% blocktrans %}60 / 90 / 120°{% endblocktrans %}</td>
+            <td>{% blocktrans %}Roof truss, 12–20 m{% endblocktrans %}</td>
           </tr>
           <tr>
-            <td style="padding: 12px 14px; border-bottom: 1px solid var(--line);">{% blocktrans %}Ski run, karting track{% endblocktrans %}</td>
-            <td style="padding: 12px 14px; border-bottom: 1px solid var(--line);">{% blocktrans %}FL4M–FL6M, 320–480 W{% endblocktrans %}</td>
-            <td style="padding: 12px 14px; border-bottom: 1px solid var(--line);">{% blocktrans %}Asymmetric, low glare{% endblocktrans %}</td>
-            <td style="padding: 12px 14px; border-bottom: 1px solid var(--line);">{% blocktrans %}Pole, 6–10 m{% endblocktrans %}</td>
+            <td>{% blocktrans %}Ski run, karting track{% endblocktrans %}</td>
+            <td>{% blocktrans %}FL4M–FL6M, 320–480 W{% endblocktrans %}</td>
+            <td>{% blocktrans %}Asymmetric, low glare{% endblocktrans %}</td>
+            <td>{% blocktrans %}Pole, 6–10 m{% endblocktrans %}</td>
           </tr>
           {% endif %}
         </tbody>
@@ -138,20 +138,20 @@ on this template regardless of which sport renders it.
     </div>
 
     {% trans "Full photometric data, IES files and DIALux reports are supplied on request — send the venue drawing and mounting height." as d_selection_note %}
-    <p style="margin: -48px 0 72px;">{{ selection_note|default:d_selection_note }}</p>
+    <p class="stadium-note">{{ selection_note|default:d_selection_note }}</p>
 
     {# ---- Delivered venues -------------------------------------------- #}
     {% trans "Delivered Venue Projects" as d_venue_heading %}
-    <h2 class="section-title" style="font-size: clamp(26px, 2.4vw, 34px); margin-bottom: 8px;">{{ venue_heading|default:d_venue_heading }}</h2>
+    <h2 class="section-title stadium-h2">{{ venue_heading|default:d_venue_heading }}</h2>
     {% if venue_lead %}
-    <p class="section-body" style="margin-bottom: 28px; max-width: 760px;">{{ venue_lead }}</p>
+    <p class="section-body stadium-venue-lead">{{ venue_lead }}</p>
     {% else %}
-    <p class="section-body" style="margin-bottom: 28px; max-width: 760px;">{% blocktrans with n=landing_product_count %}{{ n }} stadium-class luminaires and {{ stadium_venues|length }} venue installations, from club training grounds to an Asian Games velodrome.{% endblocktrans %}</p>
+    <p class="section-body stadium-venue-lead">{% blocktrans with n=landing_product_count %}{{ n }} stadium-class luminaires and {{ stadium_venues|length }} venue installations, from club training grounds to an Asian Games velodrome.{% endblocktrans %}</p>
     {% endif %}
 
-    <div class="projects-grid" style="margin-bottom: 48px;">
+    <div class="projects-grid stadium-venues-grid">
       {% for venue in landing_venues %}
-      <a href="{% url 'project_detail' venue.slug %}" class="project-card reveal" style="text-decoration: none; color: inherit;">
+      <a href="{% url 'project_detail' venue.slug %}" class="project-card reveal">
         <div class="project-card-img">
           {% if venue.image_url %}
           <img src="{{ venue.image_url }}" {% img_wh venue.image_url %} srcset="{{ venue.image_url|srcset }}" sizes="(max-width:768px) 100vw, (max-width:1200px) 50vw, 33vw" alt="{{ venue.title_t }}" loading="lazy" decoding="async">
@@ -169,14 +169,14 @@ on this template regardless of which sport renders it.
       {% endfor %}
     </div>
 
-    <p style="margin-bottom: 56px;">
-      <a href="{% url 'projects' %}" style="color: var(--accent);">{% trans "All reference projects" %} &rarr;</a>
+    <p class="stadium-all-projects">
+      <a href="{% url 'projects' %}" class="link-accent">{% trans "All reference projects" %} &rarr;</a>
     </p>
 
     {# ---- FAQ (v1.10.24, GEO) ------------------------------------------ #}
     {# Page-level questions, not the product FAQ. See STADIUM_FAQ / the sport FAQ lists in the views for why these are not the product questions. #}
     {% if faq_items %}
-    <div class="detail-faq stadium-faq" style="margin-bottom: 72px;">
+    <div class="detail-faq stadium-faq">
       <span class="detail-faq-label">{% trans "Frequently Asked Questions" %}</span>
       {% trans "Stadium Lighting FAQ" as d_faq_heading %}
       <h2 class="detail-faq-title">{{ faq_heading|default:d_faq_heading }}</h2>
@@ -192,19 +192,19 @@ on this template regardless of which sport renders it.
     {% endif %}
 
     {# ---- The rest of the portfolio ----------------------------------- #}
-    <h2 class="section-title" style="font-size: clamp(26px, 2.4vw, 34px); margin-bottom: 8px;">{% trans "Other Lighting Categories" %}</h2>
-    <p class="section-body" style="margin-bottom: 24px; max-width: 760px;">{% trans "Venue projects are also lit with these platforms." %}</p>
+    <h2 class="section-title stadium-h2">{% trans "Other Lighting Categories" %}</h2>
+    <p class="section-body stadium-categories-lead">{% trans "Venue projects are also lit with these platforms." %}</p>
     <p>
-      <a href="{% url 'products' %}" class="product-card-title" style="display: inline-block; margin-right: 18px;">{% trans "Modular LED flood lights" %}</a>
-      <a href="{% url 'product_detail' 'm-series' %}" style="color: var(--accent); margin-right: 18px;">{% trans "M Series 80–1280 W" %}</a>
-      <a href="{% url 'products' %}" style="color: var(--accent); margin-right: 18px;">{% trans "High bay" %}</a>
-      <a href="{% url 'products' %}" style="color: var(--accent);">{% trans "Roadway" %}</a>
+      <a href="{% url 'products' %}" class="product-card-title stadium-category-link stadium-category-link--block">{% trans "Modular LED flood lights" %}</a>
+      <a href="{% url 'product_detail' 'm-series' %}" class="link-accent stadium-category-link">{% trans "M Series 80–1280 W" %}</a>
+      <a href="{% url 'products' %}" class="link-accent stadium-category-link">{% trans "High bay" %}</a>
+      <a href="{% url 'products' %}" class="link-accent">{% trans "Roadway" %}</a>
     </p>
 
     {# Cross-link to the stadium hub; shown only on football/tennis (hub_link_url set by the view), never on the hub page itself. #}
     {% if hub_link_url %}
-    <p style="margin-top: 28px;">
-      <a href="{{ hub_link_url }}" style="color: var(--accent); font-weight: 600;">{% trans "Stadium lighting" %} &rarr;</a>
+    <p class="stadium-hub-link">
+      <a href="{{ hub_link_url }}" class="link-accent link-accent--strong">{% trans "Stadium lighting" %} &rarr;</a>
     </p>
     {% endif %}
 
