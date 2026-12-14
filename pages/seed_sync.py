@@ -2,13 +2,17 @@
 Unified seed data sync tool — the single source of truth for generating
 seed_data.json and pages/seed_data.py.
 
-Supports two modes:
-  1. DB mode (default):  Read from database, merge with existing seed image paths,
-                        write both JSON and Python output.
-                        Used by Django admin save_model / save_formset hooks.
+Supports two modes, both **explicit** (no default direction):
+  1. ``--from-db``:     Read from database, merge with existing seed image paths,
+                        write seed_data.json + pages/seed_data.py.
+                        Previously the default, and previously triggered by every
+                        admin save — both silently overwrote handwritten seed
+                        content, so both are now opt-in only.
 
-  2. JSON mode:         Read from seed_data.json, write pages/seed_data.py.
-                        Used by build.sh on Vercel (no DB available).
+  2. ``--json [--repair]``: Read from seed_data.json, write pages/seed_data.py.
+                        Used by build.sh on Vercel (no DB available). Read-only
+                        unless ``--repair`` is passed (rewrites broken project
+                        covers / fills missing pdf_url in memory only).
 
 ALL product and project fields are handled — no more missing fields.
 Image paths are always resolved against static/ so the seed contains
@@ -788,12 +792,20 @@ def _discover_project_cover(slug, seed_image='', base_dir=None):
     return seed_image  # keep original as last resort
 
 
-def sync_seed_from_json(base_dir=None):
+def sync_seed_from_json(base_dir=None, repair=False):
     """JSON → Python sync. Reads seed_data.json, writes pages/seed_data.py.
 
-    Used by build.sh on Vercel where there's no DB.
-    Also validates image paths and prints warnings for missing files.
-    Auto-discovers PDF files and fixes project cover paths.
+    Used by build.sh on Vercel where there's no DB. Also validates image paths
+    and prints warnings for missing files.
+
+    ``repair`` (CLI ``--repair``) is the only way to rewrite content: it
+    auto-discovers PDF files for projects with an empty ``pdf_url`` and fixes
+    project cover paths that no longer resolve. Without it this function is
+    read-only with respect to content — the default Vercel build must not
+    silently change what the committed seed says.
+
+    ``seed_data.json`` is never written in this mode (it is the source of
+    truth); repairs only affect the generated ``pages/seed_data.py``.
     Returns True on success, False on failure.
     """
     if base_dir is None:
@@ -811,27 +823,28 @@ def sync_seed_from_json(base_dir=None):
         print(f'[seed_sync] ERROR reading JSON: {e}')
         return False
 
-    # Auto-discover PDF files for projects with empty pdf_url
     pdf_discovered = 0
-    for p in seed_data.get('projects', []):
-        if not p.get('pdf_url', ''):
-            slug = p.get('slug', '')
-            auto_name = slug.replace('-', '_') + '.pdf'
-            candidate = f'files/{auto_name}'
-            if _static_file_exists(candidate, base_dir):
-                p['pdf_url'] = candidate
-                pdf_discovered += 1
-
-    # Auto-fix project cover paths that don't resolve
     covers_fixed = 0
-    for p in seed_data.get('projects', []):
-        current = p.get('image', '')
-        if current and not _static_file_exists(current, base_dir):
-            slug = p.get('slug', '')
-            new_path = _discover_project_cover(slug, current, base_dir)
-            if new_path and new_path != current and _static_file_exists(new_path, base_dir):
-                p['image'] = new_path
-                covers_fixed += 1
+    if repair:
+        # Auto-discover PDF files for projects with empty pdf_url
+        for p in seed_data.get('projects', []):
+            if not p.get('pdf_url', ''):
+                slug = p.get('slug', '')
+                auto_name = slug.replace('-', '_') + '.pdf'
+                candidate = f'files/{auto_name}'
+                if _static_file_exists(candidate, base_dir):
+                    p['pdf_url'] = candidate
+                    pdf_discovered += 1
+
+        # Auto-fix project cover paths that don't resolve
+        for p in seed_data.get('projects', []):
+            current = p.get('image', '')
+            if current and not _static_file_exists(current, base_dir):
+                slug = p.get('slug', '')
+                new_path = _discover_project_cover(slug, current, base_dir)
+                if new_path and new_path != current and _static_file_exists(new_path, base_dir):
+                    p['image'] = new_path
+                    covers_fixed += 1
 
     # Validate image + PDF paths (informational)
     missing = []
@@ -882,29 +895,45 @@ def sync_seed_from_json(base_dir=None):
     return True
 
 
-# Backward-compatible alias (admin.py calls sync_seed_data())
-sync_seed_data = sync_seed_from_db
+def main(argv=None):
+    """CLI entry point. Both directions must be requested explicitly.
+
+      python -m pages.seed_sync --json [--repair]
+          JSON → pages/seed_data.py (the build step). ``--repair`` additionally
+          rewrites broken project covers / fills missing ``pdf_url`` in memory.
+
+      python -m pages.seed_sync --from-db
+          DB → seed_data.json + pages/seed_data.py.
+
+    No arguments is an error: the old default exported the DB over
+    seed_data.json (and admin saves did it implicitly), which silently
+    destroyed content that only the seed file holds.
+    """
+    import argparse
+    parser = argparse.ArgumentParser(
+        description='Generate seed artifacts explicitly (no default direction).')
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument('--json', action='store_true',
+                      help='JSON mode: read seed_data.json, write pages/seed_data.py')
+    mode.add_argument('--from-db', action='store_true',
+                      help='DB mode: export the database into seed_data.json (+ .py)')
+    parser.add_argument('--repair', action='store_true',
+                        help='JSON mode only: rewrite broken project covers and fill pdf_url')
+    args = parser.parse_args(argv)
+    if args.repair and not args.json:
+        parser.error('--repair is only valid together with --json')
+
+    if args.json:
+        ok = sync_seed_from_json(repair=args.repair)
+        return 0 if ok else 1
+
+    # DB mode: need Django setup
+    os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'solarone.settings')
+    import django
+    django.setup()
+    ok = sync_seed_from_db()
+    return 0 if ok else 1
 
 
 if __name__ == '__main__':
-    """CLI entry point.
-
-    Usage:
-      python pages/seed_sync.py           # DB mode (default, needs Django)
-      python pages/seed_sync.py --json    # JSON mode (no Django needed)
-    """
-    import argparse
-    parser = argparse.ArgumentParser(description='Sync seed data')
-    parser.add_argument('--json', action='store_true', help='JSON mode: read seed_data.json, write seed_data.py')
-    args = parser.parse_args()
-
-    if args.json:
-        ok = sync_seed_from_json()
-        sys.exit(0 if ok else 1)
-    else:
-        # DB mode: need Django setup
-        os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'solarone.settings')
-        import django
-        django.setup()
-        ok = sync_seed_from_db()
-        sys.exit(0 if ok else 1)
+    sys.exit(main())

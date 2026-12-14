@@ -7,9 +7,9 @@ Responsibilities:
   - ``_sync_project_images()``: copies media/ → static/images/projects/{slug}/,
     strips hash suffixes, prunes stale files (preserves template-hardcoded
     comparison shots like ``old-hid-lighting.webp``).
-  - ``save_model()`` regenerates seed_data.json + seed_data.py via
-    ``_sync_seed_files()`` (reads latest DB values) after PDF/image copy, so
-    the committed seed stays correct for Vercel without hand-written patches.
+  - ``save_model()`` only syncs images/PDF into static/; publishing content is
+    explicit (``python -m pages.seed_sync --from-db``), never an admin side
+    effect (2026-12-14).
   - ``save_model()`` also handles uploaded PDF → static/files/ for local dev.
 
 Previously lived in ``pages/admin.py`` (1246 lines). Extracted in v1.5.0.
@@ -204,13 +204,6 @@ class ProjectAdmin(CacheClearMixin, admin.ModelAdmin):
                 obj.pdf_static = f'files/{dst_name}'
                 Project.objects.filter(pk=obj.pk).update(pdf_static=obj.pdf_static)
         self._sync_project_images(obj)
-        # Regenerate seed_data.json + seed_data.py now that pdf_static / image
-        # paths are final (replaces the hand-written pdf_url patch that used to
-        # live in _update_seed_pdf_url). _sync_seed_files reads the latest DB
-        # values so the committed seed stays correct for Vercel.
-        # ``request`` must be forwarded so a failed export surfaces as an admin
-        # warning instead of a silent logger.error (see CacheClearMixin).
-        self._sync_seed_files(request)
 
     def save_formset(self, request, form, formset, change):
         super().save_formset(request, form, formset, change)

@@ -2656,150 +2656,87 @@ class N43P0SeoTranslationTests(TestCase):
 
 
 class AdminSeedSyncTests(TestCase):
-    """后台「保存」→ ``seed_data.json`` 导出链路（N-42）。
+    """后台保存不再隐式导出 seed（2026-12-14，显式触发改造）。
 
-    生产（Vercel）的内容源是仓库里提交的 ``seed_data.json``，不是 DB。后台
-    保存若不同时把 DB 导出成 seed JSON，本次改动就永远到不了线上 —— 而且旧实现
-    只写 ``logger.error``，失败是静默的，可以藏好几周。这组测试锁死四件事：
+    生产内容源是仓库里的 ``seed_data.json``，但「保存即全量 DB→JSON 导出」会
+    静默覆盖只有 seed 才有的内容（手写 translations.en SEO 覆盖），也可能把
+    半成品编辑直接写进内容真源。现在发布必须显式跑
+    ``python -m pages.seed_sync --from-db``。
 
-    1. 链路真的存在（mixins 里的 ``sync_seed_data`` 就是 ``sync_seed_from_db``）；
-    2. 5 个内容 admin 的 MRO 真的会走到 mixin（``super()`` 链顺序错了就静默不导出）；
-    3. 端到端真的落盘（改 SiteConfig → seed JSON 出现新值）；
-    4. 两条异常分支会对管理员发 warning 而不是默默失败，成功时则不发。
-
-    落盘隔离：``seed_sync`` 用 ``settings.BASE_DIR`` 定位输出目录，所以测试把
-    BASE_DIR 指到临时目录 —— 真正的 ``seed_data.json``（生产内容源）一次都不碰。
+    这组测试锁死新契约：save_model / delete_model / save_formset 只清缓存，
+    绝不写 ``seed_data.json``、也不调用导出/重生成函数。落盘检查把 BASE_DIR
+    指到临时目录，真正的 seed_data.json 一次都不碰。
     """
+
+    SENTINEL = '{"sentinel": true}\n'
 
     def setUp(self):
         self._tmp = tempfile.mkdtemp(prefix='seedsync_')
         (Path(self._tmp) / 'pages').mkdir(parents=True, exist_ok=True)
+        self._seed = Path(self._tmp) / 'seed_data.json'
+        self._seed.write_text(self.SENTINEL, encoding='utf-8')
 
     def tearDown(self):
         shutil.rmtree(self._tmp, ignore_errors=True)
 
-    def test_alias_identity(self):
-        """mixins 调用的 ``sync_seed_data`` 必须就是 ``sync_seed_from_db``。
+    def _assert_seed_untouched(self):
+        self.assertEqual(
+            self._seed.read_text(encoding='utf-8'), self.SENTINEL,
+            'admin 保存改写了 seed_data.json —— 隐式导出被加回来了')
 
-        两者一旦分叉（有人把别名重绑到别的函数），后台保存导出的就不再是生产
-        真正读取的那份数据 —— 而且没有任何报错。
-        """
-        from pages import seed_sync
-        self.assertIs(seed_sync.sync_seed_data, seed_sync.sync_seed_from_db)
+    def test_siteconfig_save_does_not_write_seed_json(self):
+        """端到端：SiteConfigAdmin.save_model 不得改 seed_data.json。"""
+        from pages.models import SiteConfig
+        with self.settings(BASE_DIR=self._tmp):
+            cfg = SiteConfig.objects.first() or SiteConfig()
+            cfg.meta_title = 'QA-PROBE-NO-EXPORT'
+            cfg.save()
+            SiteConfigAdmin(SiteConfig, AdminSite()).save_model(None, cfg, None, False)
+        self._assert_seed_untouched()
 
-    def test_all_content_admins_have_mixin_before_modeladmin(self):
-        """5 个内容 admin 的 MRO 里 CacheClearMixin 必须排在 ModelAdmin 之前。
+    def test_product_admin_save_does_not_export(self):
+        """ProductAdmin 重写了 save_model，同样不得触发导出。"""
+        from pages.models import Product
+        admin_obj = ProductAdmin(Product, AdminSite())
+        obj = mock.MagicMock()
+        with mock.patch.object(ProductAdmin, '_sync_product_images'), \
+                mock.patch('pages.seed_sync.sync_seed_from_db') as m_db, \
+                mock.patch('pages.seed_sync.sync_seed_from_json') as m_json, \
+                self.settings(BASE_DIR=self._tmp):
+            admin_obj.save_model(None, obj, None, False)
+            obj.save.assert_called_once()
+        self.assertFalse(m_db.called, 'ProductAdmin.save_model 又触发了 DB→JSON 导出')
+        self.assertFalse(m_json.called, 'ProductAdmin.save_model 触发了 JSON 重生成')
+        self._assert_seed_untouched()
 
-        排在后面时 ``super().save_model()`` 会直接进 ModelAdmin，mixin 的导出
-        永远不执行 —— 表现是「保存成功但线上没变」，最难查的一类。
-        """
+    def test_delete_model_does_not_export(self):
+        """删除内容也只清缓存，不再全量导出。"""
+        from pages.models import SiteConfig
+        obj = mock.MagicMock()
+        with mock.patch('pages.seed_sync.sync_seed_from_db') as m_db:
+            SiteConfigAdmin(SiteConfig, AdminSite()).delete_model(None, obj)
+        obj.delete.assert_called_once()
+        self.assertFalse(m_db.called, 'delete_model 又触发了 DB→JSON 导出')
+
+    def test_save_formset_does_not_export(self):
+        """内联表单集保存同样不得触发导出。"""
+        from pages.models import Project
+        formset = mock.MagicMock()
+        with mock.patch('pages.seed_sync.sync_seed_from_db') as m_db:
+            ProjectAdmin(Project, AdminSite()).save_formset(None, None, formset, False)
+        formset.save.assert_called_once()
+        self.assertFalse(m_db.called, 'save_formset 又触发了 DB→JSON 导出')
+
+    def test_mixin_still_clears_cache_before_modeladmin(self):
+        """MRO 里 CacheClearMixin 仍须排在 ModelAdmin 之前（缓存失效链不能断）。"""
         for cls in (ProductAdmin, ProjectAdmin, NewsArticleAdmin,
                     SiteConfigAdmin, ProductsPageCardAdmin):
             mro = cls.__mro__
             self.assertIn(CacheClearMixin, mro, cls.__name__)
             self.assertLess(
                 mro.index(CacheClearMixin), mro.index(dj_admin.ModelAdmin),
-                f'{cls.__name__}: CacheClearMixin 必须排在 ModelAdmin 之前，'
-                '否则 save_model 的 super() 链不会经过 mixin。')
-
-    def test_siteconfig_save_writes_seed_json(self):
-        """端到端：走 SiteConfigAdmin.save_model → seed JSON 应出现新值。"""
-        from pages.models import SiteConfig
-        probe = 'QA-PROBE-META-TITLE-1234'
-        with self.settings(BASE_DIR=self._tmp):
-            cfg = SiteConfig.objects.first() or SiteConfig()
-            cfg.meta_title = probe
-            cfg.save()
-            SiteConfigAdmin(SiteConfig, AdminSite()).save_model(None, cfg, None, False)
-
-            out = Path(self._tmp) / 'seed_data.json'
-            self.assertTrue(out.exists(), '保存后没有生成 seed_data.json')
-            data = json.loads(out.read_text(encoding='utf-8'))
-            self.assertEqual(
-                data['siteconfig'].get('meta_title'), probe,
-                'seed_data.json 未包含新值 → 后台保存没有触发导出，改动到不了线上。')
-
-    def test_product_admin_save_path_invokes_sync(self):
-        """ProductAdmin 自己重写了 save_model，必须仍通过 super() 链触发导出。"""
-        from pages.models import Product
-        admin_obj = ProductAdmin(Product, AdminSite())
-        obj = mock.MagicMock()
-        with mock.patch.object(ProductAdmin, '_sync_product_images'), \
-                mock.patch('pages.seed_sync.sync_seed_data') as m:
-            admin_obj.save_model(None, obj, None, False)
-            obj.save.assert_called_once()
-            self.assertTrue(m.called, 'ProductAdmin.save_model 未触发 sync_seed_data')
-
-    def test_project_admin_save_model_forwards_request(self):
-        """ProjectAdmin 自己重写了 save_model，且**直接**调用 ``_sync_seed_files()``。
-
-        直接调用的那一处很容易漏掉 ``request`` —— 漏了以后，导出失败或生产环境的
-        告警对项目编辑**永远不显示**（默认参数 ``request=None`` → 静默），而其它
-        admin 都有告警 —— 最容易被当成「偶发」忽略的一类不一致。
-        """
-        from pages.models import Project
-        req = RequestFactory().get('/admin/')
-        obj = mock.MagicMock()
-        obj.pdf_file = None
-        admin_obj = ProjectAdmin(Project, AdminSite())
-        with mock.patch.object(ProjectAdmin, '_sync_project_images'), \
-                mock.patch.object(ProjectAdmin, '_sync_seed_files') as m:
-            admin_obj.save_model(req, obj, None, False)
-        self.assertTrue(m.called, 'ProjectAdmin.save_model 未触发 _sync_seed_files')
-        for call in m.call_args_list:
-            self.assertTrue(
-                call[0] and call[0][0] is req,
-                f'_sync_seed_files 调用点漏传 request（告警会静默失效）: {call}')
-
-    def test_delete_model_triggers_sync_with_request(self):
-        """后台删除内容也要导出 —— 删掉的产品/项目必须从 seed 里消失。"""
-        from pages.models import SiteConfig
-        req = RequestFactory().get('/admin/')
-        obj = mock.MagicMock()
-        with mock.patch('pages.seed_sync.sync_seed_data') as m:
-            SiteConfigAdmin(SiteConfig, AdminSite()).delete_model(req, obj)
-        obj.delete.assert_called_once()
-        self.assertTrue(m.called, 'CacheClearMixin.delete_model 未触发 sync_seed_data')
-
-    def test_save_formset_triggers_sync_with_request(self):
-        """内联表单集保存也必须导出（ProjectAdmin 重写了 save_formset）。"""
-        from pages.models import Project
-        req = RequestFactory().get('/admin/')
-        formset = mock.MagicMock()
-        with mock.patch('pages.seed_sync.sync_seed_data') as m:
-            ProjectAdmin(Project, AdminSite()).save_formset(req, None, formset, False)
-        formset.save.assert_called_once()
-        self.assertTrue(m.called, 'CacheClearMixin.save_formset 未触发 sync_seed_data')
-
-    def test_production_save_warns_and_skips_export(self):
-        """IS_VERCEL 下保存不能假装已上线：要提示，且不碰只读 FS。"""
-        req = RequestFactory().get('/admin/')
-        with override_settings(IS_VERCEL=True), \
-                mock.patch('pages.admin.mixins.messages') as m_msg, \
-                mock.patch('pages.seed_sync.sync_seed_data') as m_sync:
-            CacheClearMixin()._sync_seed_files(req)
-        self.assertTrue(m_msg.warning.called, '生产环境保存必须提示「不会自动上线」')
-        self.assertFalse(m_sync.called, '生产环境不应尝试写 seed 文件')
-
-    def test_export_failure_surfaces_as_admin_warning(self):
-        """导出失败必须发声 —— 静默失败等于「保存了但没上线」。"""
-        req = RequestFactory().get('/admin/')
-        with mock.patch('pages.seed_sync.sync_seed_data', return_value=False) as m_sync, \
-                mock.patch('pages.admin.mixins.logger') as m_log, \
-                mock.patch('pages.admin.mixins.messages') as m_msg:
-            CacheClearMixin()._sync_seed_files(req)
-        self.assertTrue(m_sync.called)
-        self.assertTrue(m_log.error.called, '导出失败至少要留下服务端日志')
-        self.assertTrue(m_msg.warning.called, 'sync 返回 False 时必须发 warning')
-        self.assertIn('导出失败', m_msg.warning.call_args[0][1])
-
-    def test_successful_export_does_not_warn(self):
-        """成功时不能刷 warning，否则管理员会习惯性忽略真警告。"""
-        req = RequestFactory().get('/admin/')
-        with mock.patch('pages.seed_sync.sync_seed_data', return_value=True), \
-                mock.patch('pages.admin.mixins.messages') as m_msg:
-            CacheClearMixin()._sync_seed_files(req)
-        self.assertFalse(m_msg.warning.called, '导出成功不应产生 warning')
+                f'{cls.__name__}: CacheClearMixin 必须在 ModelAdmin 之前，'
+                '否则 save_model 的 super() 链不会清缓存。')
 
 
 class ImageSitemapAndAltTests(TestCase):
@@ -5613,14 +5550,15 @@ class NewsFeedTests(TestCase):
 
 
 class SeedSyncTranslationMergeTests(TestCase):
-    """后台保存 → seed 导出的 translations 合并语义（2026-10-18）。
+    """显式 DB 导出 → seed 的 translations 合并语义（2026-10-18）。
 
     根因：c54976f 把 24 条手写 ``translations.en.seo_description`` 覆盖写进
     seed_data.json（tests_seo_b4 钉住它们存在），但 DB 里从来没有 en 块 ——
     admin 的 TranslationsWidget（``value_from_datadict``）只重建
-    fr/es/de/ru/ar，en 不在其中。导出此前是全量覆写，于是后台任何一次保存都会
+    fr/es/de/ru/ar，en 不在其中。导出此前是全量覆写，于是任何一次全量导出都会
     把这 24 条覆盖从 seed 抹掉；下一次 Vercel 构建后，线上元描述全部回退通用
-    公式 —— 而且是静默的。
+    公式 —— 而且是静默的。现在导出已改为显式 ``--from-db``（不再由 admin 保存
+    触发），但合并语义本身仍必须成立。
 
     落盘隔离：``sync_seed_from_db`` 用 ``settings.BASE_DIR`` 定位输出目录，
     测试把 BASE_DIR 指到临时目录，真正的 seed_data.json 一次都不碰。造

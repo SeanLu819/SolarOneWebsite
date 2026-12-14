@@ -96,7 +96,14 @@ fi
 # pages/seed_data.py is git-ignored — this step is what produces it on every build.
 # seed_data.json is the source of truth and is left untouched.
 echo "=== [build.sh] Regenerating seed_data.py from seed_data.json ==="
-python -m pages.seed_sync --json 2>&1
+# Explicit direction (2026-12-14): --json reads the committed JSON and only
+# writes pages/seed_data.py; it never writes seed_data.json. Cover/PDF repair
+# is opt-in via --repair and deliberately NOT part of the default build.
+# Fail closed: without this artifact every production page loses its content.
+if ! python -m pages.seed_sync --json 2>&1; then
+  echo "  ERROR: seed_sync --json failed — pages/seed_data.py would be missing/stale."
+  exit 1
+fi
 
 # 1.5b. Stamp the deploy date for sitemap <lastmod>.
 # Vercel's serverless checkout rewrites file mtimes — a live probe showed all 59

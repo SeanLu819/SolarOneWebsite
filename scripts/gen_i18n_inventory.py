@@ -271,12 +271,9 @@ E:/Python/python3/python.exe scripts/gen_i18n_inventory.py
 | C/D 段 产品/项目 | `seed_data.json` 的 `translations.<lang>` | 改 `seed_data.json` → `manage.py regenerate_seed` → 提交推送 |
 
 **注意**：后台 admin 的「自动翻译」按钮写的是**本地 DB**，而 DB 不是生产内容源。
-好消息是导出链路**已经存在**：`CacheClearMixin`（`pages/admin/mixins.py`）已在
-`save_model` / `delete_model` / `save_formset` 里调用 `seed_sync.sync_seed_data()`
-（= `sync_seed_from_db` 的别名，`pages/seed_sync.py:637`），所以**点「保存」就会把 DB
-导出成 `seed_data.json`**，不需要再手工跑命令。该链路已于 2026-09-17 加固（N-42）：
-导出失败、或处于 `IS_VERCEL` 环境时，会以 admin 警告条明示「本次修改不会上线」，
-不再只写静默 logger。
+导出必须**显式触发**（2026-12-14 起）：`python -m pages.seed_sync --from-db` 才会把
+DB 写成 `seed_data.json`；admin 的 `save_model` / `delete_model` / `save_formset`
+只清缓存，不再隐式导出，不带参数的 CLI 直接报错退出。
 
 ⚠️ 但**在生产（Vercel）上保存不会上线**：生产 FS 只读 + DB 是 `/tmp` 临时库，导出无法持久化。
 译文要真正上线，仍须在**本地**改（让 `seed_data.json` 更新）→ **提交推送** → Vercel 重建。

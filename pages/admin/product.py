@@ -471,7 +471,6 @@ class ProductAdmin(CacheClearMixin, admin.ModelAdmin):
         _ensure_variants_for_static_rels(gallery_rels)
         if touched:
             reset_static_image_hash_index()
-            self._sync_seed_files(request)
 
     def save_model(self, request, obj, form, change):
         super().save_model(request, obj, form, change)

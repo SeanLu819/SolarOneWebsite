@@ -19,7 +19,8 @@
 E:/Python/python3/python.exe manage.py check
 E:/Python/python3/python.exe manage.py test          # 全量约 1082 用例
 E:/Python/python3/python.exe scripts/dev_preview.py  # 本地预览 :8080，runserver --noreload
-E:/Python/python3/python.exe -m pages.seed_sync --json   # JSON → 构建产物（见 §3）
+E:/Python/python3/python.exe -m pages.seed_sync --json      # JSON → 构建产物（只读，见 §3）
+E:/Python/python3/python.exe -m pages.seed_sync --from-db   # DB → seed_data.json（显式导出）
 ```
 
 改代码后 `runserver` 不会自动重载，必须手动重启。
@@ -39,9 +40,14 @@ E:/Python/python3/python.exe -m pages.seed_sync --json   # JSON → 构建产物
 ## 3. 内容真源 — 最高频事故区
 
 - 生产**零数据库**：内容来自 `seed_data.json` → 构建期生成 `pages/seed_data.py`。
-- 🔴 `pages/seed_sync.py` **默认是 DB → JSON**，且会被 admin 保存自动触发。
-  只改 JSON 会被静默覆盖；只改 DB 也进不了生产。
-  **改文案：DB 与 JSON 同改，然后显式跑 `--json`**；改 DB 用 `.update()`（不触发 post_save）。
+- 🔴 同步方向必须**显式指定**（2026-12-14 起，默认方向陷阱已拆除）：
+  - `python -m pages.seed_sync --from-db` 才会把 DB 导出成 `seed_data.json`；
+    **不带参数直接报错退出（退出码 2），绝不写 JSON**。
+  - `python -m pages.seed_sync --json`（build.sh 用）只生成 `pages/seed_data.py`，
+    默认**不改任何内容**；封面修复 / PDF 补齐必须显式 `--repair`。
+  - admin 保存 / 删除 / 内联保存**不再**隐式导出，只清缓存。
+  - 发布流程：后台改内容 → 本地跑 `--from-db` → 提交 `seed_data.json` → 推送构建。
+    改 DB 用 `.update()`（不触发 post_save 的图片副作用）。
 - 写 JSON 前必须验证字节往返一致（文件为 CRLF，读出改完要 `.replace('\n','\r\n')`）。
 - 图片文件名上传即固化，改名须同步 JSON 才能避免线上 404。
 

@@ -11,8 +11,8 @@
   - ``ProductAdmin.save_related()``          → inline gallery（在 save_formset 之后）
 
 ⚠️ 本测试会真的往 ``static/images/products/<slug>/`` 写样本图，因此：
-  ① 用唯一 slug 便于清理；② ``_sync_seed_files`` 必须 mock 掉，
-  否则测试会覆盖真实的 ``seed_data.json``。
+  ① 用唯一 slug 便于清理；② 后台保存不再隐式导出 seed（2026-12-14），
+     这里只需 mock 掉耗时的 collectstatic 副作用。
 """
 import os
 import random
@@ -81,10 +81,6 @@ class AdminImagePathWritebackTest(TestCase):
         self.product = Product.objects.create(
             slug=self.slug, name='diag writeback', category='AREA_SITE',
             page_layout='detail')
-        self._sync_patch = mock.patch.object(
-            type(self.admin_obj), '_sync_seed_files', lambda self, request=None: None)
-        self._sync_patch.start()
-        self.addCleanup(self._sync_patch.stop)
 
     def tearDown(self):
         ProductImage.objects.filter(product=self.product).delete()
@@ -216,12 +212,7 @@ class AdminImageVariantHookTests(TestCase):
         self.addCleanup(self._override.disable)
         self.addCleanup(lambda: shutil.rmtree(self.tmp_root, ignore_errors=True))
 
-        # 后台保存的两个副作用与本守卫无关，且会把真实 seed_data.json 覆盖 /
-        # 触发耗时的 collectstatic ⇒ 一律 mock 掉。
-        self._seed_patch = mock.patch.object(
-            type(self.admin_obj), '_sync_seed_files', lambda self, request=None: None)
-        self._seed_patch.start()
-        self.addCleanup(self._seed_patch.stop)
+        # 后台保存的 collectstatic 副作用与本守卫无关，mock 掉以免变慢。
         self._collect_patch = mock.patch(
             'pages.admin.product.subprocess.run', lambda *a, **k: None)
         self._collect_patch.start()
