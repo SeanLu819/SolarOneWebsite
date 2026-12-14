@@ -335,6 +335,41 @@ class OpenGraphCompletenessTests(TestCase):
              int(_meta(html, 'og:image:height'))),
             'og:image:width/height 与该页实际图片文件尺寸不一致')
 
+    def test_size_tags_come_from_the_build_table_when_disk_is_absent(self):
+        """Production-only gap (2026-12-14): Vercel excludes ``static/**``.
+
+        ``vercel.json`` keeps the source images out of the serverless bundle, so
+        the build-time ``IMAGE_SIZES`` map is the only thing that can answer
+        there. Simulate that environment: the disk fallback returns nothing and
+        the bundled table answers with a size that is deliberately *different*
+        from the real file. Only a tag that actually consults the table can emit
+        1111x777 — the previous disk-only implementation shipped no tags at all,
+        which is exactly the failure this guard exists to catch.
+        """
+        from unittest import mock
+
+        from pages import image_variants
+
+        table = {'images/og-default.webp': (1111, 777)}
+        image_variants._size_cache.clear()
+        try:
+            with mock.patch.object(image_variants, '_bundled_image_sizes',
+                                   return_value=table), \
+                    mock.patch.object(image_variants, '_disk_image_size',
+                                      return_value=None):
+                html = self._html('/')
+        finally:
+            image_variants._size_cache.clear()
+
+        self.assertEqual('1111', _meta(html, 'og:image:width'),
+                         'og:image:width 没有从构建期尺寸表取值')
+        self.assertEqual('777', _meta(html, 'og:image:height'),
+                         'og:image:height 没有从构建期尺寸表取值')
+
+        # Cache isolation: with the patches gone the real card size is back.
+        self.assertEqual('1200', _meta(self._html('/'), 'og:image:width'))
+        self.assertEqual('630', _meta(self._html('/'), 'og:image:height'))
+
     def test_no_twitter_site_without_a_real_handle(self):
         """SiteConfig has no X/Twitter field, so any @handle would be invented."""
         from pages.models import SiteConfig
