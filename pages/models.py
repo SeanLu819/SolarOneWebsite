@@ -1035,22 +1035,32 @@ def _build_media_protected_set(media_root, subdir='products'):
     Used by the prune pass as a safety net so a valid static image is never
     deleted just because the sync could not locate its exact media source.
 
-    ``subdir`` defaults to ``products`` (existing callers). News passes
-    ``news`` so a photo whose DB-stored media path no longer matches the file
-    on disk is protected the same way product photos are.
+    ``subdir`` defaults to ``products`` (existing callers) and also accepts an
+    iterable of directory names. The products-page cards upload to
+    ``products_page/`` instead of ``products/``, so their sync passes both —
+    otherwise the safety net is an empty set for cards and only the per-card
+    ``current_names`` protects them. Only the **named** subtrees are walked:
+    scanning the whole media root would put nearly every static file into the
+    protected set and silently disable the prune.
     """
+    if isinstance(subdir, str):
+        subdirs = (subdir,)
+    else:
+        subdirs = tuple(subdir)
+
     protected = set()
-    root = os.path.join(media_root, subdir)
-    if not os.path.isdir(root):
-        return protected
     valid = ('.webp', '.png', '.jpg', '.jpeg', '.gif', '.svg')
-    try:
-        for dirpath, _dirs, files in os.walk(root):
-            for f in files:
-                if f.lower().endswith(valid):
-                    protected.add(_clean_hashed_filename(f))
-    except Exception:
-        pass
+    for name in subdirs:
+        root = os.path.join(media_root, name)
+        if not os.path.isdir(root):
+            continue
+        try:
+            for _dirpath, _dirs, files in os.walk(root):
+                for f in files:
+                    if f.lower().endswith(valid):
+                        protected.add(_clean_hashed_filename(f))
+        except Exception:
+            pass
     return protected
 
 
@@ -1218,9 +1228,19 @@ def _sync_ppc_media_to_static():
         except Exception:
             pass
 
-    # Safety net: never prune a card image that still has a source in media/.
-    media_protected = _build_media_protected_set(media_root)
-    _prune_stale_images(static_dir, current_names, media_protected)
+    # Safety net: never prune a card image that still has a source in media/ —
+    # and, like the Product/Project syncs, only prune when this pass actually
+    # resolved at least one card image. An empty set means no card has an image
+    # (or the table is empty), not that this shared directory is stale; pruning
+    # then wipes every committed card image at once, and only `media/` could
+    # restore them — which is exactly what is missing in that situation.
+    if current_names:
+        # Card uploads live under ``products_page/`` (not ``products/``), so the
+        # default protected set was empty here; pass both roots so a static file
+        # still backed by either one survives.
+        media_protected = _build_media_protected_set(
+            media_root, ('products', 'products_page'))
+        _prune_stale_images(static_dir, current_names, media_protected)
 
 
 @receiver(post_save, sender=ProductsPageCard)
