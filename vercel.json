@@ -4,7 +4,7 @@
   "outputDirectory": "public",
   "functions": {
     "api/index.py": {
-      "excludeFiles": "{static,staticfiles,media,docs,screenshots}/**"
+      "excludeFiles": "{static,staticfiles,media,docs,screenshots,diag-output,nigeria-storage-research,scripts,.github,.workbuddy}/**"
     }
   },
   "redirects": [

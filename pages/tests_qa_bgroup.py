@@ -20,10 +20,11 @@ would otherwise answer 400).
 
 import json
 import re
+import shutil
 import subprocess
 import email.utils
 from datetime import datetime
-from unittest import mock
+from unittest import mock, skipUnless
 
 import xml.etree.ElementTree as ET
 from django.conf import settings
@@ -83,13 +84,20 @@ class BuildScriptLlmsTxtTests(TestCase):
         self.assertIsNotNone(cp_idx, 'build.sh missing `cp llm.txt public/llms.txt`')
 
         # public/ must be (re)created before the copy, so the file is not lost.
+        # 🔴 v1.10.48：清空 public/ 必须保留已跟踪的 `public/.gitkeep` ——
+        # `.gitignore` 忽略 `public/`，这个占位文件是目录留在 git 里的唯一原因；
+        # 旧的 `rm -rf public` 把它一起删掉，本地每构建一次就永久显示一个
+        # tracked deletion。
         mkdir_idx = next(
             (i for i, ln in enumerate(lines) if ln.strip() == 'mkdir -p public'), None)
-        rm_idx = next(
-            (i for i, ln in enumerate(lines) if ln.strip() == 'rm -rf public'), None)
+        clear_idx = next(
+            (i for i, ln in enumerate(lines)
+             if ln.strip().startswith('find public -mindepth 1')), None)
         self.assertIsNotNone(mkdir_idx, 'build.sh missing `mkdir -p public`')
-        self.assertIsNotNone(rm_idx, 'build.sh missing `rm -rf public`')
-        self.assertLess(rm_idx, cp_idx, '`rm -rf public` must precede the copy')
+        self.assertIsNotNone(clear_idx,
+                             'build.sh missing the `find public …` clear step')
+        self.assertLess(clear_idx, cp_idx,
+                        'clearing public/ must precede the copy')
         self.assertLess(mkdir_idx, cp_idx, '`mkdir -p public` must precede the copy')
 
         # And it must live inside the `if [ -f llm.txt ]` guard so a missing
@@ -97,6 +105,29 @@ class BuildScriptLlmsTxtTests(TestCase):
         guarded = any('if [ -f llm.txt ]' in ln for ln in lines[:cp_idx])
         self.assertTrue(guarded, 'llms.txt copy is not guarded by `if [ -f llm.txt ]`')
 
+    def test_build_sh_preserves_the_tracked_public_placeholder(self):
+        """清空 public/ 不能删掉 `public/.gitkeep`（它是 tracked 文件）。
+
+        `.gitignore` 里有 `public/`，`public/.gitkeep` 却已提交 —— 它是这个目录
+        能留在 git 里的唯一原因。`rm -rf public` 会把它删掉，于是本地每跑一次
+        构建，`git status` 就多一条永久删除。
+        """
+        build_sh = (settings.BASE_DIR / 'build.sh').read_text(encoding='utf-8')
+        # 只看命令本身：注释里提到旧写法不算命中（本项目注释会解释为什么删掉它）。
+        commands = [ln.strip() for ln in build_sh.splitlines()
+                    if not ln.strip().startswith('#')]
+        self.assertNotIn(
+            'rm -rf public', commands,
+            '`rm -rf public` 又回来了 —— 它会删掉已跟踪的 public/.gitkeep')
+        clear_line = next(
+            (ln for ln in build_sh.splitlines()
+             if ln.strip().startswith('find public -mindepth 1')), None)
+        self.assertIsNotNone(clear_line, 'build.sh missing the public/ clear step')
+        self.assertIn('gitkeep', clear_line,
+                      '清空 public/ 时必须显式豁免 public/.gitkeep')
+
+    @skipUnless(shutil.which('bash'),
+                'bash not installed — Windows dev box; Linux/CI executes this')
     def test_build_sh_syntax_valid(self):
         rc = subprocess.run(
             ['bash', '-n', str(settings.BASE_DIR / 'build.sh')],

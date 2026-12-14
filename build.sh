@@ -122,8 +122,13 @@ cat pages/build_meta.py
 # the whole ~140 MB tree across — that copy was the single heaviest step in the old
 # build (2026-09-28 build-speed fix).
 echo "=== [build.sh] Preparing public/ CDN root ==="
-rm -rf public
+# 🔴 `public/.gitkeep` is TRACKED: `.gitignore` ignores `public/`, so that
+# placeholder is the only thing keeping the directory in git. `rm -rf public`
+# deleted it as well, so every local build left a permanent
+# "deleted: public/.gitkeep" in `git status` (and the next commit would have
+# removed it from the repo). Clear the *contents* and keep the placeholder.
 mkdir -p public
+find public -mindepth 1 -maxdepth 1 ! -name '.gitkeep' -exec rm -rf {} +
 export VERCEL_STATIC_ROOT=public/static
 
 echo "=== [build.sh] Generating responsive image variants (batch C) ==="
@@ -237,8 +242,8 @@ fi
 # 5.5. Root AI summary (llm.txt) — must be reachable at https://<domain>/llm.txt.
 # public/ is Vercel's CDN root, and the filesystem hit takes precedence over the
 # catch-all rewrite to Django, so a plain copy here is what makes it live.
-# Source of truth is the repo-root llm.txt (do NOT put it in public/ — step 3
-# does `rm -rf public`).
+# Source of truth is the repo-root llm.txt (do NOT put it in public/ — the
+# CDN-root step above clears public/ on every build).
 if [ -f llm.txt ]; then
     cp llm.txt public/llm.txt
     # B1 (SEO/GEO 2026-09): also publish the plural llm.txt convention name

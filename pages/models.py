@@ -1147,11 +1147,17 @@ def sync_product_on_save(sender, instance, **kwargs):
     except Exception:
         pass
 
-    # Remove stale files no longer referenced. Pass the set of image basenames
-    # that still exist in media/ so we never prune a valid image that the sync
-    # simply failed to re-derive this pass (hash/subdir mismatch, etc.).
-    media_protected = _build_media_protected_set(media_root)
-    _prune_stale_images(static_dir, current_names, media_protected)
+    # Remove stale files no longer referenced — **only when this pass actually
+    # resolved at least one image**. An empty set means the media files were
+    # missing, not that the product references no images; pruning then deletes
+    # committed static copies that have no media counterpart at all (the same
+    # rule `_sync_project_media_to_static` learned in the v1.10.25 Bohemia
+    # Manor data loss). Pass the set of image basenames that still exist in
+    # media/ so we never prune a valid image that the sync simply failed to
+    # re-derive this pass (hash/subdir mismatch, etc.).
+    if current_names:
+        media_protected = _build_media_protected_set(media_root)
+        _prune_stale_images(static_dir, current_names, media_protected)
 
 
 @receiver(post_save, sender=ProductImage)

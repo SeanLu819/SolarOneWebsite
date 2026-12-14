@@ -94,33 +94,46 @@ def _resolve_static_path(db_path, slug, asset_type='products', field_name=''):
 
 
 def _list_static_dir(rel_dir):
-    """List files in a static directory (cached)."""
-    results = []
-    try:
-        from django.conf import settings
-        dirs_to_check = []
-        static_root = str(getattr(settings, 'STATIC_ROOT', ''))
-        if static_root:
-            dirs_to_check.append(os.path.join(static_root, rel_dir))
-        for d in getattr(settings, 'STATICFILES_DIRS', []):
-            dirs_to_check.append(os.path.join(str(d), rel_dir))
-    except Exception:
-        dirs_to_check = [os.path.join('static', rel_dir)]
+    """List image files in a static directory.
 
-    for d in dirs_to_check:
-        if os.path.isdir(d):
-            try:
-                for f in os.listdir(d):
-                    if f.lower().endswith(('.webp', '.jpg', '.jpeg', '.png', '.gif')):
-                        results.append(f)
-                break
-            except OSError:
-                pass
-    return results
+    🔴 v1.10.48 — 与 ``_static_file_exists`` **同一口径**：只认真源
+    （``STATICFILES_DIRS``，即仓库里的 ``static/``），经由
+    ``source_file_set`` 统一计算。
+
+    旧实现先查 ``STATIC_ROOT``（``staticfiles/`` 的上一轮 collectstatic
+    快照）且第一个存在的目录就 ``break``，于是同一轮里「目录里有哪些文件」
+    来自快照、而「这个文件在不在」来自真源 —— 两个口径打架时产品卡会挑中
+    只存在于快照里的旧封面名，seed 写进幽灵路径，线上 404。
+    """
+    prefix = rel_dir.strip('/').replace('\\', '/') + '/'
+    names = []
+    for rel in _static_file_set():
+        if not rel.startswith(prefix):
+            continue
+        name = rel[len(prefix):]
+        if '/' in name:
+            continue
+        if name.lower().endswith(('.webp', '.jpg', '.jpeg', '.png', '.gif')):
+            names.append(name)
+    return sorted(names)
 
 
 _static_cache = None
 _static_cache_base = None
+
+
+def _static_file_set(base_dir=None):
+    """Cached set of static-relative paths — the single existence predicate.
+
+    Both ``_static_file_exists`` and ``_list_static_dir`` read this, so the
+    directory listing and the per-file check can never disagree about which
+    tree is authoritative (see ``pages.static_scan.source_file_set``).
+    """
+    global _static_cache, _static_cache_base
+    if _static_cache is None or _static_cache_base != base_dir:
+        _static_cache = source_file_set(base_dir)
+        _static_cache_base = base_dir
+    return _static_cache
 
 
 def _static_file_exists(rel_path, base_dir=None):
@@ -130,11 +143,7 @@ def _static_file_exists(rel_path, base_dir=None):
     （``staticfiles/``）是上一轮 collectstatic 的快照，不能参与"存在"判定 ——
     见 ``pages.static_scan.source_file_set`` 的事故说明。
     """
-    global _static_cache, _static_cache_base
-    if _static_cache is None or _static_cache_base != base_dir:
-        _static_cache = source_file_set(base_dir)
-        _static_cache_base = base_dir
-    return rel_path in _static_cache
+    return rel_path in _static_file_set(base_dir)
 
 
 def _product_gallery_paths(product):

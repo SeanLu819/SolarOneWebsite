@@ -1,11 +1,13 @@
 name: CI
 
 # 触发：push 到 main 与任意 PR 都会跑。
-# 目的：用 GitHub Actions 把当前手动跑的 88 个 Django 测试（~4 秒）转成强制门禁，
+# 目的：用 GitHub Actions 把全量 Django 测试变成强制门禁 ——
+#       v1.10.48 实际值：1146 个用例，本机（Windows / sqlite）≈85 秒，
+#       CI ubuntu 略慢（含建库与迁移）。
 #       杜绝「改了 CSS/模板没跑测试、问题只在真机暴露」的回归路径（v1.1.19 教训）。
 #       附 `pip audit` 做依赖漏洞扫描（advisory，不阻塞主流程）。
 # 关联：
-#   - docs/优化建议清单.md N-25（72 → 73 个测试仍靠手动跑，无 CI）
+#   - docs/优化建议清单.md N-25（测试曾全靠手动跑，无 CI）
 #   - docs/三屏响应式优化方案.md §16.3 第 ④ 项
 #   - v1.5.3 起：requirements.txt 必须含 Pillow，否则干净环境下 14 个 ImageField
 #     触发 fields.E210，测试直接 SystemCheckError 中断（CI run #1–#5 全红的原因）

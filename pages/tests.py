@@ -1907,6 +1907,22 @@ class VercelConfigTests(SimpleTestCase):
             ['static/**', 'staticfiles/**', 'media/**'],
         )
 
+    def test_non_runtime_directories_are_excluded(self):
+        """诊断 / 研究 / 脚本 / CI 目录同样不进函数包（v1.10.48）。
+
+        它们只在开发机和构建期用得上，跟着 lambda 一起上传既增体积又没必要；
+        仍是**一条**花括号 glob（schema 只接受 string，见上面的说明）。
+        """
+        functions = self._cfg().get('functions') or {}
+        if not functions:
+            self.skipTest('vercel.json 未配置 functions')
+        options = next(iter(functions.values()))
+        excluded = _expand_braces(options.get('excludeFiles') or '')
+        for entry in ('diag-output/**', 'nigeria-storage-research/**',
+                      'scripts/**', '.github/**', '.workbuddy/**'):
+            self.assertIn(entry, excluded,
+                          f'{entry} 未排除出函数包（诊断/研究/脚本目录不需要上传）')
+
 
 # ---------------------------------------------------------------------------
 # Production statelessness (A1 / B3 / B4 / B7, v1.6.0)

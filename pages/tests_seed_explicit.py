@@ -168,3 +168,49 @@ class AdminSaveDoesNotExportTests(TestCase):
             SiteConfigAdmin(SiteConfig, AdminSite()).save_model(None, obj, None, False)
         self.assertFalse(m_db.called, 'admin 保存又调用了 sync_seed_from_db')
         self.assertFalse(m_json.called, 'admin 保存又调用了 sync_seed_from_json')
+
+
+class SeedStaticLookupSingleSourceTests(SimpleTestCase):
+    """目录列举与单文件存在性必须同源（只认真源 ``static/``）。
+
+    🔴 v1.10.48：``seed_sync._list_static_dir`` 曾经先查 ``STATIC_ROOT``
+    （``staticfiles/`` 里上一轮 collectstatic 的快照）并在第一个存在的目录上
+    ``break``，而 ``_static_file_exists`` 只认真源 —— 同一轮里两个口径打架时，
+    产品卡会挑中只在快照里存在的旧封面名，seed 写入幽灵路径，线上 404。
+    """
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix='seedstatic_'))
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+        self.source = self.tmp / 'static'
+        self.snapshot = self.tmp / 'staticfiles'
+        (self.source / 'images' / 'products' / 'demo').mkdir(parents=True)
+        (self.snapshot / 'images' / 'products' / 'demo').mkdir(parents=True)
+        (self.source / 'images' / 'products' / 'demo' / 'fresh.webp').write_bytes(b'x')
+        (self.snapshot / 'images' / 'products' / 'demo' / 'stale.webp').write_bytes(b'x')
+
+    def _settings(self, **kwargs):
+        seed_sync._static_cache = None
+        seed_sync._static_cache_base = None
+        self.addCleanup(setattr, seed_sync, '_static_cache', None)
+        self.addCleanup(setattr, seed_sync, '_static_cache_base', None)
+        return self.settings(**kwargs)
+
+    def test_listing_ignores_the_static_root_snapshot(self):
+        with self._settings(STATICFILES_DIRS=[str(self.source)],
+                            STATIC_ROOT=str(self.snapshot)):
+            listed = seed_sync._list_static_dir('images/products/demo/')
+        self.assertEqual(
+            listed, ['fresh.webp'],
+            '目录列举命中 staticfiles/ 快照（应只认真源 static/）')
+
+    def test_listing_and_existence_agree(self):
+        with self._settings(STATICFILES_DIRS=[str(self.source)],
+                            STATIC_ROOT=str(self.snapshot)):
+            listed = seed_sync._list_static_dir('images/products/demo')
+            exists = seed_sync._static_file_exists(
+                'images/products/demo/stale.webp')
+        self.assertFalse(exists, '存在性判定又看 staticfiles/ 了')
+        self.assertNotIn('stale.webp', listed,
+                         '目录列举与存在性判定口径不一致（快照里的文件被列出）')
+
