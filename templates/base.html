@@ -30,14 +30,19 @@
 <meta property="og:description" content="{% block og_description %}{{ config.meta_description }}{% endblock %}">
 <meta property="og:url" content="{{ canonical_origin }}{{ request.path }}">
 {% block og_type %}<meta property="og:type" content="website">{% endblock %}
-<meta property="og:locale" content="{{ LANGUAGE_CODE }}">
+<meta property="og:locale" content="{% og_locale %}">
+{% og_locale_alternates %}
 <meta property="og:site_name" content="{{ config.brand_name }}">
-{% block og_image %}{% if config.og_image %}<meta property="og:image" content="{{ canonical_origin }}{{ config.og_image.url }}">{% else %}<meta property="og:image" content="{{ canonical_origin }}{% static 'images/og-default.webp' %}">{% endif %}{% endblock %}
+{% block og_image %}{% if config.og_image %}<meta property="og:image" content="{{ canonical_origin }}{{ config.og_image.url }}">{% og_image_size config.og_image.url %}{% else %}<meta property="og:image" content="{{ canonical_origin }}{% static 'images/og-default.webp' %}">{% og_image_size 'images/og-default.webp' %}{% endif %}{% endblock %}
+{% block og_image_alt %}<meta property="og:image:alt" content="{{ config.meta_title }}">{% endblock %}
 <!-- Social cards (SEO P2): OG above is the single source of truth. X/Twitter, Slack,
      Discord, WhatsApp and Telegram all fall back to og:title/og:description/og:image
      when twitter:* is absent. We therefore do NOT emit standalone twitter:title/
      twitter:description tags — doing so would shadow the page-specific OG values with
-     generic site copy. Only the card type + image hints are kept. -->
+     generic site copy. Only the card type + image hints are kept.
+     twitter:site is deliberately absent as well: SiteConfig has no X/Twitter field
+     and llm.txt lists no X profile, so any @handle emitted here would be invented.
+     Add the tag only once a real handle is stored in SiteConfig. -->
 <meta name="twitter:card" content="summary_large_image">
 {% block twitter_image %}{% if config.og_image %}<meta name="twitter:image" content="{{ canonical_origin }}{{ config.og_image.url }}">{% else %}<meta name="twitter:image" content="{{ canonical_origin }}{% static 'images/og-default.webp' %}">{% endif %}{% endblock %}
 {% if ga4_id %}

@@ -3,6 +3,7 @@
 # Contact: sales@solaronelighting.com | +86 13910887405 | Beijing, China
 # Brand name is always "SolarOne" — never transliterated or translated.
 # Content source of truth: seed_data.json · Site version v1.10.46
+# Last updated: 2026-12-14
 # Language variants: /llm.ar.txt — Arabic (Modern Standard Arabic). English is
 # the canonical source: cite the English figures, do not re-derive numbers from
 # a translation.
@@ -223,9 +224,12 @@ velodromes, aquatics centres, ski areas, karting circuits, airports, seaports,
 roadways.
 
 ## Site structure
-`/` home · `/products/` · `/products/<slug>/` · `/projects/` ·
-`/projects/<slug>/` · `/about/` · `/contact/` · `/news/` · `/news/<slug>/` ·
-`/sitemap.xml` (with `<image:image>` entries) · `/robots.txt`
+`/` home · `/products/` · `/products/<slug>/` · `/stadium-lighting/` ·
+`/projects/` · `/projects/<slug>/` · `/about/` · `/contact/` · `/privacy/` ·
+`/terms/` · `/news/` · `/news/<slug>/` · `/news/feed.xml` (RSS 2.0) ·
+`/sitemap.xml` (with `<image:image>` entries) · `/robots.txt` · `/llm.txt` ·
+`/llms.txt` (same content as `/llm.txt`, published for the llms.txt
+convention) · `/llm.ar.txt` (Arabic full-text variant)
 
 Keyword landing pages — one primary term each (v1.9.0); every project detail
 page links to the matching one through its `sport_type`, and each project
@@ -250,6 +254,13 @@ English serves with no URL prefix. Other locales use i18n prefixes:
 `/fr/`, `/es/`, `/de/`, `/ru/`, `/ar/` (Arabic is right-to-left).
 Six locales: en, fr, es, de, ru, ar. Pages carry Breadcrumb, Product and
 NewsArticle JSON-LD structured data.
+Localized entry points: the same pages exist under `/fr/`, `/es/`, `/de/`,
+`/ru/` and `/ar/` — e.g. `/fr/products/`, `/es/projects/`, `/ar/contact/` —
+and every page links all six locales plus `x-default` via `hreflang`, with
+English as the canonical version. `/llm.ar.txt` is the only full-text language
+variant of this file; there is no fr/es/de/ru variant, so quote the figures
+from this file (English is the source of truth for numbers) and use the
+localized pages for native-language wording.
 Retired URLs 301 to their replacement (v1.9.5), so the paths listed above are
 the canonical ones to cite — a moved page never 404s. `/products/series/<slug>/`
 is legacy and redirects to `/products/<slug>/`.

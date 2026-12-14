@@ -2,13 +2,15 @@
 {% load i18n %}
 {% load static %}
 {% load image_tags %}
+{% load seo_tags %}
 
 {% block title %}{{ article.title_t|default:article.title }} — SolarOne News{% endblock %}
 {% block meta_description %}{{ article.summary_t|default:article.summary|truncatechars:160 }}{% endblock %}
 {% block og_title %}{{ article.title_t|default:article.title }} — SolarOne News{% endblock %}
 {% block og_description %}{{ article.summary_t|default:article.summary|truncatechars:160 }}{% endblock %}
 {% block og_type %}<meta property="og:type" content="article">{% endblock %}
-{% block og_image %}{% if article.social_image_url %}<meta property="og:image" content="{{ canonical_origin }}{{ article.social_image_url }}">{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block og_image %}{% if article.social_image_url %}<meta property="og:image" content="{{ canonical_origin }}{{ article.social_image_url }}">{% og_image_size article.social_image_url %}{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block og_image_alt %}{% if article.social_image_url %}<meta property="og:image:alt" content="{{ article.title_t|default:article.title }}">{% else %}{{ block.super }}{% endif %}{% endblock %}
 
 {% block page_css %}
 <style nonce="{{ request.csp_nonce }}">
@@ -138,6 +140,13 @@
 
 {% block content %}
 
+{% comment %}dateModified is emitted only when the row carries a REAL edit
+   timestamp. Seed articles (the production content source) have `published_at`
+   but no `updated_at`, so the key is omitted there rather than claiming the
+   article was modified on its publication date. The DB path does expose
+   `updated_at` (auto_now), and that is the value emitted. The publisher logo is
+   inlined as an ImageObject so NewsArticle satisfies the rich-result contract
+   without a second fetch of the Organization block.{% endcomment %}
 <script nonce="{{ request.csp_nonce }}" type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -148,7 +157,13 @@
   "datePublished": "{{ article.published_at|date:'c' }}",
   "url": "{{ canonical_origin }}{% url 'news_detail' article.slug %}",
   "author": {"@type": "Organization", "name": "SolarOne", "@id": "{{ canonical_origin }}/#organization"},
-  "publisher": {"@type": "Organization", "name": "SolarOne", "@id": "{{ canonical_origin }}/#organization"}{% if article.social_image_url %},
+  "publisher": {
+    "@type": "Organization",
+    "name": "SolarOne",
+    "@id": "{{ canonical_origin }}/#organization",
+    "logo": {"@type": "ImageObject", "url": "{{ canonical_origin }}{{ config.logo_url }}"}
+  }{% if article.updated_at %},
+  "dateModified": "{{ article.updated_at|date:'c' }}"{% endif %}{% if article.social_image_url %},
   "image": "{{ canonical_origin }}{{ article.social_image_url }}"{% endif %}
 }
 </script>

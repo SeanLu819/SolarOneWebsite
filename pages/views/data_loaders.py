@@ -411,6 +411,10 @@ def _normalize_news_article(a, lang='en'):
         'summary': a.get('summary', ''),
         'content': a.get('content', ''),
         'published_at': published_at,
+        # Real edit timestamp for the JSON-LD ``dateModified``. The seed carries
+        # none today, so this stays empty and the template omits the key rather
+        # than passing the publication date off as a modification date.
+        'updated_at': a.get('updated_at', '') or '',
         'image_url': _static_url(a.get('image', '')),
         'images': images,
         'translations': a.get('translations') or {},
@@ -434,6 +438,7 @@ _NEWS_ROW_BASE = (
     'summary',
     'content',
     'published_at',
+    'updated_at',
     'image_url',
     'images',
     'translations',
@@ -495,6 +500,7 @@ def _normalize_news_row(a, lang='en'):
         'summary': a.summary or '',
         'content': a.content,
         'published_at': a.published_at,
+        'updated_at': a.updated_at,
         'image_url': _news_db_image_url(a.image),
         'images': [
             {

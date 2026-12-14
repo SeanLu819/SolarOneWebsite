@@ -2,6 +2,7 @@
 {% load i18n %}
 {% load static %}
 {% load image_tags %}
+{% load seo_tags %}
 
 {% block title %}{% blocktrans %}News — SolarOne LED Lighting Updates{% endblocktrans %}{% endblock %}
 {% block meta_description %}{% blocktrans %}Latest news, product launches, and insights from SolarOne. Stay updated on LED lighting innovations and the latest industry developments.{% endblocktrans %}{% endblock %}
@@ -30,8 +31,9 @@
    NOTE: write these tag names without their delimiters in this comment. Django
    parses tags inside comments too, and spelling one out raises
    TemplateSyntaxError. {% endcomment %}
-{% block og_image %}{% if articles.0.social_image_url %}<meta property="og:image" content="{{ canonical_origin }}{{ articles.0.social_image_url }}">{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block og_image %}{% if articles.0.social_image_url %}<meta property="og:image" content="{{ canonical_origin }}{{ articles.0.social_image_url }}">{% og_image_size articles.0.social_image_url %}{% else %}{{ block.super }}{% endif %}{% endblock %}
 {% block twitter_image %}{% if articles.0.social_image_url %}<meta name="twitter:image" content="{{ canonical_origin }}{{ articles.0.social_image_url }}">{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block og_image_alt %}{% if articles.0.social_image_url %}<meta property="og:image:alt" content="{{ articles.0.title_t|default:articles.0.title }}">{% else %}{{ block.super }}{% endif %}{% endblock %}
 
 {% block page_css %}
 <style nonce="{{ request.csp_nonce }}">
@@ -290,6 +292,41 @@
       if (!hidden.length) btn.hidden = true;
     });
   })();
+</script>
+
+{% comment %}CollectionPage + ItemList (SEO/GEO batch, 2026-12-14): the listing is
+   a collection, so it declares itself as one and names the articles it links to.
+   The ItemList mirrors the visible grid (same `articles` queryset, same order),
+   so the markup can never advertise an article the page does not show. The
+   literals below are the same ones the title/meta tags use, passed through the
+   trans tag so a translated page carries translated structured data.{% endcomment %}
+<script nonce="{{ request.csp_nonce }}" type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "@id": "{{ canonical_origin }}{{ request.path }}#collection",
+  "url": "{{ canonical_origin }}{{ request.path }}",
+  "name": "{% trans "Latest Updates" %} — {{ config.brand_name|escapejs }}",
+  "description": "{% trans "Latest news, product launches, and insights from SolarOne. Stay updated on LED lighting innovations and the latest industry developments." %}",
+  "isPartOf": {"@type": "WebSite", "@id": "{{ canonical_origin }}/#website"},
+  "mainEntity": {
+    "@type": "ItemList",
+    "@id": "{{ canonical_origin }}{{ request.path }}#itemlist",
+    "itemListElement": [
+      {% for article in articles %}
+      {
+        "@type": "ListItem",
+        "position": {{ forloop.counter }},
+        "item": {
+          "@type": "WebPage",
+          "name": "{{ article.title_t|default:article.title|escapejs }}",
+          "url": "{{ canonical_origin }}{% url 'news_detail' article.slug %}"
+        }
+      }{% if not forloop.last %},{% endif %}
+      {% endfor %}
+    ]
+  }
+}
 </script>
 
 {% endblock %}

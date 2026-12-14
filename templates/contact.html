@@ -203,4 +203,23 @@
 </script>
 {% endif %}
 
+{% comment %}ContactPage (SEO/GEO batch, 2026-12-14): this is the page whose job
+   is "talk to this organisation", so it declares itself as one. `about` and
+   `mainEntity` point at the site-wide Organization node by @id (defined in
+   base.html) instead of repeating the address and phone here — a second copy
+   would drift from the Organization block the rest of the site publishes.{% endcomment %}
+<script nonce="{{ request.csp_nonce }}" type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ContactPage",
+  "@id": "{{ canonical_origin }}{{ request.path }}#contactpage",
+  "url": "{{ canonical_origin }}{{ request.path }}",
+  "name": "{% trans "Contact Us" %} — {{ config.brand_name|escapejs }}",
+  "description": "{% trans "Contact SolarOne's engineering team for professional LED lighting solutions. Get a full photometric proposal within 48 hours. Beijing, China headquarters." %}",
+  "isPartOf": {"@type": "WebSite", "@id": "{{ canonical_origin }}/#website"},
+  "about": {"@type": "Organization", "@id": "{{ canonical_origin }}/#organization"},
+  "mainEntity": {"@type": "Organization", "@id": "{{ canonical_origin }}/#organization"}
+}
+</script>
+
 {% endblock %}

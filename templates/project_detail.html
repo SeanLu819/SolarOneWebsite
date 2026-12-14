@@ -3,6 +3,7 @@
 {% load static %}
 {% load text_filters %}
 {% load image_tags %}
+{% load seo_tags %}
 
 {% block title %}{% if project %}{{ project.seo_title_t }}{% else %}{% trans "Project Not Found" %} — SolarOne{% endif %}{% endblock %}
 {% block meta_description %}{% if project %}{{ project.seo_description_t }}{% else %}{{ config.meta_description }}{% endif %}{% endblock %}
@@ -11,7 +12,8 @@
 {% comment %}og:description keeps the FULL project name (unclamped) — the meta description above is cut to 160 chars for the SERP, so reusing it would end a shared card in an ellipsis.{% endcomment %}
 {% block og_description %}{% if project %}{{ project.og_description_t|default:project.seo_description_t }}{% else %}{{ config.meta_description }}{% endif %}{% endblock %}
 {% block og_type %}<meta property="og:type" content="article">{% endblock %}
-{% block og_image %}{% if project and project.image_url %}<meta property="og:image" content="{{ canonical_origin }}{{ project.image_url }}">{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block og_image %}{% if project and project.image_url %}<meta property="og:image" content="{{ canonical_origin }}{{ project.image_url }}">{% og_image_size project.image_url %}{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block og_image_alt %}{% if project and project.image_url %}<meta property="og:image:alt" content="{{ project.title_t }} — SolarOne">{% else %}{{ block.super }}{% endif %}{% endblock %}
 
 {% block page_css %}
 {% comment %}The related-products stylesheet is shipped unconditionally (it is
