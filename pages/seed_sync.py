@@ -523,22 +523,43 @@ def _seed_section_comments(seed_data):
     }
 
 
-def _siteconfig_to_dict():
+#: Integer flavours that must survive serialization as numbers (not strings).
+_INTEGER_FIELD_TYPES = frozenset({
+    'AutoField', 'BigAutoField', 'SmallAutoField',
+    'IntegerField', 'BigIntegerField', 'SmallIntegerField',
+    'PositiveIntegerField', 'PositiveSmallIntegerField',
+    'PositiveBigIntegerField',
+})
+
+
+def _siteconfig_to_dict(model=None):
     """Serialize SiteConfig to a plain dict for seed JSON.
 
     Image fields (hero_background, logo, og_image) are resolved to their
-    static/ path strings. All other fields are included as-is.
+    static/ path strings. All other fields keep their **Python type**:
+    booleans stay ``True``/``False``, integers stay ``0``/``1``, floats stay
+    numbers. Only ``None`` becomes ``''``.
+
+    🔴 旧实现一律 ``str(val) if val else ''``，把 ``False`` / ``0`` 压成了
+    空串 —— JSON 里读回来无法区分「关」与「未设置」。SiteConfig 目前全是文本
+    字段（碰不到这条），但这是新增 BooleanField/IntegerField 之前的前置修复：
+    否则第一次加开关字段，admin 里关掉开关就会在构建产物里变成空串。
+    ``DecimalField`` 是唯一例外：JSON 没有 Decimal 类型，用 ``str(val)`` 保留
+    精确数值（``Decimal('0')`` 是 falsy，旧实现同样会把它吃成空串）。
+
+    ``model`` is keyword-only in practice: tests pass a throwaway model with
+    Boolean/Integer fields to prove the type handling end-to-end.
     """
     from pages.models import SiteConfig
 
-    cfg = SiteConfig.objects.first()
+    model = model or SiteConfig
+    cfg = model.objects.first()
     if not cfg:
         return {}
 
-    _image_fields = {'hero_background', 'logo', 'og_image'}
     data = {}
 
-    for field in SiteConfig._meta.get_fields():
+    for field in model._meta.get_fields():
         if not hasattr(field, 'attname') or field.attname.endswith('_ptr_id'):
             continue
         name = field.attname if hasattr(field, 'attname') else field.name
@@ -546,12 +567,10 @@ def _siteconfig_to_dict():
             continue
 
         val = getattr(cfg, name, None)
-        if val is None:
-            val = ''
 
         if isinstance(field, models.ImageField):
             path = _resolve_static_path(
-                getattr(val, 'name', '') if hasattr(val, 'name') else str(val),
+                getattr(val, 'name', '') if hasattr(val, 'name') else str(val or ''),
                 name,
                 'site',
                 field_name=name,
@@ -559,8 +578,20 @@ def _siteconfig_to_dict():
             data[name] = path
         elif isinstance(field, models.ForeignKey):
             continue
+        elif val is None:
+            data[name] = ''
         else:
-            data[name] = str(val) if val else ''
+            internal_type = field.get_internal_type()
+            if internal_type == 'BooleanField':
+                data[name] = bool(val)
+            elif internal_type in _INTEGER_FIELD_TYPES:
+                data[name] = int(val)
+            elif internal_type == 'FloatField':
+                data[name] = float(val)
+            elif internal_type == 'DecimalField':
+                data[name] = str(val)
+            else:
+                data[name] = str(val) if val else ''
 
     return data
 

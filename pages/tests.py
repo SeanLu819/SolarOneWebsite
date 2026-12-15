@@ -405,7 +405,7 @@ class ProductSeriesRedirectTests(TestCase):
         self.assertEqual(resp['Location'], '/fr/products/fl1m/')
 
 
-class AboveTheFoldImageTests(SimpleTestCase):
+class AboveTheFoldImageTests(TestCase):
     """P1 — first-screen (LCP) images must be eager and high priority.
 
     Guards against regressions where a hero/banner image gets re-tagged
@@ -427,9 +427,14 @@ class AboveTheFoldImageTests(SimpleTestCase):
         self._assert_lcp(tags[0])
 
     def test_home_hero_first_slide_is_lcp(self):
+        # 渲染后断言：首帧 LCP 图必须真的进入首页响应。只扫模板源码时，
+        # 「图片被 {% if %} 包住 / 整块被注释」这类改动照样绿，浏览器却直接白屏。
+        resp = self.client.get('/', HTTP_HOST='localhost')
+        self.assertEqual(resp.status_code, 200)
         tags = re.findall(r'<img[^>]*class="hero-slide active"[^>]*>',
-                          self._read('home.html'))
-        self.assertEqual(len(tags), 1)
+                          resp.content.decode())
+        self.assertEqual(len(tags), 1,
+                         '首页首屏 hero 图（.hero-slide.active）应恰好渲染一张')
         self._assert_lcp(tags[0])
 
     def test_products_page_banner_not_lazy(self):
@@ -1336,9 +1341,17 @@ class ResponsivePhase2Tests(TestCase):
         self.assertRegex(self.css,
             r'html\.js \.reveal\s*\{[^}]*opacity:\s*0',
             '.reveal 初始隐藏必须带 html.js 前缀')
-        self.assertIn("document.documentElement.classList.add('js')",
-            self.base_html,
-            'base.html 必须在 <head> 注入 html.js 类（渲染阻塞前）')
+        # 渲染后断言（不再扫源码文本）：这段 inline script 必须真的出现在响应里，
+        # 且带 CSP nonce —— 否则浏览器会拦掉它，html.js 永不添加，首屏 hero /
+        # 文案永远是 opacity:0。源码里字符串还在、测试照绿，正是要防的假绿。
+        resp = self.client.get('/', HTTP_HOST='localhost')
+        self.assertEqual(resp.status_code, 200)
+        self.assertRegex(
+            resp.content.decode(),
+            r"<script nonce=\"[^\"]+\">\s*"
+            r"document\.documentElement\.classList\.add\('js'\);\s*</script>",
+            '渲染结果里没有带 nonce 的 html.js 注入脚本（CSP 会拦掉 inline script，'
+            '首屏 reveal 内容将永久隐藏）')
 
     def test_reveal_hidden_rule_has_no_bare_selector(self):
         # 裸 .reveal { opacity:0 } 会重新导致无 JS 白屏 —— 必须一律带 html.js 前缀。
@@ -3544,8 +3557,13 @@ class P0StyleConsistencyTests(TestCase):
         self.assertIsNotNone(m, '.btn-primary:hover 规则缺失')
         # 先剥注释：规则内的说明注释会提到旧字面量，只断言真实声明
         block = re.sub(r'/\*.*?\*/', '', m.group(0), flags=re.DOTALL)
-        self.assertIn('var(--accent-hover)', block,
+        # 2026-12-15: hover 底色从提亮的 --accent-hover（白字 4.13:1）反转为
+        # 压深的 --accent-deep（白字 8.2:1）。仍是 admin 色派生，换色照样跟随。
+        # 比值守卫见 pages/tests_contrast_accent.py。
+        self.assertIn('var(--accent-deep)', block,
             'hover 必须走派生 token（写死 #0088FF 与默认 accent 同色 → 无色差）')
+        self.assertNotIn('var(--accent-hover)', block,
+            'hover 又回到提亮的 --accent-hover（白字只有 4.13:1，不足 AA）')
         self.assertNotIn('#0088FF', block)
 
     # ---- P0-3 ----
@@ -6895,8 +6913,6 @@ class LangSwitchNoJsFallbackTests(TestCase):
         super().setUpClass()
         cls.css = (Path(settings.BASE_DIR, 'static', 'css', 'base.css')
                    .read_text(encoding='utf-8'))
-        cls.base = (Path(settings.BASE_DIR, 'templates', 'base.html')
-                    .read_text(encoding='utf-8'))
 
     def test_menu_is_forced_visible_when_the_js_class_is_absent(self):
         self.assertIn(
@@ -6911,10 +6927,17 @@ class LangSwitchNoJsFallbackTests(TestCase):
 
     def test_js_class_is_set_before_any_stylesheet_is_evaluated(self):
         """兜底不能造成「先看见菜单再收起」的闪烁。"""
-        marker = self.base.index("classList.add('js')")
+        # 渲染后断言：真实响应里的先后顺序才算数（源码里顺序对、但脚本被
+        # 条件包住 / 挪进注释时，源文本断言依旧绿）。
+        resp = self.client.get('/', HTTP_HOST='localhost')
+        self.assertEqual(resp.status_code, 200)
+        html = resp.content.decode()
+        self.assertIn("classList.add('js')", html,
+                      '渲染结果里没有 html.js 注入脚本（语言菜单兜底依赖它）')
+        marker = html.index("classList.add('js')")
         # 注意要跟 <link rel="stylesheet"> 比，而不是跟 preload 提示比 ——
         # preload 只是提前抓取，不会应用样式。
-        self.assertLess(marker, self.base.index('rel="stylesheet"'),
+        self.assertLess(marker, html.index('rel="stylesheet"'),
                         '.js 必须在第一份 <link rel="stylesheet"> 之前标记')
 
     def test_language_links_are_real_anchors_not_js_handlers(self):
