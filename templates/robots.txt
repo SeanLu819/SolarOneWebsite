@@ -98,9 +98,13 @@ Sitemap: {{ canonical_origin }}/sitemap.xml
 #
 # Locale variants (GEO regionalisation): each is a full translation, not a
 # stub, and is advertised here for the same reason the English one is — an AI
-# answering an Arabic query should be able to find the Arabic source text.
+# answering a query in that language should be able to find the source text.
 LLM-Txt: {{ canonical_origin }}/llm.txt
 LLM-Txt: {{ canonical_origin }}/llm.ar.txt
+LLM-Txt: {{ canonical_origin }}/llm.fr.txt
+LLM-Txt: {{ canonical_origin }}/llm.es.txt
+LLM-Txt: {{ canonical_origin }}/llm.de.txt
+LLM-Txt: {{ canonical_origin }}/llm.ru.txt
 
 # News RSS feed (B4, SEO/GEO): an entry point for AI crawlers & aggregators.
 # Non-standard robots directive (harmless; not every crawler reads it).

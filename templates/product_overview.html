@@ -525,7 +525,7 @@
             <div class="ps-carousel" id="psCarousel" data-interval="3000">
               <div class="ps-carousel-track">
                 {% for img in gallery %}
-                <div class="ps-carousel-slide{% if forloop.first %} active{% endif %}">
+                <div class="ps-carousel-slide{% if forloop.first %} active{% endif %}"{% if not forloop.first %} aria-hidden="true"{% endif %}>
                   <img src="{{ img.src }}" {% img_wh img.src %} srcset="{{ img.src|srcset }}" sizes="(max-width:768px) 92vw, 760px" alt="{{ img.alt }}"{% if forloop.first %} fetchpriority="high"{% else %} loading="lazy"{% endif %} decoding="async">
                 </div>
                 {% endfor %}
@@ -550,7 +550,7 @@
 
             <div class="ps-thumbnails">
               {% for img in gallery %}
-              <button class="ps-thumb{% if forloop.first %} active{% endif %}" type="button" data-index="{{ forloop.counter0 }}" aria-label="{% blocktrans %}View image {{ forloop.counter }}{% endblocktrans %}">
+              <button class="ps-thumb{% if forloop.first %} active{% endif %}" type="button" data-index="{{ forloop.counter0 }}"{% if forloop.first %} aria-current="true"{% endif %} aria-label="{% blocktrans %}View image {{ forloop.counter }}{% endblocktrans %}">
                 <img src="{{ img.src }}" {% img_wh img.src %} srcset="{{ img.src|srcset }}" sizes="(max-width:768px) 24vw, 190px" alt="{{ img.alt }}" loading="lazy" decoding="async">
               </button>
               {% endfor %}

@@ -170,7 +170,11 @@ on this template regardless of which sport renders it.
     </div>
 
     <p class="stadium-all-projects">
-      <a href="{% url 'projects' %}" class="link-accent">{% trans "All reference projects" %} &rarr;</a>
+      <a href="{% url 'projects' %}" class="link-accent stadium-category-link">{% trans "All reference projects" %} &rarr;</a>
+      {% comment %}2026-12-15: secondary entry to the two sport keyword pages, which
+         have no nav or footer slot of their own. Set by the hub view only, so
+         football / tennis fall through and never link to themselves.{% endcomment %}
+      {% for link in sport_collection_links %}<a href="{{ link.url }}" class="link-accent stadium-category-link">{{ link.label }} &rarr;</a>{% endfor %}
     </p>
 
     {# ---- FAQ (v1.10.24, GEO) ------------------------------------------ #}

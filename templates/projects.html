@@ -19,7 +19,7 @@
     font-size: 11px;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--accent);
+    color: var(--accent-text);
   }
 </style>
 {% endblock %}
@@ -80,8 +80,14 @@
         {% comment %}
         v1.10.23 (P4-A): a venue visitor is exactly the person looking for the
         stadium lighting term, so the grid hands them off to it. Gated on
-        ``collection_key`` so it appears only on the two sport collections and
-        not on the general index, where it would be a fifth thing to scroll past.
+        ``collection_key`` so it appears on a sport collection view and not on
+        the general index, where it would be a fifth thing to scroll past (the
+        hub already sits in the nav and footer there — guarded by
+        tests_seo_p4.StadiumPageTests).
+
+        2026-12-15: the gate was dead — no view ever passed ``collection_key``, so
+        this block never rendered on any URL. The view now sets it from the
+        active sport filter.
         {% endcomment %}
         {% if collection_key %}
         <p class="projects-stadium-handoff">

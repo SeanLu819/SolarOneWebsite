@@ -139,6 +139,9 @@ msgstr "Расскажите о вашем проекте..."
 msgid "Send Message"
 msgstr "Отправить сообщение"
 
+msgid "Company website"
+msgstr "Веб-сайт компании"
+
 msgid "Headquarters"
 msgstr "Штаб-квартира"
 

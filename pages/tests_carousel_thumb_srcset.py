@@ -99,8 +99,10 @@ def _slide_img_tags(name):
     """Every ``<img ...>`` inside a ``<div class="ps-carousel-slide ...">``."""
     src = _read(name)
     out = []
+    # `[^>]*` after the class attribute: non-first slides carry aria-hidden, and
+    # asserting on the class attribute alone would silently skip them.
     for block in re.findall(
-            r'<div class="ps-carousel-slide[^"]*">(.*?)</div>', src, flags=re.S):
+            r'<div class="ps-carousel-slide[^"]*"[^>]*>(.*?)</div>', src, flags=re.S):
         out.extend(re.findall(r'<img\b[^>]*>', block, flags=re.S))
     return out
 

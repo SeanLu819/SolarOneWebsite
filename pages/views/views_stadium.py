@@ -32,6 +32,7 @@ import json
 
 from django.conf import settings
 from django.shortcuts import render
+from django.urls import reverse
 from django.utils.translation import get_language
 
 from .common import _localised_faq, get_common_context  # noqa: F401  (_localised_faq re-exported)
@@ -60,6 +61,26 @@ VENUE_PROJECT_LIMIT = 9
 #: models" roster was dropped in favour of two *platforms* so the hero spans
 #: the two distinct buying intents instead of two near-identical 4200 W SKUs.
 FEATURED_PRODUCT_SLUGS = ('m-series', 'vsp-xxxxw-9m-yp')
+
+#: Secondary entries to the two sport keyword pages (2026-12-15).
+#:
+#: /projects/football/ and /projects/tennis/ each had five inbound anchors — one
+#: from every project detail page in that sport — and no nav or footer slot at
+#: all (measured 2026-12-15: 7 anchors each, 0 of them from nav/footer). The
+#: global nav is not the place to fix that: it already carries Home / Products /
+#: Projects / Stadium Lighting / News / About, and a fourth sports entry there
+#: dilutes the hub it sits next to. The hub is the right host instead — it is
+#: in the nav on every page, it already owns the 5 010/mo generic term, and it
+#: lists exactly these venues, so "the sport pages for what you just scrolled
+#: past" is the natural next click.
+#:
+#: Labels reuse msgids the project detail pages already ship ("Football Stadium
+#: Lights" / "Tennis Court Lighting", translated in all six catalogs), so this
+#: adds no gettext debt.
+SPORT_COLLECTION_LINKS = (
+    ('projects_football', 'Football Stadium Lights'),
+    ('projects_tennis', 'Tennis Court Lighting'),
+)
 
 #: Page-level FAQ (v1.10.24, audit A6/GEO).
 #:
@@ -286,6 +307,12 @@ def stadium_lighting(request):
                 _localised_faq(STADIUM_FAQ, lang),
                 entity_id=f'{settings.CANONICAL_ORIGIN}{request.path}#faq'),
             ensure_ascii=False),
+        # Secondary entry to the two sport keyword pages. Set here only, so
+        # /projects/football/ and /projects/tennis/ never link to themselves.
+        'sport_collection_links': [
+            {'url': reverse(name), 'label': _t(label, lang)}
+            for name, label in SPORT_COLLECTION_LINKS
+        ],
         # The text fields (accent / h1 / intro / product_heading / product_lead /
         # selection_heading / selection_lead / selection_note / venue_heading /
         # faq_heading) are intentionally NOT passed here: the template falls back

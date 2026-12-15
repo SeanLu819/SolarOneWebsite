@@ -75,12 +75,12 @@
               <label class="contact-form-label" for="formMessage">{% trans "Message *" %}</label>
               <textarea class="contact-form-control contact-form-textarea" id="formMessage" name="message" required rows="5" placeholder="{% trans 'Tell us about your project...' %}">{% if prefill_ref == 'sample' %}I would like to request a sample of the {% if prefill_product_name %}{{ prefill_product_name }}{% else %}{{ prefill_product }}{% endif %}. Please provide availability, pricing, and shipping details. Thank you.{% endif %}</textarea>
             </div>
-            <button type="submit" id="formSubmitBtn" class="contact-submit">
+            <button type="submit" id="formSubmitBtn" class="contact-submit" aria-busy="false">
               {% if prefill_ref == 'sample' %}{% trans "Request Sample" %}{% else %}{% trans "Send Message" %}{% endif %}
             </button>
             <!-- Honeypot (#15): visually hidden; humans never see or fill it -->
             <div class="contact-honeypot" aria-hidden="true">
-              <label for="company_website">Company website</label>
+              <label for="company_website">{% trans "Company website" %}</label>
               <input type="text" id="company_website" name="company_website" tabindex="-1" autocomplete="off">
             </div>
           </form>

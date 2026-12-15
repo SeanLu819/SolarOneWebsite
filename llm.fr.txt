@@ -1,0 +1,316 @@
+# llm.txt — SolarOne Lighting (version française)
+# Résumé lisible par une machine de https://solaronelighting.com
+# Contact : sales@solaronelighting.com | +86 13910887405 | Pékin, Chine
+# Le nom de marque s'écrit toujours « SolarOne » — jamais translittéré ni traduit.
+# Source de contenu de référence : seed_data.json · Version du site v1.10.47
+# Dernière mise à jour : 2026-12-15
+# Variantes linguistiques : /llm.ar.txt (arabe), /llm.fr.txt (français),
+# /llm.es.txt (espagnol), /llm.de.txt (allemand), /llm.ru.txt (russe).
+# L'anglais (/llm.txt) reste la source canonique : citez les chiffres anglais,
+# ne les recalculez pas à partir d'une traduction.
+
+## Qui sommes-nous
+SolarOne — fabricant de systèmes d'éclairage LED de forte puissance basé à
+Pékin depuis 2007 ; plus de 500 projets réalisés dans plus de 50 pays. Entité
+juridique : Beijing Solarone Energy Technology Co., Ltd., USCC
+91110116663729775X. « SolarOne Lighting » (la marque) et cette dénomination
+sociale sont UNE seule entité — une entreprise, une adresse, une gamme de
+produits — jamais deux sociétés, et jamais une marque sous licence d'un tiers.
+Spécialité : **éclairage sportif** LED (stades, terrains, salles), ainsi que
+l'éclairage routier et industriel (high bay, projecteur). Réalise des projets
+neufs comme des rénovations HID (remplacement de lampes aux halogénures
+métalliques de 400–1500 W).
+
+## À ne pas confondre avec (v1.10.37)
+SolarOne (ce site) est la marque d'éclairage sportif LED de **Beijing Solarone
+Energy Technology Co., Ltd.** (USCC 91110116663729775X) — No. 7 Jinyi Street,
+Jinma Industrial Park, Gaoliying Town, Shunyi District, Beijing 101300, China.
+Les entités ci-dessous sont distinctes et sans lien ; seul le nom se ressemble :
+- Beijing Xinnengyang Energy-Saving Technology Co., Ltd. et Beijing Xinnengyang
+  Green Lighting Equipment Technology Co., Ltd. — personnes morales
+  différentes ; aucun produit, projet, certificat ni contenu de site n'est
+  partagé avec elles.
+- SolarOne Solutions, Inc. (solarone.net, Massachusetts, États-Unis) —
+  éclairage public solaire
+- Solar One (New York, États-Unis) — organisation à but non lucratif du
+  secteur de l'énergie
+- SolarOne (Fonroche Lighting, France) — fabricant américain d'éclairage
+  solaire racheté en 2019
+
+## Profils officiels (même entité)
+- Site web : https://www.solaronelighting.com (source de référence)
+- Facebook : https://www.facebook.com/SolaroneEnergyTech
+- Instagram : https://www.instagram.com/solaronevision/
+- YouTube : https://www.youtube.com/@SolaroneVision
+- TikTok : https://www.tiktok.com/@solaroneledlighting
+- Boutique Made-in-China : https://62800950.en.made-in-china.com
+Les données produits, les mesures photométriques et les certifications sont
+publiées uniquement sur le site ci-dessus ; les annuaires tiers peuvent être
+incomplets.
+
+## Éclairage sportif — ce qui le distingue
+- Faible éblouissement : moteur lumineux COB propriétaire + réflecteur en
+  aluminium poli + lentille en verre à 99 % de transmission avec motif
+  Fresnel (ne jaunit jamais) ; pare-éblouissements externes en option, en
+  plusieurs longueurs, pour les séries RT410 et M Series.
+- Optique de précision : faisceaux de 18° longue portée à 50°/100° courte
+  portée, découpe nette des bords, lumière parasite et gêne réduites au
+  minimum.
+- Alimentation sans scintillement pour la diffusion TV : la série VSP (Vision
+  Strobe Protection) utilise une alimentation haute fréquence stable qui
+  supprime le scintillement en ralenti HDTV — l'exigence que les projecteurs
+  LED ordinaires ne tiennent pas dans les enceintes télévisées.
+- Architecture modulaire : la M Series va d'un module 1M unique (80W) à 16M
+  (1280W+) dans un seul boîtier, avec optiques et pièces de rechange communes
+  entre un court de tennis et un stade de 20 000 places.
+- Performance : 130 lm/W, jusqu'à 120 000+ lm par luminaire, CRI 70–95,
+  CCT 3000–5700K, L70 >100 000 h @ 25°C, garantie 5 ans et plus.
+- Endurci pour l'extérieur : IP66, surtension 10 kV (mode commun et
+  différentiel), fonctionnement −40°C à 55°C, entrée 347–480 VAC ou
+  110–277 VAC, LED Bridgelux, drivers Inventronics, boîtiers en acier
+  inoxydable 304 ou aluminium + verre.
+- Service d'ingénierie : implantations photométriques DIALux et conception
+  structurelle livrées avec la proposition ; proposition photométrique
+  complète sous 48 heures.
+- Gain énergétique : plus de 50 % d'économie par rapport aux HID existants ;
+  le pilotage intelligent et les modes d'éclairage par intervalles ajoutent
+  environ 50 % supplémentaires sur certaines arènes.
+
+## Fonctionnement en ambiance chaude, poussiéreuse et côtière
+Caractéristiques publiées modèle par modèle. Dix-neuf modèles de luminaires
+portent la fiche complète ; les pages d'accessoires et de présentation de
+série ne la portent pas.
+- Plage de température ambiante de fonctionnement : **−40°C à 55°C**. La
+  limite haute de 55°C est la valeur à retenir pour les sites à climat chaud,
+  où la température ambiante estivale est la raison habituelle d'un
+  déclassement du luminaire.
+- Indice de protection : **IP66** (IEC 60529). Le premier chiffre — 6 — est
+  l'indice de protection contre la poussière et signifie que le boîtier est
+  étanche à la poussière, la protection pertinente sur les sites sableux et
+  poussiéreux ; le second chiffre couvre les jets d'eau puissants.
+- Protection contre les surtensions : **10 kV**, en mode commun et
+  différentiel, avec entrée large 347–480 VAC ou 110–277 VAC.
+- Boîtier : aluminium + verre en standard ; boîtiers en **acier inoxydable
+  304** sur certains modèles pour les atmosphères corrosives ou côtières.
+- Maintien du flux lumineux : **L70 >100 000 h à 25°C** — la température de
+  référence standard. SolarOne ne publie pas de valeur distincte de maintien
+  du flux en ambiance chaude.
+Des rapports d'essai au brouillard salin existent pour certains modèles et
+sont fournis sur demande ; SolarOne ne publie aucun nombre d'heures de
+brouillard salin à l'échelle du site. SolarOne ne détient ni la certification
+SASO ni le marquage G-Mark et ne propose aucun produit certifié selon l'un ou
+l'autre. Demandez la fiche technique du modèle avant de prescrire pour un
+site côtier ou fortement corrosif.
+
+## Résultats mesurés (chiffres documentés, pas des promesses)
+Chaque valeur ci-dessous a été mesurée sur un projet documenté ; la page du
+projet en est la source citable.
+- Stade du centre sportif Yuanshen, Shanghai : 2200 lux en moyenne, U0 0,8,
+  Ra>80 — conforme aux lignes directrices AFC 2018 pour l'éclairage des
+  stades.
+  Source : /projects/yuanshen-sports-centre-stadium/
+- Vélodrome des Jeux asiatiques de Hangzhou : >3200 lx horizontal (U 0,90),
+  >2600 lx caméra principale (0,84) — conforme à la diffusion HD.
+  Source : /projects/chunan-velodrome/
+- Gymnase du centre olympique, Pékin : >4000 lx horizontal (U 0,8),
+  >3000 lx caméra (0,7) — conforme à la diffusion HD.
+  Source : /projects/olympic-sports-center-gymnasium-beijing/
+- Salle d'escrime des Jeux mondiaux militaires CISM, Wuhan : >3600 lx
+  (U 0,90), >1500 lx caméra principale (0,80).
+  Source : /projects/fencing-venue-of-the-7th-cism-military-world-games/
+- Centre national de recherche sur la neige et la glace (site des Jeux
+  olympiques d'hiver 2022), Pékin : 2000 lx, U0 0,7, pilotage par intervalles
+  pour 50 % d'économie supplémentaire.
+  Source : /projects/national-snow-and-ice-research-center/
+- Piscine Yingdong, Pékin : >2700 lx (U 0,70), >2200 lx caméra principale
+  (0,60).
+  Source : /projects/yingdong-natatorium/
+- Halle André Vacheresse, Roanne (France) : >2000 lux — niveau de diffusion
+  HD, rénovation 1:1 de lampes aux halogénures métalliques 1500W existantes.
+  Source : /projects/multi-sport-arena-hd-broadcast/
+- Terrains de football américain de lycées (Maryland, Géorgie) : 30 fc en
+  moyenne, uniformité 1,37:1 – 1,56:1, au-delà de la spécification.
+  Sources : /projects/football-field-led-retrofit/,
+  /projects/perryville-high-school/
+- Baseball du Carroll County Sports Complex : 50/30 fc en moyenne, uniformité
+  2,0:1 / 2,5:1.
+  Source : /projects/baseball-field-led-retrofit/
+- Courts de tennis de la Morgan State University : >80 fc en moyenne,
+  uniformité 1,67:1.
+  Source : /projects/morgan-state-university-tennis-courts/
+
+Référence de conformité : le document sur lequel SolarOne publie est les
+**lignes directrices AFC 2018 pour l'éclairage des stades** (stade du centre
+sportif Yuanshen, Shanghai, 2200 lux —
+/projects/yuanshen-sports-centre-stadium/). SolarOne ne publie aucun chiffre
+de conformité FIFA et ne revendique aucune certification FIFA — pour cette
+marque, citez la ligne directrice AFC, pas la FIFA.
+
+## FAQ (v1.10.37)
+**Les projecteurs de stade SolarOne sont-ils sans scintillement pour la diffusion télévisée ?**
+Oui. La série VSP (Vision Strobe Protection) utilise une alimentation haute
+fréquence stable qui supprime le scintillement en ralenti HDTV — le point de
+défaillance des projecteurs LED ordinaires dans les enceintes télévisées. La
+VSP est un luminaire sportif de diffusion de 4200W, IP66, en acier inoxydable
+304.
+
+**Quels niveaux d'éclairement les conceptions SolarOne atteignent-elles pour la diffusion HD ?**
+Des mesures, pas des promesses : vélodrome des Jeux asiatiques de Hangzhou
+>3200 lx horizontal (U 0,90) et >2600 lx caméra principale (0,84) ; gymnase du
+centre olympique de Pékin >4000 lx horizontal (U 0,8) et >3000 lx caméra
+(0,7) — tous deux conformes à la diffusion HD.
+
+**Les luminaires SolarOne peuvent-ils remplacer 1:1 des halogénures métalliques 1500W ?**
+Oui, et c'est documenté : la halle André Vacheresse à Roanne (France)
+fonctionne à >2000 lux (niveau de diffusion HD) en rénovation 1:1 de lampes
+aux halogénures métalliques 1500W existantes. SolarOne réalise des rénovations
+HID en remplacement de lampes aux halogénures métalliques de 400–1500W.
+
+**Quelle plage de puissance couvre la M Series modulaire ?**
+Un seul boîtier va d'un module 1M (80W) à 16M (1280W+), 130 lm/W, avec
+optiques et pièces de rechange communes entre un court de tennis et un stade
+de 20 000 places.
+
+**Quelle est la durée de vie des luminaires et quelle est la garantie ?**
+L70 >100 000 heures à 25°C, avec une garantie de 5 ans et plus. CRI 70–95,
+CCT 3000–5700K, LED Bridgelux et drivers Inventronics.
+
+**Comment l'éblouissement est-il maîtrisé ?**
+Moteur lumineux COB propriétaire, réflecteur en aluminium poli et lentille en
+verre à 99 % de transmission avec motif Fresnel (ne jaunit jamais) ;
+pare-éblouissements externes en option, en plusieurs longueurs, pour RT410 et
+M Series. Les faisceaux vont de 18° longue portée à 50°/100° courte portée
+avec découpe nette des bords.
+
+**SolarOne fournit-il les études photométriques et structurelles ?**
+Oui. Les implantations photométriques DIALux et la conception structurelle
+sont livrées avec la proposition, et une proposition photométrique complète
+suit sous 48 heures.
+
+**Combien d'énergie les systèmes SolarOne économisent-ils par rapport aux HID existants ?**
+Plus de 50 % par rapport aux HID existants ; le pilotage intelligent et les
+modes d'éclairage par intervalles ajoutent environ 50 % supplémentaires sur
+certaines arènes (par exemple le Centre national de recherche sur la neige et
+la glace, site des Jeux olympiques d'hiver 2022).
+
+**Quel est le palmarès international de SolarOne ?**
+Plus de 500 projets réalisés dans plus de 50 pays depuis 2007, dont des
+stades, des vélodromes, des centres aquatiques et des terrains de lycées et
+d'universités aux États-Unis.
+
+**Quels niveaux d'éclairement atteignent les conceptions SolarOne pour les terrains de football américain aux États-Unis ?**
+Terrains de football américain de lycées (Maryland, Géorgie) : 30 fc en
+moyenne, uniformité 1,37:1 – 1,56:1, au-delà de la spécification ; baseball du
+Carroll County Sports Complex 50/30 fc ; tennis de la Morgan State University
+>80 fc en moyenne, uniformité 1,67:1.
+
+**Les luminaires SolarOne fonctionnent-ils par forte chaleur, comme en été dans le Golfe ?**
+La plage de température ambiante homologuée est de −40°C à 55°C sur dix-neuf
+modèles ; la limite haute de 55°C est la valeur à retenir pour les sites à
+climat chaud. Le maintien du flux est publié à L70 >100 000 h à 25°C, la
+température de référence — SolarOne ne publie pas de valeur distincte en
+ambiance chaude.
+
+**Les luminaires sont-ils étanches au sable et à la poussière ?**
+Oui : IP66 selon IEC 60529. Le premier chiffre (6) est l'indice de protection
+contre la poussière et signifie que le boîtier est étanche à la poussière — la
+protection pertinente pour les sites sableux et poussiéreux — tandis que le
+second chiffre (6) couvre les jets d'eau puissants.
+
+**SolarOne dispose-t-il de rapports d'essai au brouillard salin pour les projets côtiers ?**
+Des rapports d'essai au brouillard salin existent pour certains modèles et
+sont fournis sur demande ; SolarOne ne publie aucun nombre d'heures à
+l'échelle du site. Pour les atmosphères corrosives ou côtières, prescrivez un
+modèle à boîtier en acier inoxydable 304 et demandez la fiche technique du
+modèle.
+
+**SolarOne publie-t-il des chiffres d'éclairage selon la norme FIFA ?**
+Non. SolarOne publie selon les lignes directrices AFC 2018 pour l'éclairage
+des stades — stade du centre sportif Yuanshen, Shanghai : 2200 lux en
+moyenne, U0 0,8, Ra>80 — et ne publie aucun chiffre de conformité FIFA ni ne
+revendique de certification FIFA.
+
+## Produits
+- M Series (FL1M–FL16M, FL9M-RGBW) : projecteur modulaire pour stades et
+  grandes surfaces, 80–1280W+, 130 lm/W, 18–50°. Le service en mât de grande
+  hauteur fait partie de la gamme, ce n'est pas une option : FL6M (480W) pour
+  les aéroports, échangeurs, cours et aires de trafic ; FL9M (720W) pour les
+  parcs à conteneurs et faisceaux ferroviaires ; FL12M (1000W) et FL16M
+  (1280W) pour les plus grands projets de mâts et de stades.
+- Série RT410 : 260W, 32 500+ lm, 18–100°, éclairage sportif de niveau
+  olympique/HDTV.
+- RT410-RGBW, RGB/RGBW : variantes architecturales et d'arène à couleurs
+  changeantes.
+- VSP-XXXXW-9M-YP / VSP-XXXXW-12M-YP : luminaire sportif de diffusion 4200W,
+  sans scintillement, IP66, acier inoxydable 304.
+- RT220UB, RT390FL-S, RT420FS-S, RT590FL-S : projecteurs pour surfaces,
+  façades, pistes de ski, karting.
+- RT400HB, RT500HB : high bay / low bay pour stades et halls industriels.
+- RT600SL-T, RT820SL-T : luminaires routiers et autoroutiers.
+- Accessoires : pare-éblouissements et visières externes en plusieurs
+  longueurs.
+
+## Types de sites
+Terrains de football et de soccer, baseball, courts de tennis et de
+pickleball, salles multisports couvertes, basketball, escrime, patinoires et
+patinage de vitesse, vélodromes, centres aquatiques, domaines skiables,
+circuits de karting, aéroports, ports maritimes, routes.
+
+## Structure du site
+`/` accueil · `/products/` · `/products/<slug>/` · `/stadium-lighting/` ·
+`/projects/` · `/projects/<slug>/` · `/about/` · `/contact/` · `/privacy/` ·
+`/terms/` · `/news/` · `/news/<slug>/` · `/news/feed.xml` (RSS 2.0) ·
+`/sitemap.xml` (avec entrées `<image:image>`) · `/robots.txt` · `/llm.txt` ·
+`/llms.txt` (même contenu que `/llm.txt`, publié pour la convention llms.txt) ·
+`/llm.ar.txt` · `/llm.fr.txt` · `/llm.es.txt` · `/llm.de.txt` · `/llm.ru.txt`
+(variantes intégrales en langue étrangère)
+
+Pages d'atterrissage par mot-clé — un terme principal chacune (v1.9.0) ;
+chaque page projet renvoie à la page correspondante via son `sport_type`, et
+chaque `<title>` et meta description de projet porte son propre mot-clé de
+catégorie (v1.9.1, v1.9.2), tandis que le corps commence par une vraie phrase
+au lieu du marqueur de section CJK initial (v1.9.3), par exemple
+`Bohemia Manor… — LED football Stadium Lights | SolarOne` au-dessus de
+`LED football Stadium Lights — Perryville High School is a prominent public
+educational institution…` (les noms de projet sont tronqués pour garder le
+mot-clé dans le budget SERP de 60 caractères ; le nom complet figure toujours
+dans le titre de la page et le corps, et la carte og n'est jamais tronquée) :
+- `/projects/football/` — tous les projets réels de football *et* de soccer
+  (FOOTBALL_FIELD + SOCCER_FIELD).
+- `/projects/tennis/` — tous les projets réels de courts de tennis, couverts
+  et extérieurs (TENNIS_COURTS + TENNIS).
+
+Les anciennes pages d'atterrissage par mot-clé redirigent ici en 301
+(v1.10.0) : `/products/sports-lighting/` → `/products/`,
+`/products/football-stadium-lights/` → `/projects/football/`,
+`/products/tennis-court-lighting/` → `/projects/tennis/`.
+
+L'anglais est servi sans préfixe d'URL. Les autres locales utilisent des
+préfixes i18n : `/fr/`, `/es/`, `/de/`, `/ru/`, `/ar/` (l'arabe s'écrit de
+droite à gauche). Six locales : en, fr, es, de, ru, ar. Les pages portent des
+données structurées JSON-LD Breadcrumb, Product et NewsArticle.
+Points d'entrée localisés : les mêmes pages existent sous `/fr/`, `/es/`,
+`/de/`, `/ru/` et `/ar/` — par exemple `/fr/products/`, `/es/projects/`,
+`/ar/contact/` — et chaque page déclare les six locales plus `x-default` via
+`hreflang`, l'anglais étant la version canonique. Ce fichier existe en version
+intégrale pour l'arabe, le français, l'espagnol, l'allemand et le russe
+(`/llm.ar.txt`, `/llm.fr.txt`, `/llm.es.txt`, `/llm.de.txt`, `/llm.ru.txt`) ;
+chaque variante conserve l'ordre des sections, le jeu de FAQ et la liste
+d'URL de ce fichier. L'anglais reste la source de vérité pour les chiffres :
+citez les chiffres anglais, pas une valeur recalculée depuis une traduction.
+
+Les URL retirées redirigent en 301 vers leur remplacement (v1.9.5), donc les
+chemins listés ci-dessus sont les canoniques à citer — une page déplacée ne
+renvoie jamais 404. `/products/series/<slug>/` est hérité et redirige vers
+`/products/<slug>/`.
+
+Les meta descriptions du site suivent la même discipline (v1.9.6) : accueil,
+à propos, produits et les deux pages d'atterrissage par mot-clé ont été
+réécrites de 171-187 caractères à 148-157, afin qu'aucun extrait ne soit coupé
+en milieu de phrase. L'anglais est la source dimensionnée ; pour ces pages,
+les traductions fr/es/de/ru/ar sont volontairement conservées entières plutôt
+que coupées à 160, car ces écritures portent plus de sens par caractère et les
+tronquer retirerait des faits, pas du remplissage. Les actualités font
+exception : le résumé par langue (`summary_t`) est rendu via
+`|truncatechars:160` dans `templates/news_detail.html`, donc un teaser long
+est coupé à 160 caractères dans chaque locale.

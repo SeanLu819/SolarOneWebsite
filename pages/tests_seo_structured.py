@@ -97,11 +97,13 @@ class LlmTxtStructureTests(SimpleTestCase):
         datetime.strptime(found.group(1), '%Y-%m-%d')
 
     def test_localized_entry_points_are_documented(self):
-        """Other locales exist as pages even though only ar has a full variant."""
+        """Every locale has pages and its own full-text llm.txt variant."""
         text = self._text()
         for prefix in ('/fr/', '/es/', '/de/', '/ru/', '/ar/'):
             self.assertIn(prefix, text, f'llm.txt 没有本地化入口 {prefix}')
-        self.assertIn('/llm.ar.txt', text)
+        for variant in ('/llm.ar.txt', '/llm.fr.txt', '/llm.es.txt',
+                        '/llm.de.txt', '/llm.ru.txt'):
+            self.assertIn(variant, text, f'llm.txt 没有声明 {variant}')
         self.assertIn('canonical', text)
 
 

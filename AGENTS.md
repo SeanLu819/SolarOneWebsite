@@ -91,9 +91,10 @@ E:/Python/python3/python.exe -m pages.seed_sync --from-db   # DB → seed_data.j
 
 ## 6. 测试约定
 
-- `pages/tests.py`（6751 行 / 350 个 test 方法）+ 58 个 `tests_*.py` 模块；
-  改动必须配守卫用例。Windows 上 `tests_qa_bgroup` 的 `bash -n` 守卫会因没有 bash
-  报错（Linux/CI 通过），属环境差异而非缺陷。
+- `pages/tests.py`（6935 行 / 359 个 test 方法）+ 58 个 `tests_*.py` 模块；
+  改动必须配守卫用例。全量 1211 用例（1 skipped）。`tests_qa_bgroup` 的 `bash -n`
+  守卫带 `skipUnless`：Windows 本机没有 bash 时**跳过**（计入 skipped），只有
+  Linux/CI 才真正执行 —— 看到 skipped 不是失败，别当缺陷修。
 - admin 测试 Client 需先 `setup_test_environment()`；打页面要带 `HTTP_HOST='localhost'`
   （ALLOWED_HOSTS 不含 testserver，否则 400）。
 - 反转既有契约时，必须同步重写或删除旧守卫（例：bento 布局的 `object-fit: cover`

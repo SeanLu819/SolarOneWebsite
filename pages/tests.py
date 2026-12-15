@@ -2357,6 +2357,14 @@ class DataDrivenTranslationTests(SimpleTestCase):
         # SportsLandingI18nRenderTests asserts they resolve non-English at
         # runtime, so this is an inventoried source, not a silent fallback.
         'pages/views/views_projects.py': 2,
+        # 2026-12-15: the hub's secondary links to /projects/football/ and
+        # /projects/tennis/ take their labels from SPORT_COLLECTION_LINKS in
+        # views_stadium.py — a two-entry constant, not a data source. Both
+        # msgids ("Football Stadium Lights" / "Tennis Court Lighting") already
+        # ship translated in all six gettext catalogs because the project
+        # detail pages use them, and views_stadium's local `_t` is gettext-only
+        # (no _SIDEBAR_I18N lookup), so this adds no fallback risk.
+        'pages/views/views_stadium.py': 1,
     }
 
     # 边界说明：SiteConfig 里**未经** common.py 传给 _t() 的字段不在覆盖范围内
@@ -3516,9 +3524,13 @@ class P0StyleConsistencyTests(TestCase):
         # 步骤1：深色 surface 暖碳灰
         self.assertRegex(css_no_comment, r'--bg:\s*#1F1E1C',
                          ':root --bg 必须为暖碳灰 #1F1E1C（方案C）')
-        # 暖棕三档已定义
-        for tok in ('--accent-warm', '--accent-warm-deep', '--accent-warm-soft'):
-            self.assertIn(tok, css_no_comment, f'方案C 暖棕令牌 {tok} 必须已定义')
+        # 暖棕：只保留被引用的 --accent-warm（footer 分隔线）。
+        # 未引用的 -deep / -soft 已删除，UnusedCssTokenTests 防它们复活。
+        self.assertIn('--accent-warm:', css_no_comment,
+                      '方案C 暖棕令牌 --accent-warm 必须已定义')
+        for dead in ('--accent-warm-deep', '--accent-warm-soft'):
+            self.assertNotIn(dead, css_no_comment,
+                             f'未引用的暖棕令牌 {dead} 又回来了（死令牌）')
         # 暖棕至少被引用 1 次（footer 分隔线），防死令牌回归
         self.assertIn('var(--accent-warm)', css_no_comment,
                       '暖棕令牌 --accent-warm 必须至少被引用 1 次')
@@ -6052,6 +6064,154 @@ class FrontendP0RegressionTests(SimpleTestCase):
         self.assertIn('setPaused(!userPaused)',
                       self._src('templates/includes/carousel_js.html'))
 
+    # --- 8. 轮播 aria 状态（2026-12-15 收尾） ------------------------------
+    CAROUSEL_TEMPLATES = ('templates/product_detail.html',
+                          'templates/product_overview.html',
+                          'templates/project_detail.html')
+
+    def test_offscreen_slides_and_current_thumb_carry_aria_state(self):
+        """非活动 slide 必须 aria-hidden，当前缩略图必须 aria-current。
+
+        只给「非首张」加静态 aria-hidden：首张由服务端带 `active`（CSS 让它
+        可见），无 JS 时把唯一可见的那张标成隐藏等于对读屏说谎；其余 slide
+        本来就被 `opacity:0` 藏起来，aria 状态与视觉一致。
+        """
+        for rel in self.CAROUSEL_TEMPLATES:
+            src = self._src(rel)
+            self.assertIn(
+                '{% if not forloop.first %} aria-hidden="true"{% endif %}',
+                src, f'{rel}: 非活动 slide 没有 aria-hidden（读屏会读完整个画廊）')
+            self.assertIn(
+                '{% if forloop.first %} aria-current="true"{% endif %}',
+                src, f'{rel}: 当前缩略图没有 aria-current')
+            self.assertNotIn(
+                'aria-hidden="false"', src,
+                f'{rel}: 静态写死 aria-hidden="false" 会让无 JS 的隐藏状态说谎')
+
+    def test_carousel_js_syncs_aria_state(self):
+        src = self._src('templates/includes/carousel_js.html')
+        self.assertIn("slide.setAttribute('aria-hidden'", src,
+                      'JS 切换后没有同步 slide 的 aria-hidden')
+        self.assertIn("thumb.setAttribute('aria-current'", src,
+                      'JS 切换后没有同步缩略图的 aria-current')
+        self.assertIn("thumb.removeAttribute('aria-current')", src,
+                      '旧缩略图的 aria-current 没被清掉（多个「当前项」）')
+
+    # --- 9. 联系表单 aria-busy / 蜜罐翻译（2026-12-15 收尾） ---------------
+    def test_submit_button_reports_busy(self):
+        contact = self._src('templates/contact.html')
+        self.assertIn('aria-busy="false"', contact,
+                      '提交按钮缺初始 aria-busy="false"')
+        self.assertIn("setAttribute('aria-busy', 'true')",
+                      self._src('templates/base.html'),
+                      'JS 进入 Sending… 状态时没有把 aria-busy 置 true')
+
+    def test_honeypot_label_is_translated(self):
+        contact = self._src('templates/contact.html')
+        self.assertIn('{% trans "Company website" %}', contact,
+                      '蜜罐 label 又写死英文了（五语站只显示英文）')
+        self.assertNotIn('>Company website<', contact)
+
+
+class MicroLabelAccentTextTests(SimpleTestCase):
+    """9–13px 微标签不得把 `--accent` 当文字色（3.05:1，AA 要 4.5:1）。
+
+    `--accent` 是填充色：白色压在上面是 5.46:1，但它自己做小字前景在
+    `--bg` 上只有 3.05:1、`--bg-soft` 上 2.84:1。文字一律用 `--accent-text`
+    （深色 5.7:1 / 浅色回落到 6.7:1 的 `--accent`）。清单一处一行，新增
+    小字标签时照着登记。
+    """
+
+    TARGETS = (
+        ('static/css/base.css', '.product-card-top .index'),
+        ('static/css/base.css', '.lang-switch-option:hover'),
+        ('static/css/base.css', '.lang-switch-option.active'),
+        ('templates/project_detail.html', '.detail-results-label'),
+        ('templates/project_detail.html', '.related-solutions-label'),
+        ('templates/project_detail.html', '.related-solutions-video-label'),
+        ('templates/projects.html', '.project-card-link'),
+        ('templates/products.html', '.products-banner-label'),
+        ('templates/news_detail.html', '.news-detail-back:hover'),
+    )
+
+    BASE = Path(settings.BASE_DIR)
+
+    def test_labels_use_the_contrast_token(self):
+        for rel, selector in self.TARGETS:
+            with self.subTest(selector=selector):
+                src = (self.BASE / rel).read_text(encoding='utf-8')
+                match = re.search(
+                    re.escape(selector) + r'\s*\{([^}]*)\}', src)
+                self.assertIsNotNone(match, f'{rel}: 找不到 {selector} 规则')
+                block = re.sub(r'\s+', ' ', match.group(1))
+                self.assertIn(
+                    'color: var(--accent-text)', block,
+                    f'{selector} 仍在用 --accent 作文字色（3.05:1，不达标）')
+                self.assertNotIn(
+                    'color: var(--accent);', block,
+                    f'{selector} 同时残留了 --accent 前景色')
+
+
+class UnusedCssTokenTests(SimpleTestCase):
+    """未被任何 `var()` 消费的自定义属性不得新增（允许清单只减不增）。
+
+    2026-12-15 清理 11 条死令牌：`--sp-1…--sp-6`（完整间距刻度，没人用）、
+    `--info` / `--success` / `--warning`（两套主题各一份，全站零引用）、
+    `--accent-warm-deep` / `--accent-warm-soft`（只有 `--accent-warm` 被
+    footer 分隔线消费）。声明了就必须有人吃：死令牌会让人误以为存在一套
+    完整的 spacing / 状态色体系。
+    """
+
+    #: 允许「声明了暂时没人引用」的 token。只减不增：新增等于又写死了一条
+    #: 无主令牌，正确做法是先有消费点再声明。
+    ALLOWED_UNREFERENCED = frozenset()
+
+    BASE = Path(settings.BASE_DIR)
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.css = (cls.BASE / 'static/css/base.css').read_text(encoding='utf-8')
+        cls.declared = []
+        for name in re.findall(
+                r'^\s*(--[A-Za-z0-9-]+)\s*:', cls.css, flags=re.M):
+            if name not in cls.declared:
+                cls.declared.append(name)
+        sources = [cls.css]
+        for pattern in ('templates/**/*.html', 'static/**/*.css',
+                        'static/**/*.js', 'pages/**/*.py'):
+            for path in cls.BASE.glob(pattern):
+                if path.is_file():
+                    sources.append(path.read_text(encoding='utf-8',
+                                                  errors='ignore'))
+        cls.blob = '\n'.join(sources)
+
+    def _is_referenced(self, token):
+        # `var(--accent-brand, …)` 算引用；`--accent` 不得借 `--accent-brand`
+        # 蹭到「已被引用」—— 所以必须用边界断言而不是子串。
+        return re.search(r'var\(\s*%s(?![A-Za-z0-9_-])' % re.escape(token),
+                         self.blob) is not None
+
+    def test_no_new_unreferenced_tokens(self):
+        # 反空洞：提取器找不到 token 时下面会是空通过。
+        self.assertGreater(len(self.declared), 20,
+                           f'只提取到 {len(self.declared)} 个 token，守卫失效')
+        offenders = sorted(
+            token for token in self.declared
+            if not self._is_referenced(token)
+            and token not in self.ALLOWED_UNREFERENCED)
+        self.assertEqual(
+            [], offenders,
+            '这些 token 声明了却没有任何 var() 消费（死令牌，请删掉）：%s'
+            % offenders)
+
+    def test_allowlist_only_shrinks(self):
+        stale = sorted(token for token in self.ALLOWED_UNREFERENCED
+                       if self._is_referenced(token))
+        self.assertEqual(
+            [], stale,
+            '这些 token 已被引用，请从 ALLOWED_UNREFERENCED 删除：%s' % stale)
+
 
 class FrontendP0RenderedTests(TestCase):
     """Above-the-template guards: the fixes must actually reach the HTML."""
@@ -6070,6 +6230,30 @@ class FrontendP0RenderedTests(TestCase):
         html = resp.content.decode()
         self.assertIn('aria-live="polite"', html)
         self.assertIn('autocomplete="email"', html)
+
+    def test_carousel_aria_state_matches_what_is_visible(self):
+        """渲染后：恰好一张 slide 没有 aria-hidden，且它就是 active 那张。"""
+        body = self.client.get('/products/fl6m/', HTTP_HOST='localhost'
+                               ).content.decode()
+        slides = re.findall(r'<div class="ps-carousel-slide[^"]*"[^>]*>', body)
+        self.assertGreaterEqual(len(slides), 2,
+                                '该页画廊不足两张，守卫失去意义')
+        visible = [s for s in slides if 'aria-hidden="true"' not in s]
+        self.assertEqual(len(visible), 1,
+                         '非活动 slide 必须全部 aria-hidden（且只留一张可见）')
+        self.assertIn('active', visible[0],
+                      '唯一没有 aria-hidden 的 slide 必须正是 active 那张')
+        thumbs = re.findall(r'<button class="ps-thumb[^"]*"[^>]*>', body)
+        current = [t for t in thumbs if 'aria-current="true"' in t]
+        self.assertEqual(len(current), 1,
+                         f'缩略图必须恰好一个 aria-current，实际 {len(current)} 个')
+        self.assertIn('active', current[0])
+
+    def test_honeypot_label_is_translated_on_the_french_page(self):
+        html = self.client.get('/fr/contact/', HTTP_HOST='localhost'
+                               ).content.decode()
+        self.assertIn("Site web de l'entreprise", html,
+                      '蜜罐 label 没走 gettext（法语页仍显示英文）')
 
 
 class FrontendP1StructureTests(TestCase):

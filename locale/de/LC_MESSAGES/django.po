@@ -139,6 +139,9 @@ msgstr "Erzählen Sie uns von Ihrem Projekt..."
 msgid "Send Message"
 msgstr "Nachricht senden"
 
+msgid "Company website"
+msgstr "Unternehmenswebsite"
+
 msgid "Headquarters"
 msgstr "Hauptsitz"
 

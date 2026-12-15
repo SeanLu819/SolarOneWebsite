@@ -20,24 +20,33 @@ from .related_links import related_products_for_project
 # Maps a project's sport_type to the collection page it belongs on, so the
 # project detail page can vote for that keyword page with keyword-rich anchor
 # text. 'football' and 'tennis' resolve to /projects/football/ and
-# /projects/tennis/; everything else resolves to /products/ — non-sports venues
-# (AIRPORT, ROADWAY, INFRASTRUCTURE, …) rank on venue-name long-tails, not on a
-# sport keyword, so they link to the product catalogue instead of being forced
-# into a sports page.
+# /projects/tennis/; every other sport resolves to 'stadium' — the shared hub,
+# /stadium-lighting/, which is the page that actually sells those venues.
+#
+# Until 2026-12-15 the other sports resolved to 'sports', which the template
+# rendered as /products/ (the catalogue index). That threw away the one
+# contextual link baseball / ski / velodrome / ice-arena pages could give the
+# hub: the catalogue is not a keyword landing page, and the three venueless
+# verticals are consolidated onto /stadium-lighting/ by
+# docs/venue-aggregation-decision-2026-12-15.md §3.
+#
+# Non-sports venues (AIRPORT, ROADWAY, INFRASTRUCTURE, …) are absent from the
+# table on purpose: they rank on venue-name long-tails, not on a sport keyword,
+# so they render no such link at all.
 SPORT_TYPE_TO_LANDING = {
     'FOOTBALL_FIELD': 'football',
     'SOCCER_FIELD': 'football',
     'TENNIS_COURTS': 'tennis',
     'TENNIS': 'tennis',
-    'MULTI_SPORT': 'sports',
-    'BASEBALL_FIELD': 'sports',
-    'BASKETBALL': 'sports',
-    'ICE_ARENA': 'sports',
-    'VELODROME': 'sports',
-    'AQUATICS_CENTRE': 'sports',
-    'FENCING': 'sports',
-    'KARTING': 'sports',
-    'SKI_AREA': 'sports',
+    'MULTI_SPORT': 'stadium',
+    'BASEBALL_FIELD': 'stadium',
+    'BASKETBALL': 'stadium',
+    'ICE_ARENA': 'stadium',
+    'VELODROME': 'stadium',
+    'AQUATICS_CENTRE': 'stadium',
+    'FENCING': 'stadium',
+    'KARTING': 'stadium',
+    'SKI_AREA': 'stadium',
 }
 
 
@@ -52,6 +61,14 @@ def projects(request):
     active_sport_type = request.GET.get('sport', '')
     context['active_venue_type'] = active_venue_type
     context['active_sport_type'] = active_sport_type
+
+    # 2026-12-15: projects.html gates its /stadium-lighting/ hand-off on
+    # ``collection_key``, but no view ever passed it, so the block was dead
+    # code. A sport-filtered listing is what a "collection view" means on this
+    # page, so the active sport filter is the gate. The general index stays
+    # without it on purpose — the hub is in the nav and the footer there, and
+    # tests_seo_p4.StadiumPageTests pins that.
+    context['collection_key'] = active_sport_type
 
     # A2: label lookup收口到 i18n._resolve_active_labels
     active_venue_type_label, active_sport_type_label = _resolve_active_labels(

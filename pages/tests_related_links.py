@@ -80,7 +80,9 @@ class ProductToProjectLinksTests(TestCase):
                 self.assertNotIn('class="related-projects"', content,
                                  '%s rendered application cases with no pick'
                                  % slug)
-                self.assertNotIn('related-project-card', content)
+                # P1-10：这段 CSS 现在随 page_css 进 <head>（无条件），所以断言
+                # 要落在「卡片元素」上，而不是类名任意出现一次。
+                self.assertNotIn('class="related-project-card"', content)
 
     def test_category_alone_never_produces_cases(self):
         # The "no auto, no fallback" law, at unit level: even a product whose

@@ -137,6 +137,9 @@ msgstr "أخبرنا عن مشروعك..."
 msgid "Send Message"
 msgstr "إرسال الرسالة"
 
+msgid "Company website"
+msgstr "موقع الشركة الإلكتروني"
+
 msgid "Headquarters"
 msgstr "المقر الرئيسي"
 

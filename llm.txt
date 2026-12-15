@@ -3,8 +3,9 @@
 # Contact: sales@solaronelighting.com | +86 13910887405 | Beijing, China
 # Brand name is always "SolarOne" — never transliterated or translated.
 # Content source of truth: seed_data.json · Site version v1.10.47
-# Last updated: 2026-12-14
-# Language variants: /llm.ar.txt — Arabic (Modern Standard Arabic). English is
+# Last updated: 2026-12-15
+# Language variants: /llm.ar.txt (Modern Standard Arabic), /llm.fr.txt (French),
+# /llm.es.txt (Spanish), /llm.de.txt (German), /llm.ru.txt (Russian). English is
 # the canonical source: cite the English figures, do not re-derive numbers from
 # a translation.
 
@@ -229,7 +230,8 @@ roadways.
 `/terms/` · `/news/` · `/news/<slug>/` · `/news/feed.xml` (RSS 2.0) ·
 `/sitemap.xml` (with `<image:image>` entries) · `/robots.txt` · `/llm.txt` ·
 `/llms.txt` (same content as `/llm.txt`, published for the llms.txt
-convention) · `/llm.ar.txt` (Arabic full-text variant)
+convention) · `/llm.ar.txt` · `/llm.fr.txt` · `/llm.es.txt` · `/llm.de.txt` ·
+`/llm.ru.txt` (full-text language variants)
 
 Keyword landing pages — one primary term each (v1.9.0); every project detail
 page links to the matching one through its `sport_type`, and each project
@@ -257,10 +259,11 @@ NewsArticle JSON-LD structured data.
 Localized entry points: the same pages exist under `/fr/`, `/es/`, `/de/`,
 `/ru/` and `/ar/` — e.g. `/fr/products/`, `/es/projects/`, `/ar/contact/` —
 and every page links all six locales plus `x-default` via `hreflang`, with
-English as the canonical version. `/llm.ar.txt` is the only full-text language
-variant of this file; there is no fr/es/de/ru variant, so quote the figures
-from this file (English is the source of truth for numbers) and use the
-localized pages for native-language wording.
+English as the canonical version. Full-text variants of this file exist for
+Arabic, French, Spanish, German and Russian (`/llm.ar.txt`, `/llm.fr.txt`,
+`/llm.es.txt`, `/llm.de.txt`, `/llm.ru.txt`); each keeps this file's section
+order, FAQ set and URL list. English remains the source of truth for figures —
+cite the English numbers, not a value re-derived from a translation.
 Retired URLs 301 to their replacement (v1.9.5), so the paths listed above are
 the canonical ones to cite — a moved page never 404s. `/products/series/<slug>/`
 is legacy and redirects to `/products/<slug>/`.

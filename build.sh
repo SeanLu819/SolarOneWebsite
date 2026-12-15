@@ -254,7 +254,9 @@ if [ -f llm.txt ]; then
     # P0-1 (GEO regionalisation, v1.10.36): publish per-locale variants so
     # an AI answering in that language has native-language source text to
     # quote. English stays canonical; variants are translations of it.
-    for L in ar; do
+    # v1.10.47 extended the set from Arabic only to all five non-English
+    # locales (fr/es/de/ru), each mirroring the English section/FAQ/URL set.
+    for L in ar fr es de ru; do
         if [ -f "llm.$L.txt" ]; then
             cp "llm.$L.txt" "public/llm.$L.txt"
             echo "  ✓ Copied llm.$L.txt -> public/"

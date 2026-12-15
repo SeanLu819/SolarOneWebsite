@@ -50,6 +50,17 @@ The `nonce` attribute must stay on the <script> tag itself for CSP.
       current = (index + slides.length) % slides.length;
       slides.forEach((slide, i) => slide.classList.toggle('active', i === current));
       thumbs.forEach((thumb, i) => thumb.classList.toggle('active', i === current));
+      // A11y: the server renders aria-hidden on every non-first slide (matching
+      // the CSS opacity state, so a no-JS visitor is never told the visible
+      // slide is hidden). Once JS runs, keep the pair in sync: off-screen slides
+      // are hidden from AT, the current thumbnail is announced as current.
+      slides.forEach((slide, i) => {
+        slide.setAttribute('aria-hidden', i === current ? 'false' : 'true');
+      });
+      thumbs.forEach((thumb, i) => {
+        if (i === current) thumb.setAttribute('aria-current', 'true');
+        else thumb.removeAttribute('aria-current');
+      });
     }
 
     function next() { show(current + 1); }

@@ -84,13 +84,15 @@
     background: var(--bg-soft);
     margin-bottom: 32px;
   }
+  /* WCAG 1.4.3: --accent as text is only 3.05:1 on --bg (2.84:1 on
+     --bg-soft, which is this box's background). Text uses --accent-text. */
   .detail-results-label {
     display: block;
     font-family: var(--ff-mono);
     font-size: 11px;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--accent);
+    color: var(--accent-text);
     margin-bottom: 10px;
   }
   .detail-results-text {
@@ -264,7 +266,7 @@
     font-size: 11px;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--accent);
+    color: var(--accent-text);
   }
   .related-solutions-video-url {
     font-size: 13px;
@@ -286,7 +288,7 @@
     font-size: 11px;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--accent);
+    color: var(--accent-text);
     margin-bottom: 14px;
   }
   .related-solutions-links {
@@ -458,7 +460,7 @@
           <div class="ps-carousel" id="psCarousel" data-interval="4000">
             <div class="ps-carousel-track">
               {% for img in gallery %}
-              <div class="ps-carousel-slide{% if forloop.first %} active{% endif %}">
+              <div class="ps-carousel-slide{% if forloop.first %} active{% endif %}"{% if not forloop.first %} aria-hidden="true"{% endif %}>
                 <img src="{{ img.src }}" {% img_wh img.src %} srcset="{{ img.src|srcset }}" sizes="(max-width:768px) 100vw, (max-width:1200px) 90vw, 1200px" alt="{{ img.alt }}"{% if forloop.first %} fetchpriority="high"{% else %} loading="lazy"{% endif %}>
                 </div>
                 {% endfor %}
@@ -483,7 +485,7 @@
 
           <div class="ps-thumbnails">
             {% for img in gallery %}
-            <button class="ps-thumb{% if forloop.first %} active{% endif %}" type="button" data-index="{{ forloop.counter0 }}" aria-label="{% blocktrans %}View image {{ forloop.counter }}{% endblocktrans %}">
+            <button class="ps-thumb{% if forloop.first %} active{% endif %}" type="button" data-index="{{ forloop.counter0 }}"{% if forloop.first %} aria-current="true"{% endif %} aria-label="{% blocktrans %}View image {{ forloop.counter }}{% endblocktrans %}">
               <img src="{{ img.src }}" {% img_wh img.src %} srcset="{{ img.src|srcset }}" sizes="(max-width:768px) 24vw, 190px" alt="{{ img.alt }}" loading="lazy">
               </button>
               {% endfor %}
@@ -592,8 +594,8 @@
                 <a href="{% url 'projects_football' %}" class="related-solutions-link">{% trans "Football Stadium Lights" %}</a>
                 {% elif related_landing == 'tennis' %}
                 <a href="{% url 'projects_tennis' %}" class="related-solutions-link">{% trans "Tennis Court Lighting" %}</a>
-                {% elif related_landing == 'sports' %}
-                <a href="{% url 'products' %}" class="related-solutions-link">{% trans "LED Stadium Lights" %}</a>
+                {% elif related_landing == 'stadium' %}
+                <a href="{% url 'stadium_lighting' %}" class="related-solutions-link">{% trans "LED Stadium Lights" %}</a>
                 {% endif %}
               </div>
               {% endif %}

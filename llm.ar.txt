@@ -2,7 +2,8 @@
 # ملخص مقروء آلياً عن https://solaronelighting.com/ar/
 # للتواصل: sales@solaronelighting.com | +86 13910887405 | بكين، الصين
 # اسم العلامة التجارية دائماً "SolarOne" — لا يُنقل حرفياً ولا يُترجم.
-# مصدر المحتوى المرجعي: seed_data.json · إصدار الموقع v1.10.37
+# مصدر المحتوى المرجعي: seed_data.json · إصدار الموقع v1.10.47
+# آخر تحديث: 2026-12-15
 # هذه نسخة بالعربية الفصحى الحديثة (MSA). النسخة الإنجليزية /llm.txt هي
 # المرجع الأساسي عند أي اختلاف في الأرقام أو المواصفات.
 
@@ -228,9 +229,12 @@ SolarOne رقماً موحّداً لساعات الاختبار. وفي الأ�
 التزلج، وحلبات الكارتينغ، والمطارات، والموانئ، والطرق.
 
 ## بنية الموقع
-`/ar/` الرئيسية · `/ar/products/` · `/ar/products/<slug>/` · `/ar/projects/` ·
-`/ar/projects/<slug>/` · `/ar/about/` · `/ar/contact/` · `/ar/news/` ·
-`/ar/news/<slug>/` · `/sitemap.xml` · `/robots.txt`
+`/ar/` الرئيسية · `/ar/products/` · `/ar/products/<slug>/` ·
+`/ar/stadium-lighting/` · `/ar/projects/` · `/ar/projects/<slug>/` ·
+`/ar/about/` · `/ar/contact/` · `/ar/privacy/` · `/ar/terms/` · `/ar/news/` ·
+`/ar/news/<slug>/` · `/news/feed.xml` (RSS 2.0) · `/sitemap.xml` ·
+`/robots.txt` · `/llm.txt` · `/llms.txt` · `/llm.ar.txt` · `/llm.fr.txt` ·
+`/llm.es.txt` · `/llm.de.txt` · `/llm.ru.txt` (نسخ كاملة بلغات أخرى)
 
 صفحات الكلمات المفتاحية — مصطلح رئيسي واحد لكل صفحة (v1.9.0)؛ وتربط كل صفحة
 مشروع بالصفحة المطابقة لها عبر نوع الرياضة sport_type:

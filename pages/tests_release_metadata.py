@@ -24,6 +24,52 @@ def _read(*parts):
         return handle.read()
 
 
+# GEO regionalisation (v1.10.47): every non-English locale ships a full-text
+# variant of llm.txt. English stays the canonical master.
+LLM_VARIANTS = ('llm.ar.txt', 'llm.fr.txt', 'llm.es.txt', 'llm.de.txt',
+                'llm.ru.txt')
+_LOCALE_PREFIX = re.compile(r'^/(?:ar|fr|es|de|ru)(?=/)')
+_SITE_PATH = re.compile(r'(?<![A-Za-z0-9:/])/[A-Za-z0-9<>._~%/+\-]+')
+_FAQ_TITLE = re.compile(r'^\*\*.+\*\*$')
+
+
+def _site_paths(text):
+    """Every site path a file cites, with an optional locale prefix removed.
+
+    Absolute `https://` URLs are skipped on purpose: the profiles block is
+    external, and the Arabic variant legitimately quotes the `/ar/` origin
+    there. Tokens without an ASCII letter are not paths (`lm/W`, `50/30` and
+    `50°/100°` all leak a slash into the regex), and trailing slashes are
+    dropped so `/products/` and `/products` compare equal.
+    """
+    found = set()
+    for match in _SITE_PATH.finditer(text):
+        token = match.group(0).rstrip('.,;:!?)]')
+        if not re.search(r'[A-Za-z]', token):
+            continue
+        token = _LOCALE_PREFIX.sub('', token).rstrip('/')
+        if token:
+            found.add(token)
+    return found
+
+
+def _faq_blocks(text):
+    """Each `**Question?**` entry with its answer, in file order."""
+    lines = text.split('\n')
+    titles = [index for index, line in enumerate(lines)
+              if _FAQ_TITLE.match(line)]
+    headings = [index for index, line in enumerate(lines)
+                if line.startswith('## ')]
+    blocks = []
+    for position, start in enumerate(titles):
+        stops = [index for index in headings if index > start]
+        if position + 1 < len(titles):
+            stops.append(titles[position + 1])
+        end = min(stops) if stops else len(lines)
+        blocks.append('\n'.join(lines[start:end]))
+    return blocks
+
+
 class ReleaseMetadataConsistencyTests(TestCase):
     """The three version strings must never diverge again."""
 
@@ -124,7 +170,125 @@ class LlmTxtLocaleVariantTests(TestCase):
     def test_build_sh_publishes_locale_variants(self):
         build = _read('build.sh')
         self.assertIn('public/llm.$L.txt', build)
-        self.assertIn('for L in ar; do', build)
+        loop = re.search(r'for L in ([a-z ]+); do', build)
+        self.assertIsNotNone(loop, 'build.sh locale variant loop disappeared')
+        self.assertEqual(loop.group(1).split(), ['ar', 'fr', 'es', 'de', 'ru'],
+                         'build.sh no longer publishes every locale variant')
+
+
+class LlmTxtAllLocaleVariantsTests(TestCase):
+    """fr/es/de/ru joined ar in v1.10.47: every variant mirrors /llm.txt.
+
+    A translation that quietly drops a section, a FAQ answer or a cited
+    project URL is worse than no translation — an AI answering in that
+    language then draws on a thinner source than the English one and never
+    says so. These guards pin the section count, the FAQ count and order, and
+    the URL inventory of all five `llm.<lang>.txt` files to the English
+    master.
+    """
+
+    # A cheap "is this really that language" probe: one marker per variant.
+    # Latin stays for URLs, model codes and the brand name, so this is a
+    # sanity check, not a quota.
+    LANGUAGE_MARKERS = {
+        'llm.ar.txt': ('\u0645\u0646', '\u0647\u0630\u0627'),   # من / هذا
+        'llm.fr.txt': (' les ', ' des '),
+        'llm.es.txt': (' los ', ' para '),
+        'llm.de.txt': (' der ', ' und '),
+        'llm.ru.txt': (' для ', ' при '),
+    }
+
+    def _master(self):
+        return _read('llm.txt')
+
+    def test_every_variant_file_exists_and_is_not_empty(self):
+        for name in LLM_VARIANTS:
+            with self.subTest(variant=name):
+                self.assertTrue(_read(name).strip())
+
+    def test_section_counts_match_the_master(self):
+        expected = len(re.findall(r'^## ', self._master(), re.M))
+        self.assertGreaterEqual(expected, 10)
+        for name in LLM_VARIANTS:
+            with self.subTest(variant=name):
+                self.assertEqual(
+                    len(re.findall(r'^## ', _read(name), re.M)), expected,
+                    '%s lost (or gained) a ## section' % name)
+
+    def test_faq_counts_match_the_master(self):
+        expected = len(_faq_blocks(self._master()))
+        self.assertGreaterEqual(expected, 1)
+        for name in LLM_VARIANTS:
+            with self.subTest(variant=name):
+                self.assertEqual(
+                    len(_faq_blocks(_read(name))), expected,
+                    '%s no longer carries the English FAQ set' % name)
+
+    def test_faq_order_matches_the_master(self):
+        """Order, not just count: compare each answer's figure multiset.
+
+        Numbers are never translated (brand, model codes and units stay
+        Latin), so the nth FAQ of a faithful variant quotes the same figures
+        as the nth English one; swapping two answers changes the sequence.
+        """
+        def signature(text):
+            return [tuple(sorted(re.findall(r'\d+', block)))
+                    for block in _faq_blocks(text)]
+
+        expected = signature(self._master())
+        for name in LLM_VARIANTS:
+            with self.subTest(variant=name):
+                self.assertEqual(signature(_read(name)), expected,
+                                 '%s reordered its FAQ entries' % name)
+
+    def test_url_inventory_matches_the_master(self):
+        """The anti-drift guard: same cited paths, none dropped, none added."""
+        expected = _site_paths(self._master())
+        self.assertIn('/projects/tennis', expected)
+        self.assertIn('/llm.ar.txt', expected)
+        for name in LLM_VARIANTS:
+            with self.subTest(variant=name):
+                found = _site_paths(_read(name))
+                self.assertEqual(
+                    found, expected,
+                    '%s: missing %s / extra %s'
+                    % (name, sorted(expected - found), sorted(found - expected)))
+
+    def test_variant_header_keeps_version_and_date(self):
+        master = self._master()
+        version = re.search(r'Site version (v\d+\.\d+\.\d+)', master)
+        self.assertIsNotNone(version)
+        stamp = re.search(r'^# Last updated: (\d{4}-\d{2}-\d{2})$', master,
+                          re.M)
+        self.assertIsNotNone(stamp)
+        for name in LLM_VARIANTS:
+            text = _read(name)
+            with self.subTest(variant=name):
+                self.assertIn(version.group(1), text,
+                              '%s quotes a different site version' % name)
+                self.assertIn(stamp.group(1), text,
+                              '%s is not stamped with the master date' % name)
+
+    def test_every_variant_reads_as_its_own_language(self):
+        for name, markers in self.LANGUAGE_MARKERS.items():
+            text = ' ' + re.sub(r'\s+', ' ', _read(name)) + ' '
+            with self.subTest(variant=name):
+                self.assertTrue(any(marker in text for marker in markers),
+                                '%s does not read like %s'
+                                % (name, name.split('.')[1]))
+                self.assertEqual(
+                    [ch for ch in text if '\u4e00' <= ch <= '\u9fff'], [],
+                    '%s carries CJK characters' % name)
+
+    def test_every_variant_lists_all_variants(self):
+        """A variant nobody declares is a variant nobody crawls."""
+        for name in LLM_VARIANTS:
+            text = _read(name)
+            for other in LLM_VARIANTS:
+                with self.subTest(variant=name, lists=other):
+                    self.assertIn('/' + other, text)
+            with self.subTest(variant=name, lists='llms.txt'):
+                self.assertIn('/llms.txt', text)
 
 
 class LlmTxtClimateSpecTests(TestCase):

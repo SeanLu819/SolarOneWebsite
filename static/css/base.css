@@ -28,16 +28,14 @@
        --accent (white on --accent stays 5.46:1); text uses this lighter tint
        (5.7:1 on --bg, 5.3:1 on --bg-soft, 4.9:1 on --bg-raised). */
     --accent-text:  #5B9EE0;
-    --success:      #22C55E;
-    --info:         #38BDF8;
-    --warning:      #F59E0B;
     --line:         rgba(237, 233, 227, 0.08);
     --line-strong:  rgba(237, 233, 227, 0.15);
 
-    /* 方案C 暖棕三档（刻意写死，非 admin 注入；守卫防回归） */
+    /* 方案C 暖棕（刻意写死，非 admin 注入；守卫防回归）。
+       只有 --accent-warm 被引用（footer 分隔线）—— 未引用的
+       --accent-warm-deep / --accent-warm-soft 已删除，见
+       UnusedCssTokenTests。 */
     --accent-warm:        #B89076;
-    --accent-warm-deep:   #9A7256;
-    --accent-warm-soft:   #D8B89E;
 
     /* Font stack: Inter 是品牌字体（从 Google Fonts 加载）；
        中文 fallback 必须显式声明——浏览器自带的 system-ui 在 iOS 是 SF Pro
@@ -75,12 +73,6 @@
     --fs-hero-title:    var(--fs-hero-title-admin);
     --fs-section-title: var(--fs-section-title-admin);
 
-    --sp-1: 8px;
-    --sp-2: 16px;
-    --sp-3: 24px;
-    --sp-4: 48px;
-    --sp-5: 96px;
-    --sp-6: 160px;
     --radius-control: 8px;
   }
 
@@ -106,9 +98,6 @@
     --accent-text:  var(--accent);
     --accent-soft:  rgba(16, 104, 201, 0.08);
     --accent-glow:  rgba(16, 104, 201, 0.12);
-    --success:      #16A34A;
-    --info:         #0284C7;
-    --warning:      #D97706;
     --line:         rgba(0, 0, 0, 0.07);
     --line-strong:  rgba(0, 0, 0, 0.12);
   }
@@ -252,8 +241,10 @@
     text-decoration: none;
     transition: background 0.15s, color 0.15s;
   }
-  .lang-switch-option:hover { background: var(--accent-soft); color: var(--accent); }
-  .lang-switch-option.active { color: var(--accent); font-weight: 600; }
+  /* WCAG 1.4.3: 12px labels — --accent as text is 3.05:1 (2.7:1 on --bg-raised,
+     which is this menu's surface); the AA tint is --accent-text. */
+  .lang-switch-option:hover { background: var(--accent-soft); color: var(--accent-text); }
+  .lang-switch-option.active { color: var(--accent-text); font-weight: 600; }
 
   /* RTL support for Arabic */
   /* v1.8.2 — bidi isolation. <bdi> is isolate by default per spec, but any
@@ -1042,7 +1033,9 @@
     letter-spacing: 0.12em;
     text-transform: uppercase;
   }
-  .product-card-top .index { color: var(--accent); font-weight: 500; }
+  /* WCAG 1.4.3: 11px text — --accent as text is 3.05:1, --accent-text is the
+     AA-passing tint (same reason as the eyebrow labels). */
+  .product-card-top .index { color: var(--accent-text); font-weight: 500; }
   .product-card-img {
     display: flex;
     align-items: center;
