@@ -1,4 +1,4 @@
-"""Guards for the product image sync (``Product`` post_save signal), v1.10.48.
+"""Guards for the product image sync (``Product`` post_save signal), v1.10.47.
 
 ``_sync_project_media_to_static`` got its "never prune when nothing resolved"
 guard in v1.10.25 (``if current_dest_names:``); the product signal kept calling

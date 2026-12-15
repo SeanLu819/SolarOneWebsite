@@ -16,6 +16,7 @@ e.g. handwritten ``translations.en`` SEO overrides). The contract is now:
 These tests are deliberately in their own module (not ``pages/tests.py``) so
 the seed contract can evolve without colliding with broader test churn.
 """
+import io
 import json
 import shutil
 import tempfile
@@ -173,7 +174,7 @@ class AdminSaveDoesNotExportTests(TestCase):
 class SeedStaticLookupSingleSourceTests(SimpleTestCase):
     """目录列举与单文件存在性必须同源（只认真源 ``static/``）。
 
-    🔴 v1.10.48：``seed_sync._list_static_dir`` 曾经先查 ``STATIC_ROOT``
+    🔴 v1.10.47：``seed_sync._list_static_dir`` 曾经先查 ``STATIC_ROOT``
     （``staticfiles/`` 里上一轮 collectstatic 的快照）并在第一个存在的目录上
     ``break``，而 ``_static_file_exists`` 只认真源 —— 同一轮里两个口径打架时，
     产品卡会挑中只在快照里存在的旧封面名，seed 写入幽灵路径，线上 404。
@@ -213,4 +214,41 @@ class SeedStaticLookupSingleSourceTests(SimpleTestCase):
         self.assertFalse(exists, '存在性判定又看 staticfiles/ 了')
         self.assertNotIn('stale.webp', listed,
                          '目录列举与存在性判定口径不一致（快照里的文件被列出）')
+
+
+class SeedJsonLineEndingTests(SimpleTestCase):
+    """``--from-db`` 写出的 seed_data.json 必须 CRLF-only，与平台无关。
+
+    🔴 v1.10.47：写盘原来用文本模式，行尾由平台决定 —— Windows 上恰好是 CRLF，
+    Linux/CI 上 ``--from-db`` 会写成 LF，一次导出就把整文件行尾翻转（diff 变
+    全文件改写，字节往返校验也随之失败）。守卫在调用期间把 ``open`` 换成
+    POSIX 文本模式（行尾不翻译）来模拟 Linux：文本模式的旧实现会因此写出裸
+    LF 而失败，显式二进制写 CRLF 的实现不受影响。
+    """
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix='seedcrlf_'))
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+        (self.tmp / 'pages').mkdir()
+
+    def test_json_is_written_with_crlf_on_every_platform(self):
+        seed = {'products': [{'slug': 'demo', 'name': 'line one\nline two'}]}
+        real_open = io.open
+
+        def posix_text_mode(file, mode='r', *args, **kwargs):
+            if 'b' not in mode and 'newline' not in kwargs:
+                kwargs['newline'] = '\n'
+            return real_open(file, mode, *args, **kwargs)
+
+        with mock.patch('builtins.open', new=posix_text_mode):
+            seed_sync._write_seed_files(
+                seed, base_dir=str(self.tmp), write_json=True)
+
+        raw = (self.tmp / 'seed_data.json').read_bytes()
+        self.assertEqual(
+            raw.count(b'\n'), raw.count(b'\r\n'),
+            'seed_data.json 里出现了裸 LF —— 写盘又依赖平台行尾了')
+        self.assertEqual(
+            json.loads(raw.decode('utf-8')), seed,
+            '改成 CRLF 写盘后 JSON 内容发生了变化')
 

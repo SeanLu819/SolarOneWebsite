@@ -84,7 +84,7 @@ class BuildScriptLlmsTxtTests(TestCase):
         self.assertIsNotNone(cp_idx, 'build.sh missing `cp llm.txt public/llms.txt`')
 
         # public/ must be (re)created before the copy, so the file is not lost.
-        # 🔴 v1.10.48：清空 public/ 必须保留已跟踪的 `public/.gitkeep` ——
+        # 🔴 v1.10.47：清空 public/ 必须保留已跟踪的 `public/.gitkeep` ——
         # `.gitignore` 忽略 `public/`，这个占位文件是目录留在 git 里的唯一原因；
         # 旧的 `rm -rf public` 把它一起删掉，本地每构建一次就永久显示一个
         # tracked deletion。

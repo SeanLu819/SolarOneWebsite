@@ -96,7 +96,7 @@ def _resolve_static_path(db_path, slug, asset_type='products', field_name=''):
 def _list_static_dir(rel_dir):
     """List image files in a static directory.
 
-    🔴 v1.10.48 — 与 ``_static_file_exists`` **同一口径**：只认真源
+    🔴 v1.10.47 — 与 ``_static_file_exists`` **同一口径**：只认真源
     （``STATICFILES_DIRS``，即仓库里的 ``static/``），经由
     ``source_file_set`` 统一计算。
 
@@ -458,9 +458,13 @@ def _write_seed_files(seed_data, base_dir=None, write_json=True):
 
     if write_json:
         json_path = os.path.join(base_dir, 'seed_data.json')
-        with open(json_path, 'w', encoding='utf-8') as f:
-            json.dump(seed_data, f, ensure_ascii=False, indent=2)
-            f.write('\n')
+        # 🔴 v1.10.47 — seed_data.json 是 CRLF-only（仓库约定，且写前要做字节
+        # 往返校验）。文本模式的行尾由 os.linesep 决定：Windows 上恰好是 CRLF，
+        # Linux/CI 上 `--from-db` 会写成 LF，一次导出就把整文件行尾翻转。
+        # 这里显式二进制写入并统一成 CRLF，与平台无关。
+        payload = json.dumps(seed_data, ensure_ascii=False, indent=2) + '\n'
+        with open(json_path, 'wb') as f:
+            f.write(payload.replace('\n', '\r\n').encode('utf-8'))
 
     # Write Python module (use repr for proper Python booleans)
     #
