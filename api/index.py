@@ -118,12 +118,49 @@ _file_count = len(getattr(application, 'files', {}))
 sys.stderr.write(f'[whitenoise] ready with {_file_count} static/media files, roots={_roots}\n')
 _sample_keys = list(getattr(application, 'files', {}).keys())[:10]
 sys.stderr.write(f'[whitenoise] sample keys: {_sample_keys}\n')
-_gallery_test = '/static/images/projects/gallery/shys-soccer-01.webp'
-_wn_found = _gallery_test in getattr(application, 'files', {})
-sys.stderr.write(f'[whitenoise] test gallery file {_gallery_test}: found={_wn_found}\n')
-_product_test = '/static/images/products/fl4m-01.webp'
-_wn_found2 = _product_test in getattr(application, 'files', {})
-sys.stderr.write(f'[whitenoise] test product file {_product_test}: found={_wn_found2}\n')
+
+# --- cold-start static probe (v1.10.47) ---------------------------------------
+# 旧实现硬编码两条路径去 `in application.files` 里查，结果在**健康**部署上每次
+# 冷启动都稳定打印 found=False —— 一条指向早已不存在的 legacy 目录（那批图只活在
+# 陈旧的 collectstatic 快照里），另一条漏了产品目录这一层（真实文件在
+# images/products/<model>/ 下）。永远红的探针比没有探针更糟：读日志的人会学会
+# 忽略它，真出事时这一行也提供不了信息。
+# 现在改为从**运行期真实的** WhiteNoise 文件表里按类别取样，资源再改名/搬目录也
+# 不会静默失效；只有文件表真的空了才告警（那才是真故障）。
+_STATIC_PROBE_PREFIXES = ('/static/css/', '/static/images/')
+# WhiteNoise 的 files 表里还有预压缩变体（.gz/.br），它们不是浏览器直接请求的
+# URL —— 取样时跳过，免得日志里出现一条看着像坏掉的 `base.css.gz`。
+_PROBE_SKIP_SUFFIXES = ('.gz', '.br')
+
+
+def _probe_static_files(files):
+    """从 WhiteNoise 的 ``files`` 表里每个类别取一个**真实存在**的 key。
+
+    返回值只会是 ``files`` 里真有的 key —— 绝不回退到任何硬编码路径。
+    空列表意味着文件表本身是空的（/static/* 会全 404，这是真故障）。
+    """
+    keys = sorted(
+        key for key in (files or ()) if not key.endswith(_PROBE_SKIP_SUFFIXES))
+    probes = []
+    for prefix in _STATIC_PROBE_PREFIXES:
+        pick = next((k for k in keys if k.startswith(prefix)), None)
+        if pick is not None and pick not in probes:
+            probes.append(pick)
+    return probes
+
+
+_wn_files = getattr(application, 'files', {})
+_probes = _probe_static_files(_wn_files)
+sys.stderr.write(f'[whitenoise] probe sample ({len(_probes)}): {_probes}\n')
+_missing_probe_classes = [
+    pref for pref in _STATIC_PROBE_PREFIXES
+    if not any(key.startswith(pref) for key in _probes)
+]
+if _missing_probe_classes:
+    sys.stderr.write(
+        f'[whitenoise] WARNING: no files under {_missing_probe_classes} in the '
+        'WhiteNoise map — those /static/ URLs will 404.\n'
+    )
 sys.stderr.flush()
 
 # --- static storage self-check -------------------------------------------------

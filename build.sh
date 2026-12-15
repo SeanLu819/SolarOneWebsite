@@ -163,9 +163,18 @@ echo "  ✓ collectstatic OK"
 # runtime uses sqlite:///tmp/db.sqlite3), so we skip migrate there to avoid
 # building tables that are never used / spurious errors. A genuine external
 # DATABASE_URL (e.g. Neon/Supabase) triggers the migration.
+#    FAIL CLOSED (P0, 2026-12-15): 这条 migrate 过去是裸跑，只有 `set -e` 兜着。
+#    外部 DB（Neon/Supabase）迁移失败时构建仍然出包，运行时就拿**陈旧 schema**
+#    静默跑 —— 表单/查询会在首次请求才炸，而且和「内容/静态」类故障的日志完全
+#    不在一处。这里改成与 collectstatic 一致的显式判定：落库迁移没成功就别出包。
 if [ -n "$DATABASE_URL" ] && [[ "$DATABASE_URL" != *"/tmp/"* ]]; then
   echo "=== [build.sh] Running migrate (external DB detected) ==="
-  python manage.py migrate --noinput
+  if ! python manage.py migrate --noinput 2>&1; then
+    echo "  ERROR: migrate failed on the external database — aborting the build."
+    echo "         Shipping now would boot the app against a STALE schema."
+    exit 1
+  fi
+  echo "  ✓ migrate OK"
 fi
 
 echo "=== [build.sh] Checking public/static/ ==="
