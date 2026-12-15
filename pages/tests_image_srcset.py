@@ -719,3 +719,124 @@ class RemainingStaticImageDimensionTests(SimpleTestCase):
                 decl, block,
                 'hero 的 width/height 属性只有在 CSS 掌舵几何尺寸时才安全，'
                 '缺 %r 会让 LCP 元素布局随属性变化（2026-12-15）' % decl)
+
+
+# ---------------------------------------------------------------------------
+# 2026-12-15 收尾：全站英文页的固有宽高覆盖
+#
+# 上面两条守卫只点名了少数页面。线上验收扫了 62 个英文页，597 张真实
+# `<img>` 里仍有 295 张（32 页）没有 width/height：22 个项目详情的画廊、
+# /products/ 的横幅与产品卡、三个 series 概览页、/about/ 的 3 个图标、
+# 新闻详情里的封面/相关卡/正文插图。
+#
+# 这里不再按页面点名，而是**全量渲染**并锁两件事：
+#   ① 每张静态图都必须带 width/height（缺失即失败，逐条列出）。
+#   ② 数值必须等于源图的真实像素（Pillow 读盘）。这条防的是"随便写个
+#      16:9"式修复 —— 属性一旦与真实比例不符，图片会被拉伸。
+# 取不到源图的 URL（/media/ 上传、CDN）按既有契约不输出属性，这里跳过；
+# 但会断言它们没有凭空生成 width/height。
+# ---------------------------------------------------------------------------
+class SitewideImageDimensionCoverageTests(SimpleTestCase):
+    """62 个英文公开页：真实 <img> 的 width/height 必须齐全且真实。"""
+
+    #: 不依赖内容行的集合页（产品/项目/新闻详情由 seed 派生）。
+    COLLECTION_PATHS = (
+        '/', '/products/', '/stadium-lighting/', '/projects/', '/projects/football/',
+        '/projects/tennis/', '/about/', '/privacy/', '/terms/', '/contact/', '/news/',
+    )
+
+    #: 真实 <img> 总数按页面渲染结果计（当前 597 张静态图）。
+    #: 下限故意留足余量：内容增删不该让守卫空跑。
+    MIN_STATIC_IMAGES = 500
+    MIN_PAGES = 50
+
+    @staticmethod
+    def _urls():
+        from pages.seed_data import SEED_DATA
+
+        urls = list(SitewideImageDimensionCoverageTests.COLLECTION_PATHS)
+        urls += ['/products/%s/' % p['slug'] for p in SEED_DATA['products']]
+        urls += ['/projects/%s/' % p['slug'] for p in SEED_DATA['projects']]
+        urls += ['/news/%s/' % n['slug'] for n in SEED_DATA['news']]
+        return urls
+
+    def _get(self, path):
+        with translation.override('en'):
+            with override_settings(IS_VERCEL=True):
+                resp = self.client.get(path, HTTP_HOST='localhost')
+        self.assertEqual(resp.status_code, 200, path)
+        return resp.content.decode('utf-8')
+
+    @staticmethod
+    def _real_imgs(html):
+        """只收真正会发请求的 <img>（有 src）；data-src 懒加载占位不算。"""
+        out = []
+        for tag in _tag_imgs(html):
+            # 🔴 `\bsrc=` 会命中 `data-src=`（`-` 与 `s` 之间有词边界），
+            # 首页轮播 2/3 正是 data-src 懒加载占位，不能算真实图片。
+            m = re.search(r'(?<![-\w])src="([^"]*)"', tag)
+            if m:
+                out.append((tag, m.group(1)))
+        return out
+
+    def test_every_english_page_image_carries_its_intrinsic_size(self):
+        urls = self._urls()
+        self.assertGreaterEqual(len(urls), self.MIN_PAGES,
+                                '页面清单只剩 %d 条 —— 守卫会空跑' % len(urls))
+        missing = []
+        checked = 0
+        for path in urls:
+            for tag, src in self._real_imgs(self._get(path)):
+                if not canonical_rel_from_url(src):
+                    # media / CDN：没有本地源图可查，按契约保持裸 <img>。
+                    self.assertNotRegex(
+                        tag, r'\bwidth="\d+"',
+                        '%s: %s 没有本地源图，不得凭空生成 width' % (path, src))
+                    self.assertNotRegex(
+                        tag, r'\bheight="\d+"',
+                        '%s: %s 没有本地源图，不得凭空生成 height' % (path, src))
+                    continue
+                checked += 1
+                if not re.search(r'\bwidth="\d+"', tag) or \
+                        not re.search(r'\bheight="\d+"', tag):
+                    missing.append('%s  %s' % (path, src))
+        self.assertGreaterEqual(
+            checked, self.MIN_STATIC_IMAGES,
+            '只检查到 %d 张静态图 —— 守卫会空跑' % checked)
+        self.assertEqual(
+            missing, [],
+            '%d 张静态 <img> 缺 width/height（CLS 风险）：\n%s'
+            % (len(missing), '\n'.join(missing[:10])))
+
+    def test_rendered_dimensions_equal_the_source_pixels(self):
+        """属性值必须是源图真实像素，不是估出来的比例。"""
+        from PIL import Image
+
+        sizes = {}
+        bad = []
+        for path in self._urls():
+            for tag, src in self._real_imgs(self._get(path)):
+                rel = canonical_rel_from_url(src)
+                if not rel:
+                    continue
+                if rel not in sizes:
+                    src_path = Path(str(settings.BASE_DIR), 'static', *rel.split('/'))
+                    if not src_path.is_file():
+                        sizes[rel] = None
+                    else:
+                        with Image.open(src_path) as im:
+                            sizes[rel] = tuple(im.size)
+                real = sizes[rel]
+                if real is None:
+                    bad.append('%s  %s  (源文件不存在)' % (path, rel))
+                    continue
+                mw = re.search(r'\bwidth="(\d+)"', tag)
+                mh = re.search(r'\bheight="(\d+)"', tag)
+                got = (int(mw.group(1)) if mw else None,
+                       int(mh.group(1)) if mh else None)
+                if got != real:
+                    bad.append('%s  %s  属性=%sx%s 真实=%dx%d'
+                               % (path, rel, got[0], got[1], real[0], real[1]))
+        self.assertTrue(sizes, '没有解析到任何静态图 —— 守卫会空跑')
+        self.assertEqual(bad, [], 'width/height 与源图不一致：\n%s'
+                         % '\n'.join(bad[:10]))

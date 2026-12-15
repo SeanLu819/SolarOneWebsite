@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% load i18n %}
 {% load static %}
+{% load image_tags %}
 
 {% block title %}{% blocktrans %}About SolarOne — LED Lighting Manufacturer Since 2007{% endblocktrans %}{% endblock %}
 {% block meta_description %}{% blocktrans %}Learn about SolarOne, an LED lighting manufacturer since 2007. Specializing in sports lighting, high bay, roadway, and industrial lighting for 50+ countries.{% endblocktrans %}{% endblock %}
@@ -119,7 +120,7 @@
       <!-- Optics 1: Image on top -->
       <div class="about-optic-card reveal">
         <div class="about-optic-figure">
-          <img src="{% static 'images/optics-ledchip.webp' %}" alt="{% trans 'COB LED Chip' %}" class="about-pillar-icon" loading="lazy">
+          <img src="{% static 'images/optics-ledchip.webp' %}" {% img_wh 'images/optics-ledchip.webp' %} alt="{% trans 'COB LED Chip' %}" class="about-pillar-icon" loading="lazy">
         </div>
         <div class="about-optic-inner">
           <div class="about-optic-layer">{% trans "Layer 01" %}</div>
@@ -132,7 +133,7 @@
       <!-- Optics 2 -->
       <div class="about-optic-card reveal">
         <div class="about-optic-figure">
-          <img src="{% static 'images/optics-reflector.webp' %}" alt="{% trans 'Proprietary Reflector' %}" class="about-pillar-icon" loading="lazy" decoding="async">
+          <img src="{% static 'images/optics-reflector.webp' %}" {% img_wh 'images/optics-reflector.webp' %} alt="{% trans 'Proprietary Reflector' %}" class="about-pillar-icon" loading="lazy" decoding="async">
         </div>
         <div class="about-optic-inner">
           <div class="about-optic-layer">{% trans "Layer 02" %}</div>
@@ -145,7 +146,7 @@
       <!-- Optics 3 -->
       <div class="about-optic-card reveal">
         <div class="about-optic-figure">
-          <img src="{% static 'images/optics-lens1.webp' %}" alt="{% trans 'Glass Fresnel Lens' %}" class="about-pillar-icon" loading="lazy" decoding="async">
+          <img src="{% static 'images/optics-lens1.webp' %}" {% img_wh 'images/optics-lens1.webp' %} alt="{% trans 'Glass Fresnel Lens' %}" class="about-pillar-icon" loading="lazy" decoding="async">
         </div>
         <div class="about-optic-inner">
           <div class="about-optic-layer">{% trans "Layer 03" %}</div>

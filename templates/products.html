@@ -133,13 +133,13 @@
           注意：这里必须用 {% comment %}，`{# #}` 只注释单行 —— 跨行写法会把注释原样输出为
           可见文本（v1.5.2 曾因此泄漏，且该文本在流内会撑高 banner 容器）。
           {% endcomment %}
-          <img src="{% static 'images/products-bar-dark.webp' %}" alt="{% trans 'SolarOne LED lighting product categories overview' %}" class="products-banner-img products-banner-dark" fetchpriority="high" decoding="async">
+          <img src="{% static 'images/products-bar-dark.webp' %}" {% img_wh 'images/products-bar-dark.webp' %} alt="{% trans 'SolarOne LED lighting product categories overview' %}" class="products-banner-img products-banner-dark" fetchpriority="high" decoding="async">
           {% comment %} B4 (SEO/GEO speed): the light-theme banner is only fetched when the
           visitor is actually on the light theme. Dark is the default/server
           theme, so its banner loads eagerly; the light one is deferred via
           data-src and promoted by a tiny html.js-gated script below — this
           avoids downloading ~90 KB for every dark-theme visitor. {% endcomment %}
-          <img data-src="{% static 'images/products-bar-light.webp' %}" alt="{% trans 'SolarOne LED lighting product categories overview' %}" class="products-banner-img products-banner-light" decoding="async">
+          <img data-src="{% static 'images/products-bar-light.webp' %}" {% img_wh 'images/products-bar-light.webp' %} alt="{% trans 'SolarOne LED lighting product categories overview' %}" class="products-banner-img products-banner-light" decoding="async">
           <script nonce="{{ request.csp_nonce }}">
             (function () {
               var root = document.documentElement;
@@ -192,7 +192,7 @@
           <a href="{% if product.card_link_url %}{{ product.card_link_url }}{% else %}{% url 'product_detail' product.slug %}{% endif %}" class="product-card reveal" style="text-decoration: none; color: inherit;">
             <div class="product-card-top"><span class="index">/0{{ forloop.counter }}</span><span>{{ product.category_display }}</span></div>
             {% if product.image_url %}
-            <div class="product-card-img"><img src="{{ product.image_url }}" srcset="{{ product.image_url|srcset }}" sizes="(max-width:768px) 100vw, (max-width:1200px) 50vw, 33vw" alt="{{ product.name_t }}" class="{% if product.slug == 'm-series' %}m-series-img{% endif %}" loading="lazy" decoding="async"></div>
+            <div class="product-card-img"><img src="{{ product.image_url }}" {% img_wh product.image_url %} srcset="{{ product.image_url|srcset }}" sizes="(max-width:768px) 100vw, (max-width:1200px) 50vw, 33vw" alt="{{ product.name_t }}" class="{% if product.slug == 'm-series' %}m-series-img{% endif %}" loading="lazy" decoding="async"></div>
             {% endif %}
             <h2 class="product-card-title"><bdi>{{ product.name_t }}</bdi></h2>
             <p class="product-card-desc">{{ product.description_t }}</p>

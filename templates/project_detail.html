@@ -459,7 +459,7 @@
             <div class="ps-carousel-track">
               {% for img in gallery %}
               <div class="ps-carousel-slide{% if forloop.first %} active{% endif %}">
-                <img src="{{ img.src }}" srcset="{{ img.src|srcset }}" sizes="(max-width:768px) 100vw, (max-width:1200px) 90vw, 1200px" alt="{{ img.alt }}"{% if forloop.first %} fetchpriority="high"{% else %} loading="lazy"{% endif %}>
+                <img src="{{ img.src }}" {% img_wh img.src %} srcset="{{ img.src|srcset }}" sizes="(max-width:768px) 100vw, (max-width:1200px) 90vw, 1200px" alt="{{ img.alt }}"{% if forloop.first %} fetchpriority="high"{% else %} loading="lazy"{% endif %}>
                 </div>
                 {% endfor %}
               </div>
@@ -484,13 +484,13 @@
           <div class="ps-thumbnails">
             {% for img in gallery %}
             <button class="ps-thumb{% if forloop.first %} active{% endif %}" type="button" data-index="{{ forloop.counter0 }}" aria-label="{% blocktrans %}View image {{ forloop.counter }}{% endblocktrans %}">
-              <img src="{{ img.src }}" srcset="{{ img.src|srcset }}" sizes="(max-width:768px) 24vw, 190px" alt="{{ img.alt }}" loading="lazy">
+              <img src="{{ img.src }}" {% img_wh img.src %} srcset="{{ img.src|srcset }}" sizes="(max-width:768px) 24vw, 190px" alt="{{ img.alt }}" loading="lazy">
               </button>
               {% endfor %}
             </div>
 
           {% elif project.image_url %}
-          <img src="{{ project.image_url }}" srcset="{{ project.image_url|srcset }}" sizes="(max-width:768px) 100vw, (max-width:1200px) 90vw, 1200px" alt="{{ project.title_t }}" class="detail-single-img">
+          <img src="{{ project.image_url }}" {% img_wh project.image_url %} srcset="{{ project.image_url|srcset }}" sizes="(max-width:768px) 100vw, (max-width:1200px) 90vw, 1200px" alt="{{ project.title_t }}" class="detail-single-img">
           {% else %}
           <div class="detail-image-placeholder">
             <span style="font-family: var(--ff-mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-subtle);">{% trans "Project Image" %}</span>
@@ -530,11 +530,11 @@
               {% if project.slug == 'football-field-led-retrofit' %}
               <div class="project-compare">
                 <figure class="compare-figure">
-                  <img src="{% static 'images/projects/football-field-led-retrofit/old-hid-lighting.webp' %}" alt="{% trans 'Old HID lighting' %}" loading="lazy">
+                  <img src="{% static 'images/projects/football-field-led-retrofit/old-hid-lighting.webp' %}" {% img_wh 'images/projects/football-field-led-retrofit/old-hid-lighting.webp' %} alt="{% trans 'Old HID lighting' %}" loading="lazy">
                   <figcaption>{% trans 'Old HID lighting' %}</figcaption>
                 </figure>
                 <figure class="compare-figure">
-                  <img src="{% static 'images/projects/football-field-led-retrofit/new-led-lighting.webp' %}" alt="{% trans 'New LED lighting' %}" loading="lazy">
+                  <img src="{% static 'images/projects/football-field-led-retrofit/new-led-lighting.webp' %}" {% img_wh 'images/projects/football-field-led-retrofit/new-led-lighting.webp' %} alt="{% trans 'New LED lighting' %}" loading="lazy">
                   <figcaption>{% trans 'New LED lighting' %}</figcaption>
                 </figure>
               </div>
@@ -613,7 +613,7 @@
             <div class="related-products-grid">
               {% for p in related_products %}
               <a href="{% url 'product_detail' p.slug %}" class="related-product-card">
-                {% if p.image_url %}<img src="{{ p.image_url }}" alt="{{ p.name_t }}" loading="lazy" decoding="async">{% endif %}
+                {% if p.image_url %}<img src="{{ p.image_url }}" {% img_wh p.image_url %} alt="{{ p.name_t }}" loading="lazy" decoding="async">{% endif %}
                 <span class="related-product-name"><bdi>{{ p.name_t }}</bdi></span>
                 <span class="related-product-cat">{{ p.category_display }}</span>
               </a>
