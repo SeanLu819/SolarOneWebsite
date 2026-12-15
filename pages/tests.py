@@ -6305,6 +6305,7 @@ class BreadcrumbTrailTests(TestCase):
     )
     TRAIL_RE = re.compile(r'<nav class="breadcrumb".*?</nav>', re.S)
     ITEM_RE = re.compile(r'<li class="breadcrumb-item"[^>]*>(.*?)</li>', re.S)
+    HREF_RE = re.compile(r'<a href="([^"]+)"', re.S)
     JSONLD_RE = re.compile(
         r'<script[^>]*type="application/ld\+json"[^>]*>(.*?)</script>', re.S)
 
@@ -6322,6 +6323,12 @@ class BreadcrumbTrailTests(TestCase):
         block = self.TRAIL_RE.search(body)
         self.assertIsNotNone(block, f'{path}: 缺少可见面包屑 <nav class="breadcrumb">')
         return [self._text(x) for x in self.ITEM_RE.findall(block.group(0))]
+
+    def _visible_hrefs(self, body, path=''):
+        """可见轨迹里每个 <a href>，顺序与 _visible 的名称一致。"""
+        block = self.TRAIL_RE.search(body)
+        self.assertIsNotNone(block, f'{path}: 缺少可见面包屑 <nav class="breadcrumb">')
+        return self.HREF_RE.findall(block.group(0))
 
     def _jsonld(self, body, path=''):
         for raw in self.JSONLD_RE.findall(body):
@@ -6369,8 +6376,13 @@ class BreadcrumbTrailTests(TestCase):
             # `@id` = canonical_origin + 当前路径 + #breadcrumb，与 @id 比较可见轨迹：
             # 两边必须用同一个 origin（audit §4 #1：曾出现一页两个 origin）。
             origin = data['@id'][: -len(f'{path}#breadcrumb')]
-            self.assertEqual(items[0]['item'], f'{origin}/',
-                             f'{path}: 第 1 级必须指回同一 origin 的根')
+            # 2026-12-15：第 1 级必须在 origin 之后接**可见轨迹自己的**首页
+            # 路径（语言前缀由 i18n_patterns 决定），而不是写死的 "/"。
+            # /fr/ 页面曾出现「可见轨迹是 /fr/、JSON-LD 说首页是根域」的分叉。
+            home_href = self._visible_hrefs(body, path)[0]
+            self.assertEqual(
+                items[0]['item'], f'{origin}{home_href}',
+                f'{path}: 第 1 级 JSON-LD 必须与可见面包屑指向同一个首页')
             self.assertTrue(items[-1]['item'].startswith(origin),
                             f'{path}: 末级 URL 落在了另一个 origin 上')
 
@@ -6390,6 +6402,36 @@ class BreadcrumbTrailTests(TestCase):
                              f'{lang}: 根级面包屑回落成了英文')
             self.assertEqual(names[1], expected_products,
                              f'{lang}: 栏目级面包屑回落成了英文')
+
+    def test_jsonld_home_follows_the_language_prefix(self):
+        """第 1 级首页 URL 跟随语言前缀，且仍是绝对地址（2026-12-15）。
+
+        回归现场：/fr/products/ 的 JSON-LD 写着
+        ``https://www.solaronelighting.com/``，可见面包屑却链到 ``/fr/`` ——
+        同一个 include 说出了两个首页。现在第 1 级与可见轨迹同源（同一个
+        ``url 'home'`` 结果），层级与 position 不变。
+        """
+        from django.utils import translation
+
+        for lang, prefix in (('en', ''), ('fr', '/fr'), ('ar', '/ar')):
+            with self.subTest(lang=lang):
+                with translation.override(lang):
+                    expected_home = reverse('home')
+                self.assertEqual(expected_home, f'{prefix}/',
+                                 f'{lang}: 首页路由的语言前缀变了，测试前提需重写')
+                page = f'{prefix}/products/'
+                body = self._html(page)
+                data = self._jsonld(body, page)
+                items = data['itemListElement']
+                origin = data['@id'][: -len(f'{page}#breadcrumb')]
+                self.assertEqual(items[0]['item'], origin + expected_home,
+                                 f'{lang}: JSON-LD 首页必须带语言前缀')
+                self.assertTrue(items[0]['item'].startswith('https://'),
+                                f'{lang}: JSON-LD 的 URL 必须是绝对地址')
+                self.assertEqual(self._visible_hrefs(body, lang)[0], expected_home,
+                                 f'{lang}: 可见轨迹首页路径应与 JSON-LD 相同')
+                self.assertEqual([it['position'] for it in items], [1, 2],
+                                 f'{lang}: 层级与 position 不许变')
 
     def test_arabic_trail_is_isolated_and_mirrored(self):
         body = self._html('/ar/products/fl6m/')

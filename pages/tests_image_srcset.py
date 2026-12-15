@@ -609,3 +609,113 @@ class IntrinsicImageSizeTests(SimpleTestCase):
                     missing, [],
                     '%s: %d image(s) without width/height (CLS risk): %s'
                     % (path, len(missing), missing[:3]))
+
+
+# ---------------------------------------------------------------------------
+# 2026-12-15 追加：首页 / 新闻列表 / 联系页的静态图宽高
+#
+# 上一批（上面的 IntrinsicImageSizeTests）只覆盖 /products/fl6m/、/projects/、
+# /stadium-lighting/。线上验收发现三处仍是裸 <img>：首页的 hero-main-1、
+# home-products、home-project，/news/ 的卡片封面，/contact/ 的四个代理商头像。
+#
+# 这里锁的两件事：
+#   ① width/height 必须等于源图的真实像素 —— 不是猜的 16:9，也不是从实现里
+#      抄出来的常量。首页/联系页把尺寸写死（物理事实），新闻封面直接 Pillow
+#      读文件，所以换图后比例变了测试会红。
+#   ② 首页 hero 是 LCP 元素：属性只做固有比例提示，几何尺寸仍由 CSS 钉死
+#      （.hero-slide 是 absolute + inset:0 + 100%/100%），否则加属性会改布局。
+# ---------------------------------------------------------------------------
+class RemainingStaticImageDimensionTests(SimpleTestCase):
+    """首页 / 联系页 / 新闻列表：静态图必须带真实固有宽高。"""
+
+    #: (页面, 规范静态路径, 源图真实像素) —— 像素是物理事实，独立于实现写死。
+    CASES = (
+        ('/', 'images/hero-main-1.webp', (1920, 1080)),
+        ('/', 'images/home-products.webp', (1200, 640)),
+        ('/', 'images/home-project.webp', (1200, 640)),
+        ('/contact/', 'images/agent-usa.webp', (300, 302)),
+        ('/contact/', 'images/agent-germany.webp', (300, 110)),
+        ('/contact/', 'images/agent-france.webp', (193, 65)),
+        ('/contact/', 'images/agent-chile.webp', (300, 102)),
+    )
+
+    def _get(self, path):
+        with translation.override('en'):
+            with override_settings(IS_VERCEL=True):
+                resp = self.client.get(path, HTTP_HOST='localhost')
+        self.assertEqual(resp.status_code, 200, path)
+        return resp.content.decode('utf-8')
+
+    @staticmethod
+    def _img_for(html, rel):
+        for tag in _tag_imgs(html):
+            m = re.search(r'\bsrc="([^"]+)"', tag)
+            if m and canonical_rel_from_url(m.group(1)) == rel:
+                return tag
+        return None
+
+    def test_home_and_contact_images_carry_their_real_intrinsic_size(self):
+        pages = []
+        for path, _rel, _size in self.CASES:
+            if path not in pages:
+                pages.append(path)
+        for path in pages:
+            html = self._get(path)
+            for case_path, rel, (width, height) in self.CASES:
+                if case_path != path:
+                    continue
+                with self.subTest(path=path, image=rel):
+                    tag = self._img_for(html, rel)
+                    self.assertIsNotNone(
+                        tag, '%s: 找不到 src 解析为 %s 的 <img>（守卫会空跑）'
+                        % (path, rel))
+                    self.assertIn(
+                        'width="%d"' % width, tag,
+                        '%s: %s 的 width 应等于源图真实宽度 %d'
+                        % (path, rel, width))
+                    self.assertIn(
+                        'height="%d"' % height, tag,
+                        '%s: %s 的 height 应等于源图真实高度 %d'
+                        % (path, rel, height))
+
+    def test_news_card_covers_are_sized_from_their_source(self):
+        """新闻卡片封面：静态图必须带真实宽高；media 图不许编一个比例。"""
+        from PIL import Image
+
+        html = self._get('/news/')
+        blocks = re.findall(
+            r'<div class="news-card-cover">(.*?)</div>', _markup(html), re.S)
+        self.assertTrue(blocks, '/news/ 没有渲染出任何卡片封面 —— 守卫会空跑')
+        checked = 0
+        for block in blocks:
+            for tag in _tag_imgs(block):
+                m = re.search(r'\bsrc="([^"]+)"', tag)
+                self.assertIsNotNone(m, 'news 卡片封面 <img> 没有 src')
+                rel = canonical_rel_from_url(m.group(1))
+                if not rel:
+                    # media / CDN 封面没有本地源图可查：宁缺属性，不编比例。
+                    self.assertNotIn('width="', tag, 'media 封面不得凭空生成 width')
+                    self.assertNotIn('height="', tag, 'media 封面不得凭空生成 height')
+                    continue
+                src_path = Path(str(settings.BASE_DIR), 'static', *rel.split('/'))
+                self.assertTrue(src_path.is_file(), '源图不存在: %s' % src_path)
+                with Image.open(src_path) as im:
+                    width, height = im.size
+                self.assertIn('width="%d"' % width, tag,
+                              'news 封面 %s 缺真实 width' % rel)
+                self.assertIn('height="%d"' % height, tag,
+                              'news 封面 %s 缺真实 height' % rel)
+                checked += 1
+        self.assertGreaterEqual(checked, 1, '没有一张静态封面被检查到 —— 守卫会空跑')
+
+    def test_hero_slide_geometry_is_still_owned_by_css(self):
+        """hero 的 width/height 只是比例提示：CSS 必须继续钉死盒子尺寸。"""
+        css = Path(settings.BASE_DIR, 'static', 'css', 'base.css').read_text(
+            encoding='utf-8')
+        start = css.index('.hero-slide {')
+        block = css[start:css.index('}', start)]
+        for decl in ('position: absolute', 'inset: 0', 'width: 100%', 'height: 100%'):
+            self.assertIn(
+                decl, block,
+                'hero 的 width/height 属性只有在 CSS 掌舵几何尺寸时才安全，'
+                '缺 %r 会让 LCP 元素布局随属性变化（2026-12-15）' % decl)

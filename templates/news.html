@@ -239,7 +239,7 @@
           {% if article.image_url or article.images.0.url %}
           {# v1.10.18: `firstof ... as cover` (not `with` + `default`) on purpose — `article.images` is an empty list for chart-only articles, and `default` would raise VariableDoesNotExist there, while `firstof` skips unresolvable vars silently. That leniency is the whole point of the fallback. #}
           {% firstof article.image_url article.images.0.url as cover %}
-          <img src="{{ cover }}" srcset="{{ cover|srcset }}" sizes="(max-width:767px) 100vw, (max-width:1199px) 50vw, 33vw"
+          <img src="{{ cover }}" {% img_wh cover %} srcset="{{ cover|srcset }}" sizes="(max-width:767px) 100vw, (max-width:1199px) 50vw, 33vw"
                alt="{{ article.title_t|default:article.title }}"
                {% if not forloop.first %}loading="lazy"{% endif %} decoding="async">
           {% else %}

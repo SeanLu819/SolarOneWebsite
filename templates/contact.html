@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% load i18n %}
 {% load static %}
+{% load image_tags %}
 
 {% block title %}{% blocktrans %}Contact SolarOne — Get a LED Lighting Quote Today{% endblocktrans %}{% endblock %}
 {% block meta_description %}{% blocktrans %}Contact SolarOne's engineering team for professional LED lighting solutions. Get a full photometric proposal within 48 hours. Beijing, China headquarters.{% endblocktrans %}{% endblock %}
@@ -136,7 +137,7 @@
         <!-- USA Agent -->
         <div class="reveal contact-agent-card">
           <div class="contact-agent-logo-box">
-            <img src="{% static 'images/agent-usa.webp' %}" alt="{% trans 'USA Agent' %}" class="contact-agent-logo" loading="lazy">
+            <img src="{% static 'images/agent-usa.webp' %}" {% img_wh 'images/agent-usa.webp' %} alt="{% trans 'USA Agent' %}" class="contact-agent-logo" loading="lazy">
           </div>
           <div>
             <h3 class="contact-agent-name">{% trans "USA Agent" %}</h3>
@@ -147,7 +148,7 @@
         <!-- Germany Agent -->
         <div class="reveal contact-agent-card">
           <div class="contact-agent-logo-box">
-            <img src="{% static 'images/agent-germany.webp' %}" alt="{% trans 'Germany Agent' %}" class="contact-agent-logo" loading="lazy">
+            <img src="{% static 'images/agent-germany.webp' %}" {% img_wh 'images/agent-germany.webp' %} alt="{% trans 'Germany Agent' %}" class="contact-agent-logo" loading="lazy">
           </div>
           <div>
             <h3 class="contact-agent-name">{% trans "Germany Agent" %}</h3>
@@ -159,7 +160,7 @@
         <!-- France Agent -->
         <div class="reveal contact-agent-card">
           <div class="contact-agent-logo-box">
-            <img src="{% static 'images/agent-france.webp' %}" alt="{% trans 'France Agent' %}" class="contact-agent-logo" loading="lazy" decoding="async">
+            <img src="{% static 'images/agent-france.webp' %}" {% img_wh 'images/agent-france.webp' %} alt="{% trans 'France Agent' %}" class="contact-agent-logo" loading="lazy" decoding="async">
           </div>
           <div>
             <h3 class="contact-agent-name">{% trans "France Agent" %}</h3>
@@ -170,7 +171,7 @@
         <!-- Chile Agent -->
         <div class="reveal contact-agent-card">
           <div class="contact-agent-logo-box">
-            <img src="{% static 'images/agent-chile.webp' %}" alt="{% trans 'Chile Agent' %}" class="contact-agent-logo" loading="lazy" decoding="async">
+            <img src="{% static 'images/agent-chile.webp' %}" {% img_wh 'images/agent-chile.webp' %} alt="{% trans 'Chile Agent' %}" class="contact-agent-logo" loading="lazy" decoding="async">
           </div>
           <div>
             <h3 class="contact-agent-name">{% trans "Chile Agent" %}</h3>

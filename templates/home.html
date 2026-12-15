@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% load i18n %}
 {% load static %}
+{% load image_tags %}
 
 {% block title %}{% blocktrans %}SolarOne — LED Stadium Lighting Solutions Since 2007{% endblocktrans %}{% endblock %}
 {% block meta_description %}{% blocktrans %}SolarOne designs and manufactures LED sports lighting, high bay, and industrial lighting. Engineered in Beijing since 2007, trusted in 50+ countries.{% endblocktrans %}{% endblock %}
@@ -25,8 +26,11 @@
         轮播脚赋值），首屏不再下载那两张全屏图（原 541.9KB → 74.9KB）。
         注意：.hero-slide 是 position:absolute + inset:0，永远在视口内，
         loading="lazy" 对它们无效 —— 所以才改用 data-src 而非只加 lazy。
-      · 不再写 width/height：.hero-slide 是 position:absolute + inset:0，
-        尺寸完全由 CSS 决定，写死的属性反而会给出错误的宽高比提示。
+      · 2026-12-15：首图补回 width/height（img_wh 标签读源图固有尺寸）。
+        .hero-slide 是 position:absolute + inset:0，且 CSS 里 width/height
+        都是 100%，这对属性只提供固有比例提示、不参与布局 —— LCP 元素的
+        几何尺寸与加属性前完全一致；<=767px 走竖版 source 时比例不同，
+        同样由 CSS 兜住，不会撑开任何盒子。
 
       替换图片时保持同名即可，无需改动本模板。
       竖版建议 1170x1560（3:4），构图安全区见 docs/三屏响应式优化方案.md §13。
@@ -36,6 +40,7 @@
         <img src="{% static 'images/hero-main-1.webp' %}"
              srcset="{% static 'images/hero-main-1-1280.webp' %} 1280w, {% static 'images/hero-main-1.webp' %} 1920w"
              sizes="(min-width: 1200px) 1280px, 100vw"
+             {% img_wh 'images/hero-main-1.webp' %}
              alt="LED sports stadium lighting" class="hero-slide active" fetchpriority="high" decoding="async">
       </picture>
       <picture>
@@ -103,7 +108,7 @@
   <div class="container">
     <div class="home-preview-card reveal">
       <div class="home-preview-img">
-        <img src="{% static 'images/home-products.webp' %}" alt="SolarOne LED product lineup including stadium and industrial luminaires" loading="lazy">
+        <img src="{% static 'images/home-products.webp' %}" {% img_wh 'images/home-products.webp' %} alt="SolarOne LED product lineup including stadium and industrial luminaires" loading="lazy">
       </div>
       <div class="home-preview-text">
         <span class="home-preview-tag">{% trans "Products" %}</span>
@@ -122,7 +127,7 @@
   <div class="container">
     <div class="home-preview-card reversed reveal">
       <div class="home-preview-img">
-        <img src="{% static 'images/home-project.webp' %}" alt="{% trans 'SolarOne LED lighting reference projects — sports venues, airports, and industrial facilities' %}" loading="lazy">
+        <img src="{% static 'images/home-project.webp' %}" {% img_wh 'images/home-project.webp' %} alt="{% trans 'SolarOne LED lighting reference projects — sports venues, airports, and industrial facilities' %}" loading="lazy">
       </div>
       <div class="home-preview-text">
         <span class="home-preview-tag">{% trans "Projects" %}</span>

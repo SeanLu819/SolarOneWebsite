@@ -37,6 +37,10 @@ def img_wh(url):
     from the source image's real intrinsic size (build-time map, disk fallback)
     — never an invented ratio. Returns '' for media/CDN/unknown URLs, which
     leaves a bare ``<img>``: no attribute is better than a wrong one.
+
+    A hand-written ``{% static %}`` image can pass either its resolved URL or
+    the canonical relative path (``'images/home-products.webp'``), since the
+    lookup keys off the canonical path anyway.
     """
     size = intrinsic_size(url)
     if not size:

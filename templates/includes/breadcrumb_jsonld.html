@@ -22,6 +22,14 @@ Every URL is built from `canonical_origin`. The blocks this replaces mixed
 two different origins depending on which block you read — and a preview deploy
 could leak its own hostname into structured data (audit §4 #1).
 
+2026-12-15: level 1 is `canonical_origin` + the url 'home' route, not a
+hard-coded `canonical_origin + "/"`. The hard-coded slash claimed the home page
+of `/fr/` was the bare root, while the visible crumb beside it linked to `/fr/`
+— one trail with two different home pages. The url tag is language-prefixed by
+`i18n_patterns` (English stays at `/`, the other five get `/{lang}/`), so the
+JSON-LD and the visible `<a href>` are now the same path by construction, and
+the value stays absolute. Position/nesting are untouched.
+
 The visible trail is generated CSS-separated (`li + li::before`), so the DOM
 carries no separator text for a screen reader to announce twice; RTL mirrors the
 glyph in base.css. Its labels are the same gettext strings / same model
@@ -37,6 +45,7 @@ translations as the JSON, so a language has one crumb vocabulary, not two.
 {% trans "Products" as section_name %}
 {% url 'products' as section_url %}
 {% endif %}
+{% url 'home' as home_url %}
 {% with leaf_escaped=leaf_name|escapejs %}
 <script nonce="{{ request.csp_nonce }}" type="application/ld+json">
 {
@@ -44,7 +53,7 @@ translations as the JSON, so a language has one crumb vocabulary, not two.
   "@type": "BreadcrumbList",
   "@id": "{{ canonical_origin }}{{ request.path }}#breadcrumb",
   "itemListElement": [
-    {"@type": "ListItem", "position": 1, "name": "{% trans 'Home' %}", "item": "{{ canonical_origin }}/"},
+    {"@type": "ListItem", "position": 1, "name": "{% trans 'Home' %}", "item": "{{ canonical_origin }}{{ home_url }}"},
     {"@type": "ListItem", "position": 2, "name": "{{ section_name }}", "item": "{{ canonical_origin }}{{ section_url }}"}{% if leaf_name %},
     {"@type": "ListItem", "position": 3, "name": "{{ leaf_escaped }}", "item": "{{ canonical_origin }}{{ leaf_url }}"}{% endif %}
   ]
@@ -53,7 +62,7 @@ translations as the JSON, so a language has one crumb vocabulary, not two.
 
 <nav class="breadcrumb" aria-label="{% trans 'Breadcrumb' %}">
   <ol class="breadcrumb-list">
-    <li class="breadcrumb-item"><a href="{% url 'home' %}">{% trans "Home" %}</a></li>
+    <li class="breadcrumb-item"><a href="{{ home_url }}">{% trans "Home" %}</a></li>
     <li class="breadcrumb-item">{% if leaf_name %}<a href="{{ section_url }}">{{ section_name }}</a>{% else %}<a href="{{ section_url }}" aria-current="page">{{ section_name }}</a>{% endif %}</li>
     {% if leaf_name %}<li class="breadcrumb-item" aria-current="page"><bdi>{{ leaf_name }}</bdi></li>{% endif %}
   </ol>
