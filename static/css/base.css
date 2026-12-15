@@ -18,7 +18,6 @@
        color-mix 会让老浏览器把该字面量代入消费属性 → 整条声明失效）。 */
     --accent-brand: #1068C9;
     --accent:       var(--accent-brand, #1068C9);
-    --accent-hover: #3E8FD8;
     --accent-soft:  rgba(16, 104, 201, 0.10);
     --accent-glow:  rgba(16, 104, 201, 0.22);
     --accent-deep:  #0E56A8;
@@ -112,7 +111,6 @@
      被整条丢弃、自然回落第一行，无需包裹。 */
   @supports (color: color-mix(in srgb, red 50%, blue)) {
     :root {
-      --accent-hover: color-mix(in srgb, var(--accent), #fff 15%);
       --accent-soft:  color-mix(in srgb, var(--accent), transparent 90%);
       --accent-glow:  color-mix(in srgb, var(--accent), transparent 78%);
       --accent-deep:  color-mix(in srgb, var(--accent), #000 25%);
@@ -155,7 +153,15 @@
   }
   [data-theme="light"] .footer-col-label { color: #9CA3AF; }
   [data-theme="light"] .footer-list a:hover { color: #FFFFFF; }
-  [data-theme="light"] .footer-brand-name { color: var(--accent); }
+  /* 2026-12-15: the light theme's footer is still a DARK surface (#111827),
+     but its --accent-text collapses to --accent (#0C519D) → the brand name was
+     ~2.26:1. Reuse the dark theme's derivation (accent +40% white) instead of
+     adding a colour family: #6E97C4 on #111827 = 5.8:1. The first declaration
+     is the literal fallback for browsers without color-mix. */
+  [data-theme="light"] .footer-brand-name {
+    color: #5B9EE0;
+    color: color-mix(in srgb, var(--accent), #fff 40%);
+  }
   [data-theme="light"] .footer-bottom { border-top-color: rgba(255,255,255,0.08); color: #9CA3AF; }
   [data-theme="light"] .footer-social a { color: #9CA3AF; }
   [data-theme="light"] .footer-social a:hover { color: #FFFFFF; }
@@ -412,8 +418,10 @@
   button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
 
   /* P3 (2026-12-14): 内联 `style="color: var(--accent)"` 的语义化落点。
-     `a { color: inherit }` 之上的一条类规则，特异性与内联搬迁前一致。 */
-  .link-accent { color: var(--accent); }
+     `a { color: inherit }` 之上的一条类规则，特异性与内联搬迁前一致。
+     2026-12-15: 正文链接改用 `--accent-text` —— `--accent` 作正文在 --bg 上
+     只有 3.05:1（AA 要 4.5:1）；填充/边框继续用 `--accent`。 */
+  .link-accent { color: var(--accent-text); }
   .link-accent--strong { font-weight: 600; }
 
   .container { max-width: 1280px; margin: 0 auto; padding: 0 16px; }
@@ -476,7 +484,7 @@
     white-space: nowrap;
     transition: color 0.2s, background 0.2s;
   }
-  .nav-links a:hover { color: var(--accent); }
+  .nav-links a:hover { color: var(--accent-text); }
   .nav-cta {
     display: inline-flex;
     align-items: center;
@@ -491,7 +499,7 @@
     transition: all 0.2s;
     white-space: nowrap;
   }
-  .nav-cta:hover { border-color: var(--accent); color: var(--accent); }
+  .nav-cta:hover { border-color: var(--accent); color: var(--accent-text); }
   .nav-cta .arrow { transition: transform 0.2s; }
   .nav-cta:hover .arrow { transform: translateX(3px); }
 
@@ -524,6 +532,24 @@
     .nav-inner { gap: 12px; }
     .nav-links { display: none; }
     .nav-actions { display: none; }
+    /* P2 (2026-12-15): no-JS fallback. The hamburger is bound in base.html and
+       there is no <noscript>, so with JS off the compact bar had NO navigation
+       at all — the only links left were in the footer. AGENTS §8: gate the
+       hiding on `html.js` (set in <head> before the stylesheets evaluate), so
+       JS users keep the exact compact bar above and this block never applies.
+       Without JS the same <ul> becomes a wrapping second row; the dead
+       hamburger and the hidden `.nav-item-contact` are re-exposed so
+       Products / Projects / Contact are reachable. */
+    html:not(.js) .nav-inner { flex-wrap: wrap; row-gap: 8px; }
+    html:not(.js) .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: 100%;
+      margin-left: 0;
+    }
+    html:not(.js) .nav-links .nav-item-contact { display: block; }
+    html:not(.js) .hamburger { display: none; }
     /* N-9: hit areas >=44px via transparent pseudo-elements (WCAG 2.5.8 /
        Apple HIG). Visual sizes are unchanged; only the tappable area grows. */
     .theme-toggle,
@@ -600,7 +626,7 @@
     letter-spacing: -0.01em;
     transition: color 0.2s;
   }
-  .mobile-panel-links a:hover { color: var(--accent); }
+  .mobile-panel-links a:hover { color: var(--accent-text); }
   .mobile-panel-overlay {
     position: fixed;
     inset: 0;
@@ -885,8 +911,11 @@
   }
   .btn-primary:hover {
     /* P0: 旧值写死 #0088FF，恰好与 admin 默认 accent 同色 → hover 无色差。
-       改为派生 token，admin 换色后 hover 永远跟随且保持可见色差。 */
-    background: var(--accent-hover);
+       改为派生 token，admin 换色后 hover 永远跟随且保持可见色差。
+       2026-12-15: 由 `--accent-hover`（accent +15% 白 = #3F80D1，白字仅
+       4.13:1）改为 `--accent-deep`（accent −25% 黑，白字 8.2:1）。hover 由
+       「提亮」改为「压深」，仍是同色系派生、色差同样可感知。 */
+    background: var(--accent-deep);
     transform: translateY(-1px);
     box-shadow: 0 16px 32px -16px rgba(16, 104, 201, 0.5);
     box-shadow: 0 16px 32px -16px color-mix(in srgb, var(--accent), transparent 50%);
@@ -1204,7 +1233,8 @@
     content: "+";
     font-size: 1.4rem;
     line-height: 1;
-    color: var(--accent);
+    /* 2026-12-15: 卡片底是 --bg-soft，--accent 只有 2.84:1（非文字门槛 3.0）。 */
+    color: var(--accent-text);
     flex-shrink: 0;
     transition: transform 0.2s;
   }
@@ -1569,7 +1599,7 @@
   }
   .contact-info-value { font-size: 0.9rem; color: var(--ink-soft); }
   .contact-info-value--tight { line-height: 1.5; }
-  .contact-info-value--accent { color: var(--accent); }
+  .contact-info-value--accent { color: var(--accent-text); }
   .contact-agents-band { padding: 60px 0 88px; border-top: 1px solid var(--line); }
   .contact-agents-wrap { max-width: 800px; margin: 0 auto; }
   .contact-agents-head { margin-bottom: 32px; }
@@ -1670,7 +1700,8 @@
     font-family: var(--ff-display);
     font-size: clamp(22px, 2vw, 28px);
     font-weight: 500;
-    color: var(--accent);
+    /* 2026-12-15: clamp 下限 22px/500 不算大字号，--accent（3.05:1）不过 AA。 */
+    color: var(--accent-text);
     letter-spacing: -0.03em;
     margin-bottom: 6px;
   }
@@ -1695,7 +1726,7 @@
     color: var(--ink-mute);
     transition: color 0.2s;
   }
-  .footer-list a:hover { color: var(--accent); }
+  .footer-list a:hover { color: var(--accent-text); }
   .footer-social {
     display: flex;
     gap: 12px;
@@ -1744,7 +1775,7 @@
     letter-spacing: 0.05em;
     transition: color 0.2s;
   }
-  .footer-legal a:hover { color: var(--accent); }
+  .footer-legal a:hover { color: var(--accent-text); }
 
   /* ============ CONSOLIDATED RESPONSIVE OVERRIDES (P3, 2026-12-14) ============ */
   /* Eighteen one-declaration `@media` blocks used to be scattered from the
@@ -2042,7 +2073,8 @@
   }
   .sidebar-nav-child-toggle.open .sidebar-nav-toggle-arrow {
     transform: rotate(90deg);
-    color: var(--accent);
+    /* 2026-12-15: 侧栏底是 --bg-soft，--accent 只有 2.84:1（门槛 3.0）。 */
+    color: var(--accent-text);
   }
   /* P1-12: the glyph is `›` (points right). In RTL the row reads right-to-left,
      so collapsed must point left (scaleX mirror) and open must point down —
@@ -2052,7 +2084,7 @@
     transform: scaleX(-1) rotate(90deg);
   }
   .sidebar-nav-child-toggle:hover .sidebar-nav-toggle-arrow {
-    color: var(--accent);
+    color: var(--accent-text);
   }
 
   /* View-all link */

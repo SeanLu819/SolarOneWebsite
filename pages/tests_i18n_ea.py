@@ -39,7 +39,7 @@ TRANSLATED_UI = [
     'Swipe to view all columns',
     'Theme',
     'Too many messages submitted recently. Please wait a few minutes before trying again.',
-    'View image %(forloop.counter)s',
+    'View image %(counter)s',
     'We could not deliver your message right now. Please try again later or email us directly using the address on this site.',
     'Your message has been sent successfully!',
 ]

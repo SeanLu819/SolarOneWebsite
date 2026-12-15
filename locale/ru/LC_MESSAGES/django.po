@@ -1270,9 +1270,6 @@ msgstr ""
 "Слишком много сообщений отправлено недавно. Подождите несколько минут, "
 "прежде чем пробовать снова."
 
-msgid "View image %(forloop.counter)s"
-msgstr "Просмотр изображения %(forloop.counter)s"
-
 msgid ""
 "We could not deliver your message right now. Please try again later or email"
 " us directly using the address on this site."

@@ -83,7 +83,9 @@ class ProjectCollectionContentTests(TestCase):
         first — the assertion below still covers every content link on the
         page, not a hand-picked container.
         """
-        return re.sub(r'<div class="lang-switch-menu">.*?</div>', '', html,
+        # aria-controls adds an id to the switcher's menu (2026-12-15), so the
+        # tag no longer ends right after the class attribute.
+        return re.sub(r'<div class="lang-switch-menu"[^>]*>.*?</div>', '', html,
                       flags=re.S)
 
     def _slugs_on(self, html):

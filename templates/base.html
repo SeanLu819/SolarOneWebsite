@@ -92,7 +92,7 @@
   --bg:#1F1E1C;--bg-soft:#262420;--bg-raised:#2E2B26;
   --ink:#FFFFFF;--ink-soft:#E4DFD7;--ink-mute:#9C958B;--ink-subtle:#9A948A;
   --accent-brand:#1068C9;--accent:var(--accent-brand,#1068C9);
-  --accent-hover:#3E8FD8;--accent-soft:rgba(16,104,201,0.10);
+  --accent-soft:rgba(16,104,201,0.10);
   --accent-glow:rgba(16,104,201,0.22);--accent-deep:#0E56A8;
   --accent-text:#5B9EE0;
   --line:rgba(237,233,227,0.08);--line-strong:rgba(237,233,227,0.15);
@@ -120,7 +120,6 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:8px 0;background:rgba(10,14,26,0.18);backdrop-filter:saturate(180%) blur(14px);-webkit-backdrop-filter:saturate(180%) blur(14px);border-bottom:1px solid rgba(255,255,255,0.06)}
 .nav-inner{display:flex;align-items:center;justify-content:space-between;gap:24px}
 .nav-brand{font-family:var(--ff-display);font-size:20px;font-weight:600;color:var(--ink);letter-spacing:-0.03em;display:flex;align-items:center;gap:8px}
-.nav-brand img{height:40px;width:auto}
 .nav-links{margin-left:auto;display:flex;gap:4px;align-items:center;list-style:none;margin-top:0;margin-bottom:0;padding:0}
 .nav-links a{font-family:var(--ff-body);font-size:var(--fs-nav);font-weight:600;color:var(--ink-soft);padding:6px 12px;letter-spacing:0.01em}
 .nav-actions{display:flex;align-items:center;gap:12px;flex-shrink:0}
@@ -493,12 +492,27 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 
   // ============ LANGUAGE SWITCH ============
   // Multiple instances supported: one in the nav bar, one in the mobile panel.
+  // A11y (2026-12-15): the trigger is a disclosure button, so `aria-expanded`
+  // mirrors `.open` (the other aria attributes ship in lang_switch.html).
+  // Opening moves focus to the first option; Escape closes the menu and gives
+  // focus back to the button instead of leaving it stranded on a hidden link.
   var langSwitches = document.querySelectorAll('.lang-switch');
-  function closeAllLangMenus() {
+  function setLangMenuState(langSwitch, open) {
+    var langBtn = langSwitch.querySelector('.lang-switch-btn');
+    var langMenu = langSwitch.querySelector('.lang-switch-menu');
+    if (!langBtn || !langMenu) return;
+    langMenu.classList.toggle('open', open);
+    langBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  function closeAllLangMenus(except) {
     langSwitches.forEach(function(sw) {
-      var m = sw.querySelector('.lang-switch-menu');
-      if (m) m.classList.remove('open');
+      if (sw !== except) setLangMenuState(sw, false);
     });
+  }
+  function openLangMenu(langSwitch) {
+    setLangMenuState(langSwitch, true);
+    var first = langSwitch.querySelector('.lang-switch-option');
+    if (first) first.focus();
   }
   langSwitches.forEach(function(langSwitch) {
     var langBtn = langSwitch.querySelector('.lang-switch-btn');
@@ -506,8 +520,29 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
     if (!langBtn || !langMenu) return;
     langBtn.addEventListener('click', function(e) {
       e.stopPropagation();
-      closeAllLangMenus();
-      langMenu.classList.toggle('open');
+      var willOpen = !langMenu.classList.contains('open');
+      // Only one menu stays open; the others are reset (aria-expanded too).
+      closeAllLangMenus(langSwitch);
+      if (willOpen) {
+        openLangMenu(langSwitch);
+      } else {
+        setLangMenuState(langSwitch, false);
+      }
+    });
+    langBtn.addEventListener('keydown', function(e) {
+      if ((e.key === 'Escape' || e.key === 'Esc')
+          && langMenu.classList.contains('open')) {
+        setLangMenuState(langSwitch, false);
+      }
+    });
+    langMenu.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' || e.key === 'Esc') {
+        // The mobile drawer also listens for Escape on document: keep the
+        // menu's close local so the whole panel does not vanish too.
+        e.stopPropagation();
+        setLangMenuState(langSwitch, false);
+        langBtn.focus();
+      }
     });
     langMenu.querySelectorAll('.lang-switch-option').forEach(function(link) {
       link.addEventListener('click', function() {
@@ -520,7 +555,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
     });
   });
   // Click anywhere outside closes every language menu
-  document.addEventListener('click', closeAllLangMenus);
+  document.addEventListener('click', function() { closeAllLangMenus(); });
 
 })();
 </script>

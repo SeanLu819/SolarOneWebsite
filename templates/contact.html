@@ -10,16 +10,21 @@
 
 {% block page_css %}
 <style nonce="{{ request.csp_nonce }}">
+  /* 2026-12-15: hover states are text too, so they need 4.5:1 as well. The old
+     --accent (3.05:1 on --bg) and --accent-hover (4.02:1) both failed;
+     --accent-text is the AA tint (5.7:1 dark / 7.3:1 light). The submit button
+     flips to --accent-deep so its white label stays ~8:1.
+     Guard: pages/tests_contrast_accent.py (TemplateContrastTests). */
   a[href^="mailto"], a[href^="tel"] { transition: color 0.2s; }
-  a[href^="mailto"]:hover, a[href^="tel"]:hover { color: var(--accent) !important; }
-  a[href^="https://www.solar-one"]:hover { color: var(--accent-hover) !important; }
+  a[href^="mailto"]:hover, a[href^="tel"]:hover { color: var(--accent-text) !important; }
+  a[href^="https://www.solar-one"]:hover { color: var(--accent-text) !important; text-decoration: underline; }
 
   input:focus, textarea:focus {
     border-color: var(--accent) !important;
   }
   button[type="submit"]:hover {
-    background: var(--accent-hover) !important;
-    border-color: var(--accent-hover) !important;
+    background: var(--accent-deep) !important;
+    border-color: var(--accent-deep) !important;
   }
 </style>
 {% endblock %}

@@ -600,8 +600,12 @@
     border: 1px solid var(--accent);
   }
   .detail-btn-primary:hover {
-    background: var(--accent-hover);
-    border-color: var(--accent-hover);
+    /* 2026-12-15: same fix as .btn-primary:hover — --accent-hover was accent
+       +15% white and left the white label at 4.13:1. --accent-deep darkens
+       instead (white ≈8:1) and still follows the admin brand colour.
+       Guard: pages/tests_contrast_accent.py (TemplateContrastTests). */
+    background: var(--accent-deep);
+    border-color: var(--accent-deep);
     transform: translateY(-1px);
   }
   .detail-btn-outline {
@@ -858,7 +862,7 @@
 
             <div class="ps-thumbnails">
               {% for img in gallery %}
-              <button class="ps-thumb{% if forloop.first %} active{% endif %}" type="button" data-index="{{ forloop.counter0 }}"{% if forloop.first %} aria-current="true"{% endif %} aria-label="{% blocktrans %}View image {{ forloop.counter }}{% endblocktrans %}">
+              <button class="ps-thumb{% if forloop.first %} active{% endif %}" type="button" data-index="{{ forloop.counter0 }}"{% if forloop.first %} aria-current="true"{% endif %} aria-label="{% blocktrans with counter=forloop.counter %}View image {{ counter }}{% endblocktrans %}">
                 <img src="{{ img.src }}" {% img_wh img.src %} srcset="{{ img.src|srcset }}" sizes="(max-width:768px) 24vw, 190px" alt="{{ img.alt }}" loading="lazy" decoding="async">
               </button>
               {% endfor %}

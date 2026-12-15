@@ -1262,9 +1262,6 @@ msgstr ""
 "Zu viele Nachrichten kürzlich gesendet. Bitte warten Sie ein paar Minuten, "
 "bevor Sie es erneut versuchen."
 
-msgid "View image %(forloop.counter)s"
-msgstr "Bild %(forloop.counter)s ansehen"
-
 msgid ""
 "We could not deliver your message right now. Please try again later or email"
 " us directly using the address on this site."

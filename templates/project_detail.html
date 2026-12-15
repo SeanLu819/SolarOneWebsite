@@ -485,7 +485,7 @@
 
           <div class="ps-thumbnails">
             {% for img in gallery %}
-            <button class="ps-thumb{% if forloop.first %} active{% endif %}" type="button" data-index="{{ forloop.counter0 }}"{% if forloop.first %} aria-current="true"{% endif %} aria-label="{% blocktrans %}View image {{ forloop.counter }}{% endblocktrans %}">
+            <button class="ps-thumb{% if forloop.first %} active{% endif %}" type="button" data-index="{{ forloop.counter0 }}"{% if forloop.first %} aria-current="true"{% endif %} aria-label="{% blocktrans with counter=forloop.counter %}View image {{ counter }}{% endblocktrans %}">
               <img src="{{ img.src }}" {% img_wh img.src %} srcset="{{ img.src|srcset }}" sizes="(max-width:768px) 24vw, 190px" alt="{{ img.alt }}" loading="lazy">
               </button>
               {% endfor %}
