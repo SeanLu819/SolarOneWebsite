@@ -78,7 +78,11 @@ E:/Python/python3/python.exe -m pages.seed_sync --from-db   # DB → seed_data.j
 - `build.sh` 对 collectstatic / manifest / 静态索引 **fail-closed**，任一失败即中止构建。
 - `vercel.json` 的 `functions.*.excludeFiles` 只能是一条 ≤256 字符的字符串；
   **绝不能写 `"**"`**（会让 exclude 全失效）。
-- main 每次推送产出 Preview + Production 两条部署；看线上以 Production 最新为准。
+- 🔴 **不要把「已推送」当成「已上线」**：main 的 push 通常只落一条 Preview，
+  Production 部署会滞后数分钟到十几小时、且并非每个提交都有（实际是按需 Promote）。
+  线上是否生效只看 Vercel 面板里 Production 部署的 sha —— 推送成功和 GitHub 上的
+  Preview success 都不作数；要上线最新提交就去 Deployments → **Promote to Production**
+  （产品一致时不要用空提交/重推，那会改 SHA 且不保证产出 Production）。
   Preview 有登录墙，curl 到 Next.js 登录页别误判为应用输出。
 - 图片候选排序铁律：`_product_image_url` / `_dict_product_image_url` 中
   `images/products/{slug}/…` 必须排在 legacy 规范化路径 `images/{path}` **之前**，
