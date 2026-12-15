@@ -19,9 +19,6 @@ msgstr "Проекты"
 msgid "References"
 msgstr "Объекты"
 
-msgid "Reference Categories"
-msgstr "Категории объектов"
-
 msgid "About"
 msgstr "О нас"
 
@@ -61,9 +58,6 @@ msgstr "Условия использования"
 msgid "View Products"
 msgstr "Смотреть продукты"
 
-msgid "Professional LED Lighting Systems"
-msgstr "Профессиональные системы LED-освещения"
-
 msgid ""
 "From compact modular luminaires to stadium-grade high bay systems. Precision"
 " optics, modular architecture, and field-proven reliability across every "
@@ -99,12 +93,6 @@ msgstr "Смотреть все объекты"
 
 msgid "SolarOne Projects"
 msgstr "Проекты SolarOne"
-
-msgid "SolarOne References"
-msgstr "Объекты SolarOne"
-
-msgid "Back to References"
-msgstr "Вернуться к объектам"
 
 msgid "Sending..."
 msgstr "Отправка..."
@@ -209,18 +197,6 @@ msgstr "Результаты:"
 msgid "Project Image"
 msgstr "Изображение проекта"
 
-msgid "Reference Image"
-msgstr "Изображение объекта"
-
-msgid "Reference Results"
-msgstr "Результаты объектов"
-
-msgid "Reference Not Found"
-msgstr "Объект не найден"
-
-msgid "View reference"
-msgstr "Смотреть объект"
-
 msgid "Power"
 msgstr "Мощность"
 
@@ -238,38 +214,6 @@ msgstr "Защита"
 
 msgid "Our Story"
 msgstr "Наша история"
-
-msgid ""
-"To deliver innovative Outdoor / Indoor Lighting Solutions that protect the "
-"environment and inspire life."
-msgstr ""
-"Создавать инновационные решения для внутреннего и наружного освещения, "
-"защищающие окружающую среду и вдохновляющие на жизнь."
-
-msgid ""
-"Through delivering innovative lighting solutions for recreational, high "
-"school, college and semi-professional sports venues, airports, seaports and "
-"other industrial facilities, SolarOne protects the environment, reduces "
-"energy consumption, and delivers satisfying and inspiring lighting "
-"experiences."
-msgstr ""
-"Предоставляя инновационные решения освещения для рекреационных спортивных "
-"площадок, средних школ, колледжей и полупрофессиональных спортивных "
-"объектов, аэропортов, морских портов и других промышленных предприятий, "
-"SolarOne защищает окружающую среду, снижает потребление энергии и "
-"обеспечивает приятные и вдохновляющие впечатления от освещения."
-
-msgid ""
-"We bring first-hand knowledge and experience for new and retrofit projects —"
-" from small projects requiring a few lights to professional high-level "
-"facilities, we’ve got you covered."
-msgstr ""
-"Мы обладаем знаниями и опытом для новых проектов и модернизации — от "
-"небольших проектов, требующих нескольких светильников, до профессиональных "
-"объектов высокого уровня, мы вам поможем."
-
-msgid "About SolarOne"
-msgstr "О SolarOne"
 
 msgid "YEARS"
 msgstr "ЛЕТ"
@@ -571,23 +515,8 @@ msgstr "Мощность системы"
 msgid "CCT"
 msgstr "CCT"
 
-msgid "Voltage"
-msgstr "Напряжение"
-
-msgid "Fixture Color(option)"
-msgstr "Цвет светильника (опция)"
-
-msgid "Controls (Option)"
-msgstr "Управление (Опция)"
-
 msgid "Bracket Type (option)"
 msgstr "Тип кронштейна (опция)"
-
-msgid "Power Driver Location"
-msgstr "Расположение драйвера"
-
-msgid "(Light With 4 Module)"
-msgstr "(Светильник с 4 модулями)"
 
 msgid "News"
 msgstr "Новости"
@@ -640,23 +569,11 @@ msgstr "Новости, запуски продуктов и инсайты от
 msgid "No news articles yet."
 msgstr "Статей пока нет."
 
-msgid "Filter by Sport"
-msgstr "Фильтр по виду спорта"
-
 msgid "Venue"
 msgstr "Место"
 
-msgid "Sport"
-msgstr "Спорт"
-
 msgid "Location"
 msgstr "Расположение"
-
-msgid ""
-"Innovative lighting solutions that protect the environment and inspire life."
-msgstr ""
-"Инновационные решения по освещению, которые защищают окружающую среду и "
-"вдохновляют жизнь."
 
 msgid "lighting projects delivered worldwide."
 msgstr "осветительных проектов реализовано по всему миру."
@@ -696,14 +613,6 @@ msgstr "Интересующий продукт"
 msgid "Request Sample"
 msgstr "Запросить образец"
 
-msgid "I would like to request a sample of the"
-msgstr "Я хотел бы запросить образец продукта"
-
-msgid "Please provide availability, pricing, and shipping details. Thank you."
-msgstr ""
-"Пожалуйста, предоставьте информацию о наличии, ценах и деталях доставки. "
-"Спасибо."
-
 msgid "View project"
 msgstr "Посмотреть проект"
 
@@ -734,37 +643,14 @@ msgstr "Переключить подкатегории"
 msgid "Explore All Products"
 msgstr "Посмотреть все продукты"
 
-msgid "View image"
-msgstr "Посмотреть изображение"
-
 msgid "L\" × W\" × H\""
 msgstr "Д\" × Ш\" × В\""
-
-msgid "News product launches and insights from SolarOne."
-msgstr "Запуск новых продуктов и аналитика от SolarOne."
 
 msgid "Dimensions"
 msgstr "Размеры"
 
-msgid "Product Certifications"
-msgstr "Сертификаты продукта"
-
-msgid ""
-"SolarOne LED lighting engineering and manufacturing headquarters in Beijing "
-"China"
-msgstr ""
-"Штаб-квартира по инженерии и производству светодиодного освещения SolarOne в"
-" Пекине, Китай"
-
 msgid "SolarOne LED lighting product categories overview"
 msgstr "Обзор категорий продукции светодиодного освещения SolarOne"
-
-msgid ""
-"SolarOne LED lighting reference projects — sports venues airports and "
-"industrial facilities"
-msgstr ""
-"Референсные проекты светодиодного освещения SolarOne — спортивные объекты, "
-"аэропорты и промышленные предприятия"
 
 msgid "View image %(counter)s"
 msgstr "Посмотреть изображение %(counter)s"
@@ -789,32 +675,8 @@ msgstr ""
 "Штаб-квартира по инженерии и производству светодиодного освещения SolarOne в"
 " Пекине, Китай"
 
-msgid "S=Standard Voltage"
-msgstr "S=Стандартное напряжение"
-
-msgid "(110-277VAC)"
-msgstr "(110-277VAC)"
-
-msgid "H=High Voltage"
-msgstr "H=Высокое напряжение"
-
-msgid "(347-480VAC)"
-msgstr "(347-480VAC)"
-
-msgid "GRY=GREY"
-msgstr "GRY=СЕРЫЙ"
-
-msgid "BLK=Black"
-msgstr "BLK=ЧЕРНЫЙ"
-
 msgid "U = Hang Mount Bracket"
 msgstr "U = Подвесной кронштейн"
-
-msgid "L = sitting Mount Bracket"
-msgstr "L = Напольный кронштейн"
-
-msgid "W = With Fixture"
-msgstr "W = С светильником"
 
 msgid "S = Separated from Fixture"
 msgstr "S = Отдельно от светильника"
@@ -907,9 +769,6 @@ msgstr "Читать статью"
 msgid "Load more"
 msgstr "Показать ещё"
 
-msgid "Featured"
-msgstr "Главное"
-
 msgid "Back to all news"
 msgstr "Вернуться ко всем новостям"
 
@@ -931,49 +790,6 @@ msgstr "Освещение теннисного корта"
 
 msgid "LED Stadium Lights"
 msgstr "LED стадионные фонари"
-
-# added by landing pages i18n (title / H1 / meta description)
-msgid "LED Stadium Lights & Sports Lighting Solutions | SolarOne"
-msgstr ""
-"Светодиодные прожекторы для стадионов и спортивное освещение | SolarOne"
-
-msgid "LED Stadium Lights &amp; Sports Lighting"
-msgstr "Светодиодные прожекторы для стадионов &amp; спортивное освещение"
-
-msgid ""
-"SolarOne LED stadium lights & sports lighting solutions: high-mast stadium "
-"light poles and modular sports floodlights for football, tennis and multi-"
-"use venues."
-msgstr ""
-"SolarOne — светодиодные прожекторы для стадионов и спортивное освещение: "
-"опоры большой высоты и модульные спортивные прожекторы для футбола, тенниса "
-"и многофункциональных площадок."
-
-msgid "Football Stadium Lights — LED Field Lighting | SolarOne"
-msgstr ""
-"Прожекторы для футбольного стадиона — светодиодное освещение поля | SolarOne"
-
-msgid ""
-"SolarOne football stadium lights: high-mast LED light poles and sports "
-"floodlights engineered for uniform, glare-controlled football field "
-"lighting."
-msgstr ""
-"SolarOne прожекторы для футбольного стадиона: мачты большой высоты и "
-"спортивные прожекторы для равномерного освещения поля без засветки на любом "
-"уровне игры."
-
-msgid "Tennis Court Lighting — LED Court Lights | SolarOne"
-msgstr ""
-"Освещение теннисных кортов — светодиодные светильники для кортов | SolarOne"
-
-msgid ""
-"SolarOne tennis court lighting: LED court lights and floodlights for outdoor"
-" and indoor courts — uniform illumination, low glare and broadcast-ready "
-"colour."
-msgstr ""
-"SolarOne освещение теннисных кортов: светодиодные светильники и прожекторы "
-"для уличных и крытых кортов — равномерное освещение, низкий уровень засветки"
-" и цвет, готовый к трансляции, на любом уровне игры."
 
 #: templates/product_detail.html templates/product_overview.html
 msgid "UL, DLC, GS, CE and IP66 certifications for %(name)s"
@@ -1054,14 +870,6 @@ msgstr "Освещение стадионов"
 
 #: pages/views/views_stadium.py templates/stadium_lighting.html
 msgid ""
-"The VSP series is the broadcast-grade platform: asymmetric optics for the "
-"camera side, 12 / 18 / 30 / 50 degree distributions for the seating bowl."
-msgstr ""
-"Серия VSP — платформа для трансляций: асимметричная оптика со стороны камер "
-"и распределения 12 / 18 / 30 / 50° для трибун."
-
-#: pages/views/views_stadium.py templates/stadium_lighting.html
-msgid ""
 "Two numbers decide a stadium package: the target illuminance on the playing "
 "surface, and the number of mounting points the structure allows. This is the"
 " range our delivered projects actually use."
@@ -1095,32 +903,6 @@ msgstr "Эти платформы также используются для о�
 #: pages/views/views_stadium.py templates/stadium_lighting.html
 msgid "Venue type"
 msgstr "Тип объекта"
-
-#: templates/stadium_lighting.html
-msgid ""
-"Multi-sport hall, velodrome|400–600 W|60 / 90 / 120°|Roof truss, 12–20 m"
-msgstr ""
-"Универсальный зал, велодром|400–600 Вт|60 / 90 / 120°|Стропильная ферма, "
-"12–20 м"
-
-#: templates/stadium_lighting.html
-msgid ""
-"Professional stadium, televised|1000 W+|12 / 18 / 30 / 50°|Roof rim, 30–45 m"
-msgstr ""
-"Профессиональный стадион с трансляцией|1000 Вт и более|12 / 18 / 30 / "
-"50°|Кровля, 30–45 м"
-
-#: templates/stadium_lighting.html
-msgid "Ski run, karting track|320–480 W|Asymmetric, low glare|Pole, 6–10 m"
-msgstr ""
-"Лыжная трасса, картинговая трасса|320–480 Вт|Асимметричная, малая "
-"слепимость|Столб, 6–10 м"
-
-#: templates/stadium_lighting.html
-msgid "Training ground, club venue|480–720 W|12 / 18 / 30 / 50°|Pole, 8–12 m"
-msgstr ""
-"Тренировочное поле, клубный объект|480–720 Вт|12 / 18 / 30 / 50°|Мачта, 8–12"
-" м"
 
 #: templates/stadium_lighting.html
 msgid "12 / 18 / 30 / 50°"

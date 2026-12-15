@@ -19,9 +19,6 @@ msgstr "Projets"
 msgid "References"
 msgstr "Références"
 
-msgid "Reference Categories"
-msgstr "Catégories de références"
-
 msgid "About"
 msgstr "À propos"
 
@@ -61,9 +58,6 @@ msgstr "Conditions d’utilisation"
 msgid "View Products"
 msgstr "Voir les produits"
 
-msgid "Professional LED Lighting Systems"
-msgstr "Systèmes d’éclairage LED professionnels"
-
 msgid ""
 "From compact modular luminaires to stadium-grade high bay systems. Precision"
 " optics, modular architecture, and field-proven reliability across every "
@@ -99,12 +93,6 @@ msgstr "Voir toutes les références"
 
 msgid "SolarOne Projects"
 msgstr "Projets SolarOne"
-
-msgid "SolarOne References"
-msgstr "Références SolarOne"
-
-msgid "Back to References"
-msgstr "Retour aux références"
 
 msgid "Sending..."
 msgstr "Envoi en cours..."
@@ -209,18 +197,6 @@ msgstr "Résultats :"
 msgid "Project Image"
 msgstr "Image du projet"
 
-msgid "Reference Image"
-msgstr "Image de référence"
-
-msgid "Reference Results"
-msgstr "Résultats de référence"
-
-msgid "Reference Not Found"
-msgstr "Référence introuvable"
-
-msgid "View reference"
-msgstr "Voir la référence"
-
 msgid "Power"
 msgstr "Puissance"
 
@@ -238,40 +214,6 @@ msgstr "Protection"
 
 msgid "Our Story"
 msgstr "Notre histoire"
-
-msgid ""
-"To deliver innovative Outdoor / Indoor Lighting Solutions that protect the "
-"environment and inspire life."
-msgstr ""
-"Offrir des solutions d’éclairage intérieur/extérieur innovantes qui "
-"protègent l’environnement et inspirent la vie."
-
-msgid ""
-"Through delivering innovative lighting solutions for recreational, high "
-"school, college and semi-professional sports venues, airports, seaports and "
-"other industrial facilities, SolarOne protects the environment, reduces "
-"energy consumption, and delivers satisfying and inspiring lighting "
-"experiences."
-msgstr ""
-"En livrant des solutions d’éclairage innovantes pour les installations "
-"sportives récréatives, les lycées, les colleges et les installations semi-"
-"professionnelles, les aéroports, les ports maritimes et autres installations"
-" industrielles, SolarOne protège l’environnement, réduit la consommation "
-"d’énergie et offre des expériences d’éclairage satisfaisantes et "
-"inspirantes."
-
-msgid ""
-"We bring first-hand knowledge and experience for new and retrofit projects —"
-" from small projects requiring a few lights to professional high-level "
-"facilities, we’ve got you covered."
-msgstr ""
-"Nous apportons des connaissances et une expérience de première main pour les"
-" projets neufs et de rénovation — des petits projets nécessitant quelques "
-"luminaires aux installations professionnelles de haut niveau, nous vous "
-"couvrons."
-
-msgid "About SolarOne"
-msgstr "À propos de SolarOne"
 
 msgid "YEARS"
 msgstr "ANNÉES"
@@ -574,23 +516,8 @@ msgstr "Puissance du système"
 msgid "CCT"
 msgstr "CCT"
 
-msgid "Voltage"
-msgstr "Tension"
-
-msgid "Fixture Color(option)"
-msgstr "Couleur du luminaire (option)"
-
-msgid "Controls (Option)"
-msgstr "Contrôles (Option)"
-
 msgid "Bracket Type (option)"
 msgstr "Type de support (option)"
-
-msgid "Power Driver Location"
-msgstr "Emplacement du driver"
-
-msgid "(Light With 4 Module)"
-msgstr "(Lumière avec 4 modules)"
 
 msgid "News"
 msgstr "Actualités"
@@ -643,23 +570,11 @@ msgstr "Actualités, lancements de produits et insights de SolarOne."
 msgid "No news articles yet."
 msgstr "Aucun article pour le moment."
 
-msgid "Filter by Sport"
-msgstr "Filtrer par sport"
-
 msgid "Venue"
 msgstr "Lieu"
 
-msgid "Sport"
-msgstr "Sport"
-
 msgid "Location"
 msgstr "Localisation"
-
-msgid ""
-"Innovative lighting solutions that protect the environment and inspire life."
-msgstr ""
-"Des solutions d'éclairage innovantes qui protègent l'environnement et "
-"inspirent la vie."
 
 msgid "lighting projects delivered worldwide."
 msgstr "projets d'éclairage livrés dans le monde entier."
@@ -699,14 +614,6 @@ msgstr "Produit d'intérêt"
 msgid "Request Sample"
 msgstr "Demander l'échantillon"
 
-msgid "I would like to request a sample of the"
-msgstr "Je souhaite demander un échantillon du produit"
-
-msgid "Please provide availability, pricing, and shipping details. Thank you."
-msgstr ""
-"Veuillez fournir la disponibilité, les prix et les détails d'expédition. "
-"Merci."
-
 msgid "View project"
 msgstr "Voir le projet"
 
@@ -737,36 +644,14 @@ msgstr "Basculer les sous-catégories"
 msgid "Explore All Products"
 msgstr "Explorer tous les produits"
 
-msgid "View image"
-msgstr "Voir l'image"
-
 msgid "L\" × W\" × H\""
 msgstr "L\" × L\" × H\""
-
-msgid "News product launches and insights from SolarOne."
-msgstr "Lancements de produits et analyses de SolarOne."
 
 msgid "Dimensions"
 msgstr "Dimensions"
 
-msgid "Product Certifications"
-msgstr "Certifications du produit"
-
-msgid ""
-"SolarOne LED lighting engineering and manufacturing headquarters in Beijing "
-"China"
-msgstr ""
-"Siège social d'ingénierie et de fabrication SolarOne LED à Pékin, Chine"
-
 msgid "SolarOne LED lighting product categories overview"
 msgstr "Aperçu des catégories de produits d'éclairage LED SolarOne"
-
-msgid ""
-"SolarOne LED lighting reference projects — sports venues airports and "
-"industrial facilities"
-msgstr ""
-"Projets de référence en éclairage LED SolarOne — lieux sportifs, aéroports "
-"et installations industrielles"
 
 msgid "View image %(counter)s"
 msgstr "Voir l'image %(counter)s"
@@ -790,32 +675,8 @@ msgid ""
 msgstr ""
 "Siège social d'ingénierie et de fabrication SolarOne LED à Pékin, Chine"
 
-msgid "S=Standard Voltage"
-msgstr "S=Tension Standard"
-
-msgid "(110-277VAC)"
-msgstr "(110-277VAC)"
-
-msgid "H=High Voltage"
-msgstr "H=Haute Tension"
-
-msgid "(347-480VAC)"
-msgstr "(347-480VAC)"
-
-msgid "GRY=GREY"
-msgstr "GRY=GRIS"
-
-msgid "BLK=Black"
-msgstr "BLK=Noir"
-
 msgid "U = Hang Mount Bracket"
 msgstr "U = Support de suspension"
-
-msgid "L = sitting Mount Bracket"
-msgstr "L = Support de montage au sol"
-
-msgid "W = With Fixture"
-msgstr "W = Avec luminaire"
 
 msgid "S = Separated from Fixture"
 msgstr "S = Séparé du luminaire"
@@ -908,9 +769,6 @@ msgstr "Lire l'article"
 msgid "Load more"
 msgstr "Charger plus"
 
-msgid "Featured"
-msgstr "À la une"
-
 msgid "Back to all news"
 msgstr "Retour aux actualités"
 
@@ -932,47 +790,6 @@ msgstr "Éclairage de courts de tennis"
 
 msgid "LED Stadium Lights"
 msgstr "Projecteurs LED de stade"
-
-# added by landing pages i18n (title / H1 / meta description)
-msgid "LED Stadium Lights & Sports Lighting Solutions | SolarOne"
-msgstr "Projecteurs de stade LED & solutions d'éclairage sportif | SolarOne"
-
-msgid "LED Stadium Lights &amp; Sports Lighting"
-msgstr "Projecteurs de stade LED &amp; éclairage sportif"
-
-msgid ""
-"SolarOne LED stadium lights & sports lighting solutions: high-mast stadium "
-"light poles and modular sports floodlights for football, tennis and multi-"
-"use venues."
-msgstr ""
-"SolarOne : projecteurs de stade LED et solutions d'éclairage sportif — mâts "
-"de grande hauteur et projecteurs sportifs modulaires pour le football, le "
-"tennis et les équipements multi-usage."
-
-msgid "Football Stadium Lights — LED Field Lighting | SolarOne"
-msgstr ""
-"Projecteurs de stade de football — éclairage LED de terrain | SolarOne"
-
-msgid ""
-"SolarOne football stadium lights: high-mast LED light poles and sports "
-"floodlights engineered for uniform, glare-controlled football field "
-"lighting."
-msgstr ""
-"SolarOne projecteurs de stade de football : mâts LED de grande hauteur et "
-"projecteurs sportifs conçus pour une éclairage de terrain uniforme et sans "
-"éblouissement, à tous les niveaux de jeu."
-
-msgid "Tennis Court Lighting — LED Court Lights | SolarOne"
-msgstr "Éclairage de courts de tennis — lampes de court LED | SolarOne"
-
-msgid ""
-"SolarOne tennis court lighting: LED court lights and floodlights for outdoor"
-" and indoor courts — uniform illumination, low glare and broadcast-ready "
-"colour."
-msgstr ""
-"SolarOne éclairage de courts de tennis : lampes et projecteurs LED pour "
-"courts extérieurs et intérieurs — éclairage uniforme, faible éblouissement "
-"et couleur prête pour la diffusion, à tous les niveaux de jeu."
 
 #: templates/product_detail.html templates/product_overview.html
 msgid "UL, DLC, GS, CE and IP66 certifications for %(name)s"
@@ -1053,14 +870,6 @@ msgstr "Éclairage de stade"
 
 #: pages/views/views_stadium.py templates/stadium_lighting.html
 msgid ""
-"The VSP series is the broadcast-grade platform: asymmetric optics for the "
-"camera side, 12 / 18 / 30 / 50 degree distributions for the seating bowl."
-msgstr ""
-"La série VSP est la plateforme pour la diffusion TV : optiques asymétriques "
-"côté caméra et distributions 12 / 18 / 30 / 50° pour les tribunes."
-
-#: pages/views/views_stadium.py templates/stadium_lighting.html
-msgid ""
 "Two numbers decide a stadium package: the target illuminance on the playing "
 "surface, and the number of mounting points the structure allows. This is the"
 " range our delivered projects actually use."
@@ -1094,31 +903,6 @@ msgstr "Ces plateformes éclairent également les sites sportifs."
 #: pages/views/views_stadium.py templates/stadium_lighting.html
 msgid "Venue type"
 msgstr "Type de site"
-
-#: templates/stadium_lighting.html
-msgid ""
-"Multi-sport hall, velodrome|400–600 W|60 / 90 / 120°|Roof truss, 12–20 m"
-msgstr ""
-"Salle omnisports, vélodrome|400–600 W|60 / 90 / 120°|Ferme de toiture, 12–20"
-" m"
-
-#: templates/stadium_lighting.html
-msgid ""
-"Professional stadium, televised|1000 W+|12 / 18 / 30 / 50°|Roof rim, 30–45 m"
-msgstr ""
-"Stade professionnel avec diffusion|1000 W et +|12 / 18 / 30 / 50°|Poutre de "
-"toiture, 30–45 m"
-
-#: templates/stadium_lighting.html
-msgid "Ski run, karting track|320–480 W|Asymmetric, low glare|Pole, 6–10 m"
-msgstr ""
-"Piste de ski, piste de karting|320–480 W|Asymétrique, faible "
-"éblouissement|Poteau, 6–10 m"
-
-#: templates/stadium_lighting.html
-msgid "Training ground, club venue|480–720 W|12 / 18 / 30 / 50°|Pole, 8–12 m"
-msgstr ""
-"Terrain d’entraînement, club|480–720 W|12 / 18 / 30 / 50°|Poteau, 8–12 m"
 
 #: templates/stadium_lighting.html
 msgid "12 / 18 / 30 / 50°"

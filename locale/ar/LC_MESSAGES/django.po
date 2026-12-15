@@ -19,9 +19,6 @@ msgstr "المشاريع"
 msgid "References"
 msgstr "المراجع"
 
-msgid "Reference Categories"
-msgstr "فئات المراجع"
-
 msgid "About"
 msgstr "حولنا"
 
@@ -61,9 +58,6 @@ msgstr "شروط الخدمة"
 msgid "View Products"
 msgstr "عرض المنتجات"
 
-msgid "Professional LED Lighting Systems"
-msgstr "أنظمة إضاءة LED احترافية"
-
 msgid ""
 "From compact modular luminaires to stadium-grade high bay systems. Precision"
 " optics, modular architecture, and field-proven reliability across every "
@@ -97,12 +91,6 @@ msgstr "عرض كل المراجع"
 
 msgid "SolarOne Projects"
 msgstr "مشاريع SolarOne"
-
-msgid "SolarOne References"
-msgstr "مراجع SolarOne"
-
-msgid "Back to References"
-msgstr "العودة إلى المراجع"
 
 msgid "Sending..."
 msgstr "جاري الإرسال..."
@@ -207,18 +195,6 @@ msgstr "النتائج:"
 msgid "Project Image"
 msgstr "صورة المشروع"
 
-msgid "Reference Image"
-msgstr "صورة المرجع"
-
-msgid "Reference Results"
-msgstr "نتائج المراجع"
-
-msgid "Reference Not Found"
-msgstr "المرجع غير موجود"
-
-msgid "View reference"
-msgstr "عرض المرجع"
-
 msgid "Power"
 msgstr "الطاقة"
 
@@ -236,34 +212,6 @@ msgstr "الحماية"
 
 msgid "Our Story"
 msgstr "قصتنا"
-
-msgid ""
-"To deliver innovative Outdoor / Indoor Lighting Solutions that protect the "
-"environment and inspire life."
-msgstr "تقديم حلول إضاءة مبتكرة للداخل والخارج تحمي البيئة وتلهم الحياة."
-
-msgid ""
-"Through delivering innovative lighting solutions for recreational, high "
-"school, college and semi-professional sports venues, airports, seaports and "
-"other industrial facilities, SolarOne protects the environment, reduces "
-"energy consumption, and delivers satisfying and inspiring lighting "
-"experiences."
-msgstr ""
-"من خلال تقديم حلول إضاءة مبتكرة للمنشآت الرياضية الترفيهية والمدارس الثانوية"
-" والجامعات والمنشآت شبه المهنية والمطارات والموانئ والمنشآت الصناعية الأخرى،"
-" تحمي SolarOne البيئة وتقلل استهلاك الطاقة وتوفر تجارب إضاءة مُرضية ومُلهمة."
-
-msgid ""
-"We bring first-hand knowledge and experience for new and retrofit projects —"
-" from small projects requiring a few lights to professional high-level "
-"facilities, we’ve got you covered."
-msgstr ""
-"نقدم خبرة ومعرفة مباشرة للمشاريع الجديدة وتجديد المشاريع — من المشاريع "
-"الصغيرة التي تتطلب بضع مصابيح إلى المنشآت المهنية عالية المستوى، نحن في "
-"خدمتكم."
-
-msgid "About SolarOne"
-msgstr "حول SolarOne"
 
 msgid "YEARS"
 msgstr "سنوات"
@@ -548,23 +496,8 @@ msgstr "قدرة النظام"
 msgid "CCT"
 msgstr "CCT"
 
-msgid "Voltage"
-msgstr "الجهد"
-
-msgid "Fixture Color(option)"
-msgstr "لون التركيب (خيار)"
-
-msgid "Controls (Option)"
-msgstr "أدوات التحكم (خيار)"
-
 msgid "Bracket Type (option)"
 msgstr "نوع الحامل (خيار)"
-
-msgid "Power Driver Location"
-msgstr "موقع المشغل"
-
-msgid "(Light With 4 Module)"
-msgstr "(إضاءة بـ 4 وحدات)"
 
 msgid "News"
 msgstr "الأخبار"
@@ -617,21 +550,11 @@ msgstr "أخبار وإطلاقات منتجات ورؤى من SolarOne."
 msgid "No news articles yet."
 msgstr "لا توجد مقالات بعد."
 
-msgid "Filter by Sport"
-msgstr "تصفية حسب الرياضة"
-
 msgid "Venue"
 msgstr "المكان"
 
-msgid "Sport"
-msgstr "الرياضة"
-
 msgid "Location"
 msgstr "الموقع"
-
-msgid ""
-"Innovative lighting solutions that protect the environment and inspire life."
-msgstr "حلول إضاءة مبتكرة تحمي البيئة وتلهم الحياة."
 
 msgid "lighting projects delivered worldwide."
 msgstr "مشروع إضاءة تم تسليمه في جميع أنحاء العالم."
@@ -669,12 +592,6 @@ msgstr "المنتج المهتم به"
 msgid "Request Sample"
 msgstr "طلب عينة"
 
-msgid "I would like to request a sample of the"
-msgstr "أود طلب عينة من المنتج"
-
-msgid "Please provide availability, pricing, and shipping details. Thank you."
-msgstr "يرجى توفير التوفر والأسعار وتفاصيل الشحن. شكراً لك."
-
 msgid "View project"
 msgstr "عرض المشروع"
 
@@ -705,35 +622,14 @@ msgstr "تبديل الفئات الفرعية"
 msgid "Explore All Products"
 msgstr "استكشف جميع المنتجات"
 
-msgid "View image"
-msgstr "عرض الصورة"
-
 msgid "L\" × W\" × H\""
 msgstr "طول × عرض × ارتفاع"
-
-msgid "News product launches and insights from SolarOne."
-msgstr "إطلاقات المنتجات الجديدة ورؤى من SolarOne."
 
 msgid "Dimensions"
 msgstr "الأبعاد"
 
-msgid "Product Certifications"
-msgstr "شهادات المنتج"
-
-msgid ""
-"SolarOne LED lighting engineering and manufacturing headquarters in Beijing "
-"China"
-msgstr "المقر الرئيسي لهندسة وتصنيع إضاءة LED SolarOne في بكين، الصين"
-
 msgid "SolarOne LED lighting product categories overview"
 msgstr "نظرة عامة على فئات منتجات إضاءة LED SolarOne"
-
-msgid ""
-"SolarOne LED lighting reference projects — sports venues airports and "
-"industrial facilities"
-msgstr ""
-"مشاريع إضاءة LED SolarOne المرجعية — الملاعب الرياضية والمطارات والمنشآت "
-"الصناعية"
 
 msgid "View image %(counter)s"
 msgstr "عرض الصورة %(counter)s"
@@ -756,32 +652,8 @@ msgid ""
 " China"
 msgstr "المقر الرئيسي لهندسة وتصنيع إضاءة LED SolarOne في بكين، الصين"
 
-msgid "S=Standard Voltage"
-msgstr "S=الجهد القياسي"
-
-msgid "(110-277VAC)"
-msgstr "(110-277VAC)"
-
-msgid "H=High Voltage"
-msgstr "H=الجهد العالي"
-
-msgid "(347-480VAC)"
-msgstr "(347-480VAC)"
-
-msgid "GRY=GREY"
-msgstr "GRY=رمادي"
-
-msgid "BLK=Black"
-msgstr "BLK=أسود"
-
 msgid "U = Hang Mount Bracket"
 msgstr "U = حامل تعليق"
-
-msgid "L = sitting Mount Bracket"
-msgstr "L = حامل أرضي"
-
-msgid "W = With Fixture"
-msgstr "W = مع الوحدة"
 
 msgid "S = Separated from Fixture"
 msgstr "S = منفصل عن الوحدة"
@@ -881,9 +753,6 @@ msgstr "اقرأ المقال"
 msgid "Load more"
 msgstr "تحميل المزيد"
 
-msgid "Featured"
-msgstr "مميز"
-
 msgid "Back to all news"
 msgstr "العودة إلى جميع الأخبار"
 
@@ -905,43 +774,6 @@ msgstr "إضاءة ملاعب التنس"
 
 msgid "LED Stadium Lights"
 msgstr "أضواء LED للملعب"
-
-# added by landing pages i18n (title / H1 / meta description)
-msgid "LED Stadium Lights & Sports Lighting Solutions | SolarOne"
-msgstr "إضاءة ملاعب LED وحلول الإضاءة الرياضية | SolarOne"
-
-msgid "LED Stadium Lights &amp; Sports Lighting"
-msgstr "إضاءة ملاعب LED &amp; الإضاءة الرياضية"
-
-msgid ""
-"SolarOne LED stadium lights & sports lighting solutions: high-mast stadium "
-"light poles and modular sports floodlights for football, tennis and multi-"
-"use venues."
-msgstr ""
-"SolarOne — إضاءة ملاعب LED وإضاءة رياضية: أعمدة ذات ارتفاع عالٍ ومشابعات "
-"رياضية معيارية لكرة القدم والتنس والملاعب متعددة الاستخدامات."
-
-msgid "Football Stadium Lights — LED Field Lighting | SolarOne"
-msgstr "مصابيح ملاعب كرة القدم — إضاءة ملعب LED | SolarOne"
-
-msgid ""
-"SolarOne football stadium lights: high-mast LED light poles and sports "
-"floodlights engineered for uniform, glare-controlled football field "
-"lighting."
-msgstr ""
-"SolarOne مصابيح ملاعب كرة القدم: أعمدة LED عالية الارتفاع ومشابعات رياضية "
-"مصممة لإضاءة متساوية للملعب وخالية من الوهج على كل مستوى."
-
-msgid "Tennis Court Lighting — LED Court Lights | SolarOne"
-msgstr "إضاءة ملاعب التنس — مصابيح ملعب LED | SolarOne"
-
-msgid ""
-"SolarOne tennis court lighting: LED court lights and floodlights for outdoor"
-" and indoor courts — uniform illumination, low glare and broadcast-ready "
-"colour."
-msgstr ""
-"SolarOne إضاءة ملاعب التنس: مصابيح ومشابعات LED للملاعب الخارجية والداخلية —"
-" إضاءة متساوية وتوهج منخفض ولون جاهز للبث على كل مستوى."
 
 #: templates/product_detail.html templates/product_overview.html
 msgid "UL, DLC, GS, CE and IP66 certifications for %(name)s"
@@ -1021,14 +853,6 @@ msgstr "إضاءة الملاعب"
 
 #: pages/views/views_stadium.py templates/stadium_lighting.html
 msgid ""
-"The VSP series is the broadcast-grade platform: asymmetric optics for the "
-"camera side, 12 / 18 / 30 / 50 degree distributions for the seating bowl."
-msgstr ""
-"سلسلة VSP هي منصة البث التلفزيوني: بصريات غير متناظرة لجانب الكاميرات "
-"وتوزيعات 12 / 18 / 30 / 50° للمدرجات."
-
-#: pages/views/views_stadium.py templates/stadium_lighting.html
-msgid ""
 "Two numbers decide a stadium package: the target illuminance on the playing "
 "surface, and the number of mounting points the structure allows. This is the"
 " range our delivered projects actually use."
@@ -1060,28 +884,6 @@ msgstr "تستخدم هذه المنصات أيضاً في إنارة المنش
 #: pages/views/views_stadium.py templates/stadium_lighting.html
 msgid "Venue type"
 msgstr "نوع المنشأة"
-
-#: templates/stadium_lighting.html
-msgid ""
-"Multi-sport hall, velodrome|400–600 W|60 / 90 / 120°|Roof truss, 12–20 m"
-msgstr ""
-"صالة متعددة الرياضات، فيلودروم|400–600 واط|60 / 90 / 120°|جمالون السقف، "
-"12–20 م"
-
-#: templates/stadium_lighting.html
-msgid ""
-"Professional stadium, televised|1000 W+|12 / 18 / 30 / 50°|Roof rim, 30–45 m"
-msgstr ""
-"ملعب محترف مع بث تلفزيوني|1000 واط وأعلى|12 / 18 / 30 / 50°|حافة السقف، "
-"30–45 م"
-
-#: templates/stadium_lighting.html
-msgid "Ski run, karting track|320–480 W|Asymmetric, low glare|Pole, 6–10 m"
-msgstr "مدرج تزلج، مسار كارت|320–480 واط|غير متناظرة، وهج منخفض|عمود، 6–10 م"
-
-#: templates/stadium_lighting.html
-msgid "Training ground, club venue|480–720 W|12 / 18 / 30 / 50°|Pole, 8–12 m"
-msgstr "ملعب تدريب، نادي|480–720 واط|12 / 18 / 30 / 50°|عمود، 8–12 م"
 
 #: templates/stadium_lighting.html
 msgid "12 / 18 / 30 / 50°"
