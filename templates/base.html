@@ -57,15 +57,44 @@
 <meta name="twitter:card" content="summary_large_image">
 {% block twitter_image %}{% if config.og_image %}<meta name="twitter:image" content="{{ canonical_origin }}{{ config.og_image.url }}">{% else %}<meta name="twitter:image" content="{{ canonical_origin }}{% static 'images/og-default.webp' %}">{% endif %}{% endblock %}
 {% if ga4_id %}
-<!-- GA4 (M2 / SEO P1c): website analytics. Loaded async with the page CSP nonce.
-     Only rendered when GA4_MEASUREMENT_ID is set; no third-party request otherwise. -->
-<script nonce="{{ request.csp_nonce }}" async src="https://www.googletagmanager.com/gtag/js?id={{ ga4_id }}"></script>
+<!-- GA4 (M2 / SEO P1c) + Consent Mode v2 (2026-12-16).
+     ORDER IS THE FEATURE: the consent default has to be in the dataLayer
+     before the gtag.js library executes, otherwise the tag can set its
+     cookies on the very first hit. The inline block therefore comes FIRST —
+     the parser runs it while streaming, so it has executed by the time the
+     async library can run. All four Consent Mode v2 signals start denied;
+     a previous "Accept All" (cookie cookie_consent_accepted=accepted, same
+     1-year lifetime as the banner) is replayed as an immediate update in
+     the same block, still before the library loads.
+     We keep loading analytics while consent is denied instead of gating the
+     loader on consent: GA4 then sends cookieless pings (consent state,
+     modelled conversions available in the property) instead of dropping the
+     pre-consent visits entirely. Only when GA4_MEASUREMENT_ID is set is any
+     of this rendered — otherwise no third-party request is made. -->
 <script nonce="{{ request.csp_nonce }}">
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {
+    'ad_storage': 'denied',
+    'ad_user_data': 'denied',
+    'ad_personalization': 'denied',
+    'analytics_storage': 'denied',
+    'wait_for_update': 500
+  });
+  {% if request.COOKIES.cookie_consent_accepted == 'accepted' %}
+  // Returning visitor who already accepted: grant before the library runs,
+  // so the whole session is measured, not only the hits after the banner.
+  gtag('consent', 'update', {
+    'ad_storage': 'granted',
+    'ad_user_data': 'granted',
+    'ad_personalization': 'granted',
+    'analytics_storage': 'granted'
+  });
+  {% endif %}
   gtag('js', new Date());
   gtag('config', '{{ ga4_id }}');
 </script>
+<script nonce="{{ request.csp_nonce }}" async src="https://www.googletagmanager.com/gtag/js?id={{ ga4_id }}"></script>
 {% endif %}
 {% if gsc_code %}<meta name="google-site-verification" content="{{ gsc_code }}">{% endif %}
 <link rel="icon" type="image/webp" href="{% static 'images/favicon.webp' %}">
@@ -735,6 +764,20 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
     banner.style.display = 'none';
     setBannerBackgroundInert(false);
     document.cookie = 'cookie_consent_accepted=' + value + ';path=/;max-age=31536000;SameSite=Lax';
+    // Consent Mode v2: this banner is the only consent surface. "Accept All"
+    // grants all four signals, "Reject" (and Escape, see below) keeps them
+    // denied — the default in <head> already denied them, so this update only
+    // ever lifts them on an explicit accept. window.gtag exists only when
+    // GA4_MEASUREMENT_ID is configured, hence the guard.
+    if (typeof window.gtag === 'function') {
+      var consentState = value === 'accepted' ? 'granted' : 'denied';
+      window.gtag('consent', 'update', {
+        'ad_storage': consentState,
+        'ad_user_data': consentState,
+        'ad_personalization': consentState,
+        'analytics_storage': consentState
+      });
+    }
     if (previouslyFocused && previouslyFocused !== document.body &&
         typeof previouslyFocused.focus === 'function') {
       previouslyFocused.focus();
@@ -766,12 +809,16 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 </script>
 {% endif %}
 
-{% comment %}B0 / D3 (SEO P1c): conversion-event tracking. Safe degradation: every
-call goes through gaTrack(), a no-op unless window.gtag is a real function (GA4 is
-only loaded when GA4_MEASUREMENT_ID is set — see the head block above). With
-analytics disabled, no ReferenceError is thrown and no third-party request fires.
-CSP: this script is nonce-allowed; the only outbound calls are gtag beacons to
-google-analytics.com, already permitted by connect-src.{% endcomment %}
+{% comment %}GA4 conversion events (2026-12-16). One delegated listener covers all
+four event types, so templates only carry data-* hooks and no inline JS is
+scattered per button. Event names / parameters are tabulated in
+docs/ga4-conversion-events.md. Every parameter is non-PII — slugs, enums,
+file names and paths only; never an e-mail, phone number or message body.
+gaTrack() is a no-op unless window.gtag is a real function (GA4 is rendered
+only when GA4_MEASUREMENT_ID is set), so analytics stays optional and no
+third-party request fires otherwise. CSP: this script is nonce-allowed; its
+only outbound calls are gtag beacons to google-analytics.com, already allowed
+by connect-src.{% endcomment %}
 <script nonce="{{ request.csp_nonce }}">
   (function () {
     'use strict';
@@ -780,21 +827,52 @@ google-analytics.com, already permitted by connect-src.{% endcomment %}
         window.gtag('event', name, params || {});
       }
     }
-    // contact_click: WhatsApp / tel / mailto (H3). One event per click.
+    function attr(el, name) {
+      return el.getAttribute('data-' + name) || '';
+    }
+    var pagePath = window.location.pathname;
+    // Set on the product detail wrapper; empty on every other page.
+    var slugEl = document.querySelector('[data-ga-product-slug]');
+    var productSlug = slugEl ? attr(slugEl, 'ga-product-slug') : '';
+
     document.addEventListener('click', function (e) {
       var a = e.target.closest ? e.target.closest('a') : null;
       if (!a) return;
-      var href = (a.getAttribute('href') || '').toLowerCase();
-      if (href.indexOf('mailto:') === 0) {
-        gaTrack('contact_click', { method: 'email' });
-      } else if (href.indexOf('tel:') === 0) {
-        gaTrack('contact_click', { method: 'phone' });
-      } else if (href.indexOf('wa.me/') !== -1 || href.indexOf('api.whatsapp.com') !== -1) {
-        gaTrack('contact_click', { method: 'whatsapp' });
-      } else if (href.indexOf('.pdf') !== -1) {
-        gaTrack('pdf_download', { file_name: (a.getAttribute('href') || '').split('/').pop() || a.getAttribute('href') });
+      var href = a.getAttribute('href') || '';
+      var lower = href.toLowerCase();
+
+      // 1. Contact channel click (H3): mailto / tel / WhatsApp, one per click,
+      //    plus the page the click came from.
+      if (lower.indexOf('mailto:') === 0) {
+        gaTrack('contact_channel_click', { method: 'email', page_path: pagePath });
+      } else if (lower.indexOf('tel:') === 0) {
+        gaTrack('contact_channel_click', { method: 'phone', page_path: pagePath });
+      } else if (lower.indexOf('wa.me/') !== -1 || lower.indexOf('api.whatsapp.com') !== -1) {
+        gaTrack('contact_channel_click', { method: 'whatsapp', page_path: pagePath });
+      }
+
+      // 2. Product detail CTA: the template carries data-ga-cta (name) and
+      //    data-ga-cta-position (where on the page); the slug comes from the
+      //    page wrapper above.
+      if (a.hasAttribute('data-ga-cta')) {
+        gaTrack('product_cta_click', {
+          product_slug: productSlug,
+          cta_name: attr(a, 'ga-cta'),
+          cta_position: attr(a, 'ga-cta-position')
+        });
+      }
+
+      // 3. PDF download: data-ga-pdf carries the file name when the URL is
+      //    not descriptive; the .pdf sniff keeps older links covered.
+      if (a.hasAttribute('data-ga-pdf') || lower.indexOf('.pdf') !== -1) {
+        gaTrack('pdf_download', {
+          file_name: attr(a, 'ga-pdf') || (href.split('/').pop() || href),
+          product_slug: productSlug,
+          page_path: pagePath
+        });
       }
     });
+
     // quote_view: product-page quote/inquiry CTA exposure (fires once on scroll-in).
     var quoteEls = document.querySelectorAll('[data-ga-event="quote_view"]');
     if (quoteEls.length && 'IntersectionObserver' in window) {
@@ -803,7 +881,7 @@ google-analytics.com, already permitted by connect-src.{% endcomment %}
         entries.forEach(function (en) {
           if (en.isIntersecting && !quoteFired) {
             quoteFired = true;
-            gaTrack('quote_view', { page_path: window.location.pathname });
+            gaTrack('quote_view', { page_path: pagePath });
             quoteIO.disconnect();
           }
         });

@@ -115,12 +115,16 @@ def contact(request):
         # Honeypot (#15): hidden field humans never fill in. If it arrives
         # filled, the submitter is a bot — silently drop the submission
         # but pretend success so bots don't probe further.
+        # Analytics: this branch sets neither contact_submitted_success nor
+        # contact_error_type, so neither GA4 contact event fires for a bot.
         if request.POST.get('company_website', '').strip():
             logger.info('Contact honeypot triggered — submission dropped (ip=%s)', _get_client_ip(request))
             messages.success(request, _('Your message has been sent successfully!'))
             return render(request, 'contact.html', context)
 
         if _is_rate_limited(request):
+            # Drives the contact_submit_failure GA4 event (failure_type enum).
+            context['contact_error_type'] = 'rate_limited'
             messages.error(
                 request,
                 _('Too many messages submitted recently. Please wait a few minutes before trying again.')
@@ -149,6 +153,7 @@ def contact(request):
                     # lost on the next redeploy. Be honest with the user instead of
                     # claiming success (incident 2026-09-13).
                     logger.error('Contact submission saved but NOT delivered (no notify email, ephemeral DB).')
+                    context['contact_error_type'] = 'delivery'
                     messages.error(
                         request,
                         _('We could not deliver your message right now. '
@@ -159,5 +164,13 @@ def contact(request):
                     context['contact_submitted_success'] = True
             except Exception:
                 logger.warning('Failed to save contact message', exc_info=True)
+                # The lead was neither stored durably nor mailed — same bucket as
+                # a failed delivery for the contact_submit_failure event.
+                context['contact_error_type'] = 'delivery'
                 messages.error(request, _('Sorry, we could not save your message. Please try again.'))
+        else:
+            # Server-side validation mirror of the form's `required` attributes
+            # (a client that skips them still reaches here). Reported as
+            # failure_type=validation, not as a success.
+            context['contact_error_type'] = 'validation'
     return render(request, 'contact.html', context)
