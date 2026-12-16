@@ -1969,3 +1969,11 @@ msgstr "Zum Hauptinhalt springen"
 
 msgid "Breadcrumb"
 msgstr "Brotkrumen-Navigation"
+
+#: templates/project_detail.html
+msgid "Get a Quote for a Similar Project"
+msgstr "Angebot für ein ähnliches Projekt anfordern"
+
+#: templates/contact.html
+msgid "Project of Interest"
+msgstr "Betreffendes Projekt"

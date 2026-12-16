@@ -1984,3 +1984,11 @@ msgstr "Aller au contenu principal"
 
 msgid "Breadcrumb"
 msgstr "Fil d’Ariane"
+
+#: templates/project_detail.html
+msgid "Get a Quote for a Similar Project"
+msgstr "Demander un devis pour un projet similaire"
+
+#: templates/contact.html
+msgid "Project of Interest"
+msgstr "Projet concerné"

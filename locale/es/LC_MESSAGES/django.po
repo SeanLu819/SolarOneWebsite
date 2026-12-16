@@ -1982,3 +1982,11 @@ msgstr "Saltar al contenido principal"
 
 msgid "Breadcrumb"
 msgstr "Ruta de navegación"
+
+#: templates/project_detail.html
+msgid "Get a Quote for a Similar Project"
+msgstr "Solicitar presupuesto para un proyecto similar"
+
+#: templates/contact.html
+msgid "Project of Interest"
+msgstr "Proyecto de interés"

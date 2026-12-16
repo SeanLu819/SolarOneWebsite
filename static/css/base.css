@@ -925,6 +925,12 @@
     transition: transform 0.2s;
   }
   .btn-primary:hover::after { transform: translateX(3px); }
+  /* 2026-12-16: the trailing arrow is a reading-direction glyph, so it has to
+     point the other way on the Arabic site. Introduced with the project-detail
+     CTA (the first .btn-primary on a page every locale renders); the fix is
+     component-level because the arrow is, not because the CTA is special.
+     No new breakpoint (N-31 untouched). */
+  [dir="rtl"] .btn-primary::after { content: '\2190'; }
 
   .btn-ghost {
     display: inline-flex;
@@ -1249,6 +1255,33 @@
   }
   :is(.stadium-faq, .project-faq) .detail-faq-a p { margin: 0 0 8px; }
   :is(.stadium-faq, .project-faq) .detail-faq-a p:last-child { margin-bottom: 0; }
+  /* Project-detail primary CTA (2026-12-16).
+     Before this the page carried no inquiry path of its own: every /contact/
+     affordance in the render came from global chrome, and .nav-actions (the
+     desktop "Contact Us") is display:none at <=1024px, so a phone visitor had
+     the drawer and the footer only. One block, two placements — under the hero
+     lead (first screen at 390/768/1024/1280, measured) and at the end of the
+     evidence chain (results -> related products -> quote).
+     No @media here on purpose: flex-wrap handles all four widths, so no
+     breakpoint is added to the N-31 whitelist. Logical properties only, so the
+     Arabic (RTL) page mirrors without a direction override. */
+  .project-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+    margin: 8px 0 28px;
+  }
+  .project-cta .btn-primary { flex: 0 0 auto; }
+  .project-cta-note {
+    flex: 1 1 320px;
+    min-width: 0;
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: var(--ink-soft);
+  }
+  .project-cta--end { margin: 32px 0 0; }
   .product-card-specs {
     display: flex;
     gap: 0;

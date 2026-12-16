@@ -60,7 +60,11 @@
             {% if prefill_product %}
             <input type="hidden" name="product_name" value="{% if prefill_product_name %}{{ prefill_product_name }}{% else %}{{ prefill_product }}{% endif %}">
             <div class="contact-form-field">
-              <label class="contact-form-label" for="formProduct">{% trans "Product of Interest" %}</label>
+              {% comment %}2026-12-16: ref=project is what the project detail CTA
+                 sends — the same prefill machinery (product / product_name) as
+                 the sample request, only the label differs: a project page hands
+                 over the venue it just showed, not a luminaire.{% endcomment %}
+              <label class="contact-form-label" for="formProduct">{% if prefill_ref == 'project' %}{% trans "Project of Interest" %}{% else %}{% trans "Product of Interest" %}{% endif %}</label>
               <input class="contact-form-control" type="text" id="formProduct" value="{% if prefill_product_name %}{{ prefill_product_name }}{% else %}{{ prefill_product }}{% endif %}" readonly>
             </div>
             {% endif %}

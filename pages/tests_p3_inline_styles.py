@@ -228,7 +228,13 @@ class FontsHeaderConsistencyTests(SimpleTestCase):
 
 
 class MediaQueryConsolidationTests(SimpleTestCase):
-    """base.css media blocks: consolidated, still on the N-31 whitelist."""
+    """base.css structural invariants: media blocks on the N-31 whitelist.
+
+    The RTL glyph check at the bottom rides along because this class already
+    holds the comment-stripped CSS text — adding a second reader for one
+    assertion would grow ``tests_readtext_baseline`` (frozen at 145), which is
+    the whole point of that guard.
+    """
 
     @classmethod
     def setUpClass(cls):
@@ -242,6 +248,24 @@ class MediaQueryConsolidationTests(SimpleTestCase):
         self.assertEqual(
             leftovers, [],
             f'仍有一行写完的单规则 @media（应并入 CONSOLIDATED 块）：{leftovers}')
+
+    def test_rtl_shifts_the_primary_cta_arrow(self):
+        """2026-12-16: ``.btn-primary`` 的尾箭头是方向字形，阿语站必须指左。
+
+        随项目详情页 CTA 引入（第一处每个语种都会渲染的 ``.btn-primary``），
+        但修在组件层 —— 箭头属于按钮，不属于某个页面。反例：删掉
+        ``[dir="rtl"]`` 那条规则后，/ar/ 上的按钮仍指向右（读反方向）。
+        """
+        base = re.search(r'\.btn-primary::after\s*\{[^}]*\}', self.no_comments)
+        self.assertIsNotNone(base, '.btn-primary::after 规则缺失')
+        self.assertIn("content: '\\2192'", base.group(0),
+                      'LTR 的尾箭头不再是 →')
+        rtl = re.search(r'\[dir="rtl"\]\s*\.btn-primary::after\s*\{[^}]*\}',
+                        self.no_comments)
+        self.assertIsNotNone(
+            rtl, '阿语站缺 .btn-primary::after 镜像规则：箭头仍指右')
+        self.assertIn("content: '\\2190'", rtl.group(0),
+                      '阿语站的尾箭头没有镜像成 ←')
 
     def test_consolidated_blocks_hold_the_hoisted_rules(self):
         blocks = {}

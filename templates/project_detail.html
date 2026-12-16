@@ -452,6 +452,21 @@
              the view from data this page already states; never authored here.{% endcomment %}
           <p class="project-citable">{{ citable_sentence }}</p>
           {% endif %}
+          {% comment %}2026-12-16 (conversion path): this page had no inquiry path of
+             its own — every /contact/ link in the render came from global chrome
+             (the desktop "Contact Us" is display:none at <=1024px, leaving a
+             phone visitor the drawer and the footer only). The anchor carries
+             the project into the form (product / product_name / ref), which
+             views_contact already reads, so the visitor never lands on a blank
+             form. Placed above the carousel so it is on the first screen at
+             390/768/1024/1280 (measured); a sticky bar was rejected — the nav is
+             fixed at z-index 100 and the cookie banner sits at z-index 9999 with
+             env(safe-area-inset-bottom), so a third fixed layer would have to
+             negotiate with both.{% endcomment %}
+          <div class="project-cta">
+            <a href="{% url 'contact' %}?product={{ project.slug }}&product_name={{ project.title_t|urlencode }}&ref=project" class="btn-primary">{% trans "Get a Quote for a Similar Project" %}</a>
+            <p class="project-cta-note">{% trans "Get in touch and our engineering team will respond with a full photometric proposal within 48 hours." %}</p>
+          </div>
         </div>
 
         <!-- Full-width carousel -->
@@ -554,6 +569,33 @@
           </div>
           {% endif %}
 
+          {% comment %}2026-12-16 (conversion path): the luminaires actually used here
+             moved up from the very bottom of the page (it used to sit after the
+             FAQ, the PDF and the hub link) so the chain reads proof -> same
+             product -> quote. This is a reorder, not a new section: the block
+             below is byte-identical to the one that was at page end.{% endcomment %}
+          {% if related_products %}
+          <div class="related-products">
+            <span class="related-products-label">{% trans "Related Products" %}</span>
+            <div class="related-products-grid">
+              {% for p in related_products %}
+              <a href="{% url 'product_detail' p.slug %}" class="related-product-card">
+                {% if p.image_url %}<img src="{{ p.image_url }}" {% img_wh p.image_url %} alt="{{ p.name_t }}" loading="lazy" decoding="async">{% endif %}
+                <span class="related-product-name"><bdi>{{ p.name_t }}</bdi></span>
+                <span class="related-product-cat">{{ p.category_display }}</span>
+              </a>
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+
+          {% comment %}Second CTA placement: the end of the evidence chain, where the
+             visitor has just read the measured results and the exact luminaires.
+             No note here — the promise is stated once, in the hero.{% endcomment %}
+          <div class="project-cta project-cta--end">
+            <a href="{% url 'contact' %}?product={{ project.slug }}&product_name={{ project.title_t|urlencode }}&ref=project" class="btn-primary">{% trans "Get a Quote for a Similar Project" %}</a>
+          </div>
+
           {% comment %}GEO (2026-10-30, A): the visible half of the FAQPage above.
              A FAQPage whose answers cannot be read on the page is a
              structured-data lie, so every pair is rendered here too.{% endcomment %}
@@ -606,21 +648,6 @@
               <span class="related-solutions-video-url"><bdi>{{ project.social_video_url }}</bdi></span>
             </a>
             {% endif %}
-          </div>
-          {% endif %}
-
-          {% if related_products %}
-          <div class="related-products">
-            <span class="related-products-label">{% trans "Related Products" %}</span>
-            <div class="related-products-grid">
-              {% for p in related_products %}
-              <a href="{% url 'product_detail' p.slug %}" class="related-product-card">
-                {% if p.image_url %}<img src="{{ p.image_url }}" {% img_wh p.image_url %} alt="{{ p.name_t }}" loading="lazy" decoding="async">{% endif %}
-                <span class="related-product-name"><bdi>{{ p.name_t }}</bdi></span>
-                <span class="related-product-cat">{{ p.category_display }}</span>
-              </a>
-              {% endfor %}
-            </div>
           </div>
           {% endif %}
 

@@ -1966,3 +1966,11 @@ msgstr "Перейти к основному содержимому"
 
 msgid "Breadcrumb"
 msgstr "Навигационная цепочка"
+
+#: templates/project_detail.html
+msgid "Get a Quote for a Similar Project"
+msgstr "Запросить расчёт аналогичного проекта"
+
+#: templates/contact.html
+msgid "Project of Interest"
+msgstr "Интересующий проект"

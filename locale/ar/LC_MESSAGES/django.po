@@ -1906,3 +1906,11 @@ msgstr "تخطي إلى المحتوى الرئيسي"
 
 msgid "Breadcrumb"
 msgstr "مسار التنقل"
+
+#: templates/project_detail.html
+msgid "Get a Quote for a Similar Project"
+msgstr "اطلب عرض سعر لمشروع مشابه"
+
+#: templates/contact.html
+msgid "Project of Interest"
+msgstr "المشروع المعني"
