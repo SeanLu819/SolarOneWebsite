@@ -173,4 +173,21 @@ def contact(request):
             # (a client that skips them still reaches here). Reported as
             # failure_type=validation, not as a success.
             context['contact_error_type'] = 'validation'
+            # The branch used to re-render with an empty status region, so a
+            # no-JS / scripted POST looked like "submit did nothing". Name the
+            # missing fields in the page's existing status area (server-rendered,
+            # no JS): the labels are the form's own msgids, so the visitor sees
+            # exactly which required field still needs input.
+            missing = [
+                label for value, label in (
+                    (name, _('Name *')),
+                    (email, _('Email *')),
+                    (message, _('Message *')),
+                ) if not value
+            ]
+            messages.error(
+                request,
+                _('Please fill in the required fields: %(fields)s.')
+                % {'fields': ', '.join(missing)},
+            )
     return render(request, 'contact.html', context)

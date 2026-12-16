@@ -1026,3 +1026,7 @@ msgstr "Questions about these terms? Email %(email)s."
 
 msgid "Breadcrumb"
 msgstr "Breadcrumb"
+
+#: pages/views/views_contact.py
+msgid "Please fill in the required fields: %(fields)s."
+msgstr "Please fill in the required fields: %(fields)s."

@@ -1914,3 +1914,7 @@ msgstr "اطلب عرض سعر لمشروع مشابه"
 #: templates/contact.html
 msgid "Project of Interest"
 msgstr "المشروع المعني"
+
+#: pages/views/views_contact.py
+msgid "Please fill in the required fields: %(fields)s."
+msgstr "يرجى ملء الحقول الإلزامية التالية: %(fields)s."

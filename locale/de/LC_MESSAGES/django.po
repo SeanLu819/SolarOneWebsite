@@ -1977,3 +1977,7 @@ msgstr "Angebot für ein ähnliches Projekt anfordern"
 #: templates/contact.html
 msgid "Project of Interest"
 msgstr "Betreffendes Projekt"
+
+#: pages/views/views_contact.py
+msgid "Please fill in the required fields: %(fields)s."
+msgstr "Bitte füllen Sie die folgenden Pflichtfelder aus: %(fields)s."

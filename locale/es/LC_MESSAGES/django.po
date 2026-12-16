@@ -1990,3 +1990,7 @@ msgstr "Solicitar presupuesto para un proyecto similar"
 #: templates/contact.html
 msgid "Project of Interest"
 msgstr "Proyecto de interés"
+
+#: pages/views/views_contact.py
+msgid "Please fill in the required fields: %(fields)s."
+msgstr "Complete los siguientes campos obligatorios: %(fields)s."

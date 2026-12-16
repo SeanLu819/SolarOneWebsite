@@ -17,7 +17,7 @@
 
 ```bash
 E:/Python/python3/python.exe manage.py check
-E:/Python/python3/python.exe manage.py test          # 全量 1348 用例（本机≈39–48 秒）
+E:/Python/python3/python.exe manage.py test          # 全量 1354 用例（本机≈39–48 秒）
 E:/Python/python3/python.exe scripts/dev_preview.py  # 本地预览 :8080，runserver --noreload
 E:/Python/python3/python.exe -m pages.seed_sync --json      # JSON → 构建产物（只读，见 §3）
 E:/Python/python3/python.exe -m pages.seed_sync --from-db   # DB → seed_data.json（显式导出）
@@ -97,8 +97,8 @@ E:/Python/python3/python.exe -m pages.seed_sync --from-db   # DB → seed_data.j
 
 ## 6. 测试约定
 
-- `pages/tests.py`（7034 行 / 361 个 test 方法）+ 70 个 `tests_*.py` 模块；
-  改动必须配守卫用例。全量 1348 用例（1 skipped，本机≈39–48 秒）。`tests_qa_bgroup` 的 `bash -n`
+- `pages/tests.py`（7034 行 / 361 个 test 方法）+ 71 个 `tests_*.py` 模块；
+  改动必须配守卫用例。全量 1354 用例（1 skipped，本机≈39–48 秒）。`tests_qa_bgroup` 的 `bash -n`
   守卫带 `skipUnless`：Windows 本机没有 bash 时**跳过**（计入 skipped），只有
   Linux/CI 才真正执行 —— 看到 skipped 不是失败，别当缺陷修。
 - admin 测试 Client 需先 `setup_test_environment()`；打页面要带 `HTTP_HOST='localhost'`
