@@ -770,3 +770,76 @@ class LlmTxtEntityIdentityAndHighMastTests(TestCase):
         self.assertIn(self.USCC, desc)
         self.assertIn('one entity', desc)
         self.assertIn('SolarOne Solutions', desc)
+
+
+class LlmTxtProductFamilyTableTests(TestCase):
+    """The family table is a hand-written summary of `seed_data.json`.
+
+    A table is the shape an answer engine extracts most readily ("which
+    luminaire for a high-mast site, and at what power?"), which is exactly why
+    a stale wattage in it is expensive: one number is quoted without the
+    surrounding page. Every wattage and every model code in the table is
+    therefore checked against the production seed, and every variant has to
+    carry the same row count — a translation that silently drops a row leaves
+    that language with a thinner extract than English.
+    """
+
+    COLUMNS = 4
+
+    @staticmethod
+    def _seed_products():
+        with open(os.path.join(REPO_ROOT, 'seed_data.json'),
+                  encoding='utf-8') as handle:
+            return json.load(handle).get('products') or []
+
+    def _rows(self, text):
+        """Body rows of the file's one Markdown table, in file order.
+
+        Located by shape rather than by the section heading: the heading is
+        translated in the five variants, and a guard that only recognises the
+        English wording would silently pass an empty list for every other
+        language.
+        """
+        rows = [[cell.strip() for cell in line.strip().strip('|').split('|')]
+                for line in text.split('\n') if line.startswith('|')]
+        self.assertTrue(rows, 'no Markdown table found')
+        rows = rows[1:]                                  # drop the header row
+        return [row for row in rows
+                if not set(''.join(row)) <= set('-: ')]  # drop the separator
+
+    def test_every_variant_carries_the_same_rows(self):
+        expected = self._rows(_read('llm.txt'))
+        self.assertEqual(len(expected), 7)
+        self.assertTrue(all(len(row) == self.COLUMNS for row in expected),
+                        'a family row lost a column')
+        for name in LLM_VARIANTS:
+            with self.subTest(variant=name):
+                self.assertEqual(len(self._rows(_read(name))), len(expected),
+                                 '%s dropped (or added) a family row' % name)
+
+    def test_table_wattages_exist_in_the_product_data(self):
+        """No wattage in the table may be absent from the published specs."""
+        published = {int(number)
+                     for product in self._seed_products()
+                     for number in re.findall(r'\d+',
+                                              str(product.get('power') or ''))}
+        self.assertTrue(published, 'seed declares no wattage at all')
+        for row in self._rows(_read('llm.txt')):
+            for number in re.findall(r'\d+', row[3]):
+                with self.subTest(wattage=number):
+                    self.assertIn(int(number), published,
+                                  'table quotes %sW, which no product declares'
+                                  % number)
+
+    def test_table_model_codes_exist_in_the_product_data(self):
+        models = [product.get('model_number') or ''
+                  for product in self._seed_products()]
+        for row in self._rows(_read('llm.txt')):
+            for token in (item.strip() for item in row[2].split(',')):
+                if not re.fullmatch(r'[A-Z0-9][A-Z0-9-]{2,}', token):
+                    continue        # prose cell, not a model code
+                with self.subTest(model=token):
+                    self.assertTrue(
+                        any(model.upper().startswith(token.upper())
+                            for model in models),
+                        'table names %r, which is not a published model' % token)
