@@ -5,3 +5,4 @@ whitenoise>=6.0,<7
 dj-database-url>=2.0,<3
 deep-translator>=1.11,<2  # used by admin auto-translate endpoint (pages/admin.py)
 polib>=1.2,<2  # 构建期编译 .po->.mo（Vercel 无 GNU gettext，替代 compilemessages）
+sentry-sdk>=2.0,<3  # 错误追踪（2026-12-16）：无 SENTRY_DSN 时完全不 init（零网络/零配额）；上界 <3 挡大版本 breaking change，下界 2.0 是首个稳定支持 Django 集成 API 的系列

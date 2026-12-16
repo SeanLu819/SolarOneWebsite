@@ -17,7 +17,7 @@
 
 ```bash
 E:/Python/python3/python.exe manage.py check
-E:/Python/python3/python.exe manage.py test          # 全量 1279 用例（本机≈41–48 秒）
+E:/Python/python3/python.exe manage.py test          # 全量 1311 用例（本机≈40–48 秒）
 E:/Python/python3/python.exe scripts/dev_preview.py  # 本地预览 :8080，runserver --noreload
 E:/Python/python3/python.exe -m pages.seed_sync --json      # JSON → 构建产物（只读，见 §3）
 E:/Python/python3/python.exe -m pages.seed_sync --from-db   # DB → seed_data.json（显式导出）
@@ -34,7 +34,7 @@ E:/Python/python3/python.exe -m pages.seed_sync --from-db   # DB → seed_data.j
 - `static/css/base.css` 全站样式单文件（含主题 token）
 - `seed_data.json` **生产内容真源**（24 产品 / 22 项目 / 5 新闻 / SiteConfig）
 - `pages/seed_data.py` 构建产物（git 忽略，由 build.sh 重新生成）
-- `scripts/` `dev_preview.py`、`verify_static_build.py`、`e2e/`（run_checks、visual_review）
+- `scripts/` `dev_preview.py`、`verify_static_build.py`、`smoke_production.py`、`e2e/`（run_checks、visual_review）
 - `locale/` 6 个 `.po` + `.mo`（都进 git；本机无 gettext，用 polib 编译）
 - `deploy/vercel/` **待应用的** Vercel Firewall 限流规则（`admin-login-rate-limit.json`
   是本批唯一要上的一条；`contact-form-rate-limit.json` 在 **Hobby 下不启用**——每项目只给
@@ -97,8 +97,8 @@ E:/Python/python3/python.exe -m pages.seed_sync --from-db   # DB → seed_data.j
 
 ## 6. 测试约定
 
-- `pages/tests.py`（7034 行 / 361 个 test 方法）+ 66 个 `tests_*.py` 模块；
-  改动必须配守卫用例。全量 1279 用例（1 skipped，本机≈41–48 秒）。`tests_qa_bgroup` 的 `bash -n`
+- `pages/tests.py`（7034 行 / 361 个 test 方法）+ 68 个 `tests_*.py` 模块；
+  改动必须配守卫用例。全量 1311 用例（1 skipped，本机≈40–48 秒）。`tests_qa_bgroup` 的 `bash -n`
   守卫带 `skipUnless`：Windows 本机没有 bash 时**跳过**（计入 skipped），只有
   Linux/CI 才真正执行 —— 看到 skipped 不是失败，别当缺陷修。
 - admin 测试 Client 需先 `setup_test_environment()`；打页面要带 `HTTP_HOST='localhost'`
@@ -127,6 +127,16 @@ E:/Python/python3/python.exe -m pages.seed_sync --from-db   # DB → seed_data.j
   **Hobby 套餐每项目只有 1 条限流规则**，名额定给 admin 登录，`/contact/` 只有应用层闸。
   2026-12-16 复核：原 `^/contact/` 只覆盖英文（`/fr/contact/` 等 5 个语种全裸奔），文件里
   已改为覆盖六语种（Pro 升级后才启用）。
+- 🟡 **可观测性三件套**（2026-12-16，均需配 env 才生效，未配即静默降级）：
+  ① Sentry 在 `settings.py` 末尾 `_init_sentry()`，**只有 `SENTRY_DSN` 存在才 init**，
+  `traces_sample_rate` 默认 0、`send_default_pii=False`（守卫 `tests_observability.py`）；
+  ② 线上烟雾测试 `scripts/smoke_production.py` + `.github/workflows/smoke.yml`（每小时 cron，
+  GET `/`、`/products/`、`/projects/`、`/contact/`、`/sitemap.xml`、`/llm.txt`、`/admin/login/`
+  的状态码 + 结构标记；失败靠 GitHub Actions 默认失败邮件，无 secret）；
+  ③ `pages/alerts.py`：发信失败写结构化日志（只留邮箱域名 + 哈希，**无明文**）+ cache
+  连续失败计数，达 `CONTACT_ALERT_FAILURE_THRESHOLD`（默认 3）向 `ALERT_WEBHOOK_URL`
+  POST 一次 JSON 告警；未配置 webhook 时降级为仅日志。计数同样是 **LocMem per-instance**。
+  详见 `docs/observability-runbook.md`。
 - ✅ **未知产品 slug**（v1.8.2 已修）：`product_detail()` 中 `product is None` → `Http404`
   （旧行为是渲染 "Product Not Found" 但返回 200 的软 404）。守卫
   `ProductPageLayoutSplitTests.test_unknown_slug_returns_real_404`。

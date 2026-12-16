@@ -1,0 +1,43 @@
+name: Production smoke
+
+# 每小时对线上站点做一次只读烟雾测试（GET，无 secret）。
+# 背景：Vercel Hobby 没有可用性告警，线上 500（模板/静态清单/构建产物缺失）
+# 以前只能等客户投诉才发现。
+#
+# 失败通知：GitHub Actions 对 **schedule 触发** 的工作流失败会默认给「本工作流
+# 最近一次修改者」发邮件，并在仓库 Actions / 通知里标红 —— 不需要任何外部服务或
+# secret。所以这里不要加 `continue-on-error`，否则告警静默失效。
+#
+# 注意：私有仓库若连续 60 天无提交，GitHub 会自动停用 schedule —— 那时需在
+# Actions 面板点一次 "Enable workflow"。
+#
+# 被探的检查清单与判定逻辑在 scripts/smoke_production.py（stdlib，可本地直接跑）：
+# 首页 / /products/ / /projects/ / /contact/ / /sitemap.xml / /llm.txt /
+# /admin/login/ 的状态码 + 关键标记。
+on:
+  schedule:
+    - cron: '0 * * * *'   # 每小时整点（UTC）
+  workflow_dispatch:       # 也支持手动触发
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-smoke
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    name: Probe www.solaronelighting.com
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # 纯标准库：不 pip install，避免构建期装包失败把告警本身拖垮。
+      - name: Run smoke checks
+        run: python scripts/smoke_production.py

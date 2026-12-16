@@ -4,6 +4,7 @@ from django.contrib import messages
 from django.core.cache import cache
 from django.conf import settings
 from django.utils.translation import gettext as _
+from pages import alerts
 from pages.ip import get_client_ip
 from .common import get_common_context
 
@@ -34,7 +35,15 @@ def _is_rate_limited(request):
     return False
 
 
-def _send_contact_notification(contact_msg):
+def _send_contact_notification(contact_msg, source_page=''):
+    """Send the lead email. Returns ``True`` only when it was actually delivered.
+
+    Every ``False`` return is a *lost lead* on the ephemeral /tmp DB, so both
+    failure branches report to ``pages.alerts`` (structured log + streak
+    counter + one operator alert at the threshold). ``source_page`` is the
+    path of the form that produced the submission (never the query string:
+    it can carry a product name but must stay free of anything PII-like).
+    """
     notify_to = getattr(settings, 'CONTACT_NOTIFY_EMAIL', '')
     if not notify_to:
         if getattr(settings, 'IS_VERCEL', False):
@@ -44,6 +53,12 @@ def _send_contact_notification(contact_msg):
                 'Configure CONTACT_NOTIFY_EMAIL + SMTP, or point DATABASE_URL at a '
                 'persistent DB (Neon/Supabase).'
             )
+        alerts.record_delivery_failure(
+            source_page=source_page,
+            product_name=contact_msg.subject,
+            reason='notify_email_unset',
+            email=contact_msg.email,
+        )
         return False
     _about = (contact_msg.subject or '').strip()
     subject = (f'[Contact] {_about} - message from {contact_msg.name}'
@@ -69,9 +84,18 @@ def _send_contact_notification(contact_msg):
             recipient_list=[notify_to],
             fail_silently=False,
         )
+        alerts.record_delivery_success()
         return True
-    except Exception:
+    except Exception as exc:
         logger.warning('Failed to send contact notification email', exc_info=True)
+        # Reason is the exception TYPE only: SMTP messages can echo the
+        # recipient address back into the log line.
+        alerts.record_delivery_failure(
+            source_page=source_page,
+            product_name=contact_msg.subject,
+            reason=type(exc).__name__,
+            email=contact_msg.email,
+        )
         return False
 
 
@@ -115,7 +139,8 @@ def contact(request):
                     name=name, email=email, phone=phone, message=message,
                     subject=product_name,
                 )
-                notify_ok = _send_contact_notification(contact_msg)
+                notify_ok = _send_contact_notification(
+                    contact_msg, source_page=request.path)
                 if notify_ok:
                     messages.success(request, _('Your message has been sent successfully!'))
                     context['contact_submitted_success'] = True

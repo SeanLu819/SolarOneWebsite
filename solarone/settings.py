@@ -546,8 +546,100 @@ ADMIN_LOGIN_DELAY_AFTER = int(os.environ.get('ADMIN_LOGIN_DELAY_AFTER', '5'))   
 ADMIN_LOGIN_DELAY_STEP = float(os.environ.get('ADMIN_LOGIN_DELAY_STEP', '0.5'))    # +0.5s per extra failure
 ADMIN_LOGIN_DELAY_MAX = float(os.environ.get('ADMIN_LOGIN_DELAY_MAX', '3'))        # delay cap (s)
 
+# ============ OPERATOR ALERTS (2026-12-16) ============
+# The durable copy of every contact lead is the notification email (the /tmp
+# SQLite DB is wiped on redeploy). If SMTP breaks, the visitor sees an honest
+# error and *nobody at SolarOne finds out*. Every failed delivery now logs one
+# structured line and bumps a consecutive-failure counter in the cache; when
+# the streak reaches CONTACT_ALERT_FAILURE_THRESHOLD one alert is fired
+# (pages/alerts.py).
+#
+# The alert channel deliberately is NOT email — the broken thing cannot be the
+# alarm. ALERT_WEBHOOK_URL accepts any endpoint that takes a JSON POST (Slack /
+# Discord / Feishu bot URL, or a tiny relay). Unset => log-only degradation.
+# See docs/observability-runbook.md.
+def _env_float(name, default):
+    """Parse a float env var; garbage/missing falls back to *default*.
+
+    A typo in a monitoring env var must never make the site unimportable, so
+    this never raises (unlike bare float()).
+    """
+    try:
+        return float(os.environ.get(name, '') or default)
+    except (TypeError, ValueError):
+        return float(default)
+
+
+CONTACT_ALERT_FAILURE_THRESHOLD = int(
+    os.environ.get('CONTACT_ALERT_FAILURE_THRESHOLD', '3'))
+ALERT_WEBHOOK_URL = os.environ.get('ALERT_WEBHOOK_URL', '').strip()
+ALERT_WEBHOOK_TIMEOUT = _env_float('ALERT_WEBHOOK_TIMEOUT', 5)
+
 # Default primary key field type
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # Application version (displayed in admin)
 APP_VERSION = '1.10.48'
+
+
+# ============ ERROR TRACKING (Sentry, optional, 2026-12-16) ============
+# Production has no persistent DB and Vercel runtime logs are per-deployment,
+# so a 500 is currently discovered via a customer complaint. sentry-sdk is in
+# requirements.txt, but it is completely inert unless SENTRY_DSN is set: no
+# DSN => no init => no import, no network, no quota burn.
+#
+# 🔴 SENTRY_DSN is an ingest credential — set it as a Vercel env var / in .env,
+# never in code (see .env.example + docs/observability-runbook.md).
+SENTRY_DSN = os.environ.get('SENTRY_DSN', '').strip()
+# Performance tracing stays OFF by default: the free-tier quota is small and a
+# non-zero sample rate on every request would exhaust it in hours. Opt in per
+# environment with SENTRY_TRACES_SAMPLE_RATE (e.g. 0.05) only if needed.
+SENTRY_TRACES_SAMPLE_RATE = _env_float('SENTRY_TRACES_SAMPLE_RATE', 0)
+
+
+def _init_sentry():
+    """Initialise Sentry iff ``SENTRY_DSN`` is present. Never raises.
+
+    Returns ``True`` when initialised, ``False`` when skipped or failed. Kept
+    as a named function (rather than inlined at import) so the guards can
+    assert the exact init kwargs without booting a second settings process.
+    """
+    dsn = os.environ.get('SENTRY_DSN', '').strip()
+    if not dsn:
+        return False
+    try:
+        import sentry_sdk
+        from sentry_sdk.integrations.django import DjangoIntegration
+    except Exception:
+        # Trimmed deploy / dependency missing: degrade to no tracking instead
+        # of takedown. A DSN alone must never be able to break startup.
+        import logging
+        logging.getLogger('solarone').warning(
+            'SENTRY_DSN is set but sentry-sdk is not importable — '
+            'error tracking disabled (site stays up).')
+        return False
+
+    kwargs = {
+        'dsn': dsn,
+        'traces_sample_rate': _env_float('SENTRY_TRACES_SAMPLE_RATE', 0),
+        'integrations': [DjangoIntegration()],
+        # Visitor names/emails live in contact-form data; never ship PII
+        # (request bodies, cookies, user identifiers) to a third party.
+        'send_default_pii': False,
+    }
+    environment = os.environ.get('VERCEL_ENV') or os.environ.get('DJANGO_ENV') or ''
+    if environment:
+        kwargs['environment'] = environment
+    if APP_VERSION:
+        kwargs['release'] = APP_VERSION
+    try:
+        sentry_sdk.init(**kwargs)
+        return True
+    except Exception:
+        import logging
+        logging.getLogger('solarone').warning(
+            'Sentry init failed — continuing without error tracking', exc_info=True)
+        return False
+
+
+_init_sentry()
