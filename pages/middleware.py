@@ -1,7 +1,11 @@
 import secrets
+import time
 
 from django.conf import settings
-from django.http import HttpResponsePermanentRedirect
+from django.core.cache import cache
+from django.http import HttpResponse, HttpResponsePermanentRedirect
+
+from pages.ip import get_client_ip
 
 
 class ContentSecurityPolicyMiddleware:
@@ -88,3 +92,125 @@ class DefaultLanguagePrefixRedirectMiddleware:
         if qs:
             target += '?' + qs
         return HttpResponsePermanentRedirect(target)
+
+
+# ============ ADMIN LOGIN THROTTLE (2026-12-16) ============
+# Motivation: measured in production on 2026-12-16 — five consecutive wrong
+# passwords against /admin/login/ all came back 200, with no 429, no
+# Retry-After, no captcha and no lockout. Django's admin login had no
+# application-layer brake at all, i.e. an unlimited online password-guessing
+# surface for the most privileged page on the site.
+#
+# 🔴 Honest scope (do not oversell this as a hard boundary):
+#   * The counter lives in `cache` (LocMemCache on Vercel — see settings.CACHES).
+#     Every serverless instance keeps its own copy, and a cold instance starts
+#     from zero, so a distributed attacker gets up to `MAX_FAILURES` attempts
+#     *per instance* rather than per IP globally.
+#   * The IP key is the left-most X-Forwarded-For hop (pages/ip.py), which the
+#     client can influence on some proxies; a spoofed header resets the bucket.
+#   * Nothing here is persisted: a redeploy clears the counters.
+# The real distributed brake has to be the Vercel Firewall rate limit rules
+# (deploy/vercel/*.json — applied from the dashboard/REST API, see
+# docs/vercel-edge-rate-limit-runbook.md). This middleware is
+# defense-in-depth: it makes online guessing slower and noisier even when the
+# edge rule is missing, misconfigured, or the request never reaches the edge
+# (curl straight to the function, local dev, preview deploys).
+
+#: Error page body for a locked-out request. Deliberately static English: it is
+#: attacker-facing, and adding it to the gettext catalogue would create
+#: translation debt for a page a legitimate admin should never see.
+_ADMIN_LOGIN_LOCKED_BODY = (
+    '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+    '<title>Too many failed sign-in attempts</title></head><body>'
+    '<h1>Too many failed sign-in attempts</h1>'
+    '<p>Sign-in from this address is temporarily blocked after repeated '
+    'failures. Please wait and try again later.</p>'
+    '</body></html>'
+)
+
+
+def admin_login_cache_key(ip):
+    """Cache key for the failure counter of *ip* (public for tests)."""
+    return 'admin_login_fail:%s' % (ip or 'unknown')
+
+
+def _admin_login_retry_after(state, window):
+    """Seconds until the failure window expires (1 <= n <= window)."""
+    last_failure = float(state.get('ts') or 0)
+    remaining = window - (time.time() - last_failure)
+    return max(1, int(round(remaining)))
+
+
+class AdminLoginRateLimitMiddleware:
+    """Progressive delay after N failures, hard 429 after M failures.
+
+    Behaviour, keyed by client IP (language prefixes such as ``/fr/admin/login/``
+    are matched too, because the check is a path *suffix*):
+
+    * failures < ``ADMIN_LOGIN_DELAY_AFTER``  -> request runs untouched.
+    * failures >= ``ADMIN_LOGIN_DELAY_AFTER`` -> the request is delayed by
+      ``step * (failures - delay_after + 1)`` seconds, capped at
+      ``ADMIN_LOGIN_DELAY_MAX``, before Django sees it. Slows a brute-forcer
+      without ever being able to *let one through* faster than baseline.
+    * failures >= ``ADMIN_LOGIN_MAX_FAILURES`` -> 429 + ``Retry-After``, and the
+      request never reaches the login view.
+    * a 302 from the login view (successful sign-in) clears the counter, so a
+      legitimate admin who mistyped a few times is not punished afterwards.
+
+    Only ``POST`` to the login path is counted; ``GET /admin/login/`` (the form
+    itself) is never throttled, so a locked-out user can still load the page and
+    read the message once the window expires.
+
+    Settings are read per request (not cached in ``__init__``) so
+    ``override_settings`` works in tests without rebuilding the middleware
+    chain, and so env-var tuning takes effect without touching code.
+    """
+
+    #: Only this path suffix is throttled; i18n_patterns adds /fr/, /ar/, … .
+    LOGIN_PATH_SUFFIX = '/admin/login/'
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        if not getattr(settings, 'ADMIN_LOGIN_THROTTLE_ENABLED', True):
+            return self.get_response(request)
+        if request.method != 'POST' or not request.path_info.endswith(
+                self.LOGIN_PATH_SUFFIX):
+            return self.get_response(request)
+
+        max_failures = int(getattr(settings, 'ADMIN_LOGIN_MAX_FAILURES', 10))
+        window = int(getattr(settings, 'ADMIN_LOGIN_WINDOW', 900))
+        delay_after = int(getattr(settings, 'ADMIN_LOGIN_DELAY_AFTER', 5))
+        delay_step = float(getattr(settings, 'ADMIN_LOGIN_DELAY_STEP', 0.5))
+        delay_max = float(getattr(settings, 'ADMIN_LOGIN_DELAY_MAX', 3.0))
+
+        ip, _ = get_client_ip(request)
+        key = admin_login_cache_key(ip)
+        state = cache.get(key) or {}
+        failures = int(state.get('n') or 0)
+
+        if failures >= max_failures:
+            response = HttpResponse(
+                _ADMIN_LOGIN_LOCKED_BODY,
+                status=429,
+                content_type='text/html; charset=utf-8',
+            )
+            response['Retry-After'] = str(_admin_login_retry_after(state, window))
+            return response
+
+        if failures >= delay_after:
+            time.sleep(min(delay_max, delay_step * (failures - delay_after + 1)))
+
+        response = self.get_response(request)
+
+        # 302 = LoginView accepted the credentials (or bounced an already
+        # authenticated user); 200 = the form was re-rendered with an error.
+        # A 403 (CSRF) is not a credential attempt and neither increments nor
+        # clears the counter — a CSRF-spammer gets no cheaper channel, but also
+        # cannot lock a real admin out by replaying garbage.
+        if response.status_code == 302:
+            cache.delete(key)
+        elif response.status_code == 200:
+            cache.set(key, {'n': failures + 1, 'ts': time.time()}, window)
+        return response

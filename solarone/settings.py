@@ -189,6 +189,9 @@ MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'pages.middleware.DefaultLanguagePrefixRedirectMiddleware',
     'pages.middleware.ContentSecurityPolicyMiddleware',
+    # Sits right after CSP (so its 429 keeps the CSP header) and before
+    # sessions/CSRF (a blocked request is rejected without touching either).
+    'pages.middleware.AdminLoginRateLimitMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.locale.LocaleMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -520,6 +523,28 @@ CONTACT_NOTIFY_EMAIL = os.environ.get('CONTACT_NOTIFY_EMAIL', '')
 # production can tighten/loosen without a code change.
 CONTACT_RATE_LIMIT = int(os.environ.get('CONTACT_RATE_LIMIT', '3'))   # max submissions
 CONTACT_RATE_WINDOW = int(os.environ.get('CONTACT_RATE_WINDOW', '600'))  # window in seconds
+
+# ============ ADMIN LOGIN THROTTLE (2026-12-16) ============
+# Production probe 2026-12-16: five wrong passwords against /admin/login/ all
+# returned 200 — no 429, no Retry-After, no lockout. Admin login is the most
+# privileged form on the site, so it gets a per-IP failure counter with
+# progressive delay and a hard 429 lockout (pages.middleware.
+# AdminLoginRateLimitMiddleware).
+#
+# 🔴 This is NOT a distributed limiter: the counter lives in the LocMem cache
+# (see CACHES above), i.e. one bucket per serverless instance, reset by a cold
+# start / redeploy, and the IP key is the left-most X-Forwarded-For hop. It is
+# defense-in-depth that keeps guessing slow even when the edge rule is absent;
+# the real distributed brake is the Vercel Firewall rule in
+# deploy/vercel/contact-form-rate-limit.json (see
+# docs/vercel-edge-rate-limit-runbook.md).
+ADMIN_LOGIN_THROTTLE_ENABLED = os.environ.get(
+    'ADMIN_LOGIN_THROTTLE_ENABLED', 'True').lower() == 'true'
+ADMIN_LOGIN_MAX_FAILURES = int(os.environ.get('ADMIN_LOGIN_MAX_FAILURES', '10'))   # 429 after this many
+ADMIN_LOGIN_WINDOW = int(os.environ.get('ADMIN_LOGIN_WINDOW', '900'))              # sliding window (s)
+ADMIN_LOGIN_DELAY_AFTER = int(os.environ.get('ADMIN_LOGIN_DELAY_AFTER', '5'))      # delay starts here
+ADMIN_LOGIN_DELAY_STEP = float(os.environ.get('ADMIN_LOGIN_DELAY_STEP', '0.5'))    # +0.5s per extra failure
+ADMIN_LOGIN_DELAY_MAX = float(os.environ.get('ADMIN_LOGIN_DELAY_MAX', '3'))        # delay cap (s)
 
 # Default primary key field type
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'

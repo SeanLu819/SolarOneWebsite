@@ -1,0 +1,28 @@
+{
+  "action": "rules.insert",
+  "value": {
+    "name": "Rate limit contact form (POST /contact/, all 6 locales)",
+    "active": true,
+    "description": "⚠️ NOT APPLIED ON HOBBY (2026-12-16): the project is on the Vercel Hobby plan, which allows only 1 rate-limit rule per project, and that slot belongs to admin-login-rate-limit.json. This file is parked as the Pro-upgrade payload — /contact/ is currently protected only by the in-app limiter (CONTACT_RATE_LIMIT=3/600s). Steps to enable after upgrading: docs/vercel-edge-rate-limit-runbook.md §10. --- Edge rate limit for the public contact form. vercel.json cannot express rate_limit (only challenge/deny), so this is applied from the Vercel Firewall dashboard or PATCH /v1/security/firewall/config. 2026-12-16 review: the old ^/contact/ regex only matched the English URL; the site routes /fr|es|de|ru|ar/contact/ too, so the rule now covers all six locales.",
+    "conditionGroup": [
+      {
+        "conditions": [
+          { "type": "path", "op": "re", "value": "^/(?:(?:fr|es|de|ru|ar)/)?contact/?$" },
+          { "type": "method", "op": "re", "value": "^POST$" }
+        ]
+      }
+    ],
+    "action": {
+      "mitigate": {
+        "action": "rate_limit",
+        "rateLimit": {
+          "algo": "fixed_window",
+          "window": 60,
+          "limit": 10,
+          "keys": ["ip"],
+          "action": "deny"
+        }
+      }
+    }
+  }
+}

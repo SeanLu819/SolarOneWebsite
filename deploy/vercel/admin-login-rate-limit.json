@@ -1,0 +1,28 @@
+{
+  "action": "rules.insert",
+  "value": {
+    "name": "Rate limit admin login (POST /admin/login/, all 6 locales)",
+    "active": true,
+    "description": "THIS IS THE ONLY EDGE RULE APPLIED on the Hobby plan (1 rate-limit rule per project; the contact-form rule is parked until a Pro upgrade). Edge brake for the Django admin sign-in form, which had no application-layer limit until 2026-12-16 (five wrong passwords in production all returned 200). Applied from the Vercel Firewall dashboard or PATCH /v1/security/firewall/config — see docs/vercel-edge-rate-limit-runbook.md. The app-layer AdminLoginRateLimitMiddleware (pages/middleware.py) counts failures per instance and is NOT a distributed limiter, so this rule is the only cross-instance cap. 5/60s is safe for a human admin (1-2 attempts) and still slow for a password guesser.",
+    "conditionGroup": [
+      {
+        "conditions": [
+          { "type": "path", "op": "re", "value": "^/(?:(?:fr|es|de|ru|ar)/)?admin/login/?$" },
+          { "type": "method", "op": "re", "value": "^POST$" }
+        ]
+      }
+    ],
+    "action": {
+      "mitigate": {
+        "action": "rate_limit",
+        "rateLimit": {
+          "algo": "fixed_window",
+          "window": 60,
+          "limit": 5,
+          "keys": ["ip"],
+          "action": "deny"
+        }
+      }
+    }
+  }
+}

@@ -17,7 +17,7 @@
 
 ```bash
 E:/Python/python3/python.exe manage.py check
-E:/Python/python3/python.exe manage.py test          # 全量 1269 用例（本机≈41–48 秒）
+E:/Python/python3/python.exe manage.py test          # 全量 1279 用例（本机≈41–48 秒）
 E:/Python/python3/python.exe scripts/dev_preview.py  # 本地预览 :8080，runserver --noreload
 E:/Python/python3/python.exe -m pages.seed_sync --json      # JSON → 构建产物（只读，见 §3）
 E:/Python/python3/python.exe -m pages.seed_sync --from-db   # DB → seed_data.json（显式导出）
@@ -36,6 +36,12 @@ E:/Python/python3/python.exe -m pages.seed_sync --from-db   # DB → seed_data.j
 - `pages/seed_data.py` 构建产物（git 忽略，由 build.sh 重新生成）
 - `scripts/` `dev_preview.py`、`verify_static_build.py`、`e2e/`（run_checks、visual_review）
 - `locale/` 6 个 `.po` + `.mo`（都进 git；本机无 gettext，用 polib 编译）
+- `deploy/vercel/` **待应用的** Vercel Firewall 限流规则（`admin-login-rate-limit.json`
+  是本批唯一要上的一条；`contact-form-rate-limit.json` 在 **Hobby 下不启用**——每项目只给
+  1 条限流规则，名额给了 admin 登录，contact 靠应用层 `CONTACT_RATE_LIMIT` 兜底）。
+  每个文件 = 一个 `PATCH /v1/security/firewall/config` 请求体；落地/验证/回滚/Pro 路径见
+  `docs/vercel-edge-rate-limit-runbook.md`。⚠️ 这是可执行配置不是历史文档，不要挪回
+  `docs/archive/`。
 
 ## 3. 内容真源 — 最高频事故区
 
@@ -91,8 +97,8 @@ E:/Python/python3/python.exe -m pages.seed_sync --from-db   # DB → seed_data.j
 
 ## 6. 测试约定
 
-- `pages/tests.py`（7034 行 / 361 个 test 方法）+ 65 个 `tests_*.py` 模块；
-  改动必须配守卫用例。全量 1269 用例（1 skipped，本机≈41–48 秒）。`tests_qa_bgroup` 的 `bash -n`
+- `pages/tests.py`（7034 行 / 361 个 test 方法）+ 66 个 `tests_*.py` 模块；
+  改动必须配守卫用例。全量 1279 用例（1 skipped，本机≈41–48 秒）。`tests_qa_bgroup` 的 `bash -n`
   守卫带 `skipUnless`：Windows 本机没有 bash 时**跳过**（计入 skipped），只有
   Linux/CI 才真正执行 —— 看到 skipped 不是失败，别当缺陷修。
 - admin 测试 Client 需先 `setup_test_environment()`；打页面要带 `HTTP_HOST='localhost'`
@@ -113,6 +119,14 @@ E:/Python/python3/python.exe -m pages.seed_sync --from-db   # DB → seed_data.j
 - 🟡 **RTL 隔离（部分修复）**：卡片/详情标题、项目地点与 Results、型号已包 `<bdi>`，
   base.css 有 `[dir="rtl"] bdi { unicode-bidi: isolate; }`，守卫 `RtlBidiIsolationTests`。
   **未覆盖**：规格表数值（specs/energy_data 表格）、面包屑、导航下拉、footer 联络信息。
+- 🟡 **admin 登录限流**（2026-12-16）：应用层已加
+  `pages.middleware.AdminLoginRateLimitMiddleware`（5 次起渐进延迟、10 次/15min 锁定 429 +
+  `Retry-After`、302 成功清零，守卫 `tests_admin_login_throttle.py`）。但它是 **LocMem
+  per-instance**：冷启动清零、计数不跨实例、IP 取 XFF 左端可伪造 —— 不是分布式硬防线。
+  真正的分布式刹车是 Vercel Firewall 规则（`deploy/vercel/`），**尚未应用**；且已确认
+  **Hobby 套餐每项目只有 1 条限流规则**，名额定给 admin 登录，`/contact/` 只有应用层闸。
+  2026-12-16 复核：原 `^/contact/` 只覆盖英文（`/fr/contact/` 等 5 个语种全裸奔），文件里
+  已改为覆盖六语种（Pro 升级后才启用）。
 - ✅ **未知产品 slug**（v1.8.2 已修）：`product_detail()` 中 `product is None` → `Http404`
   （旧行为是渲染 "Product Not Found" 但返回 200 的软 404）。守卫
   `ProductPageLayoutSplitTests.test_unknown_slug_returns_real_404`。
