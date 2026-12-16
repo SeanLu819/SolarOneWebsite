@@ -3149,6 +3149,82 @@ class ProductPageLayoutSplitTests(TestCase):
         self.assertNotIn('psCarousel.render', src)
 
 
+class ProductListQueryCountTests(TestCase):
+    """产品/项目列表必须预取图片，不许对每个卡片再查一次（v1.10.48）。
+
+    ``_enrich_product()`` / ``_enrich_project()`` 会读 ``obj.images.all()`` 拼
+    gallery，而未 prefetch 时这是**逐条**查询：24 个产品的 ``/products/``
+    实测约 50 条 SQL，其中 24 条只是图片。两条断言各盯一层：
+      * 数据层：24 个产品 → 产品查询 + 图片预取 = 2 条；
+      * 页面层：产品数从 4 涨到 24，页面 SQL 条数不变（真正的 N+1 不变量，
+        不依赖模板里当前恰好还有几条 SiteConfig / 卡片查询）。
+    """
+
+    N = 24
+
+    def setUp(self):
+        from pages.views.enrich import invalidate_enrichment_cache
+        invalidate_enrichment_cache()
+        self.addCleanup(invalidate_enrichment_cache)
+        # 🔴 Product 的 post_save（sync_product_on_save）会真的在
+        # static/images/products/<slug>/ 建目录 —— 不收拾就会把空目录留在
+        # 工作区里，CertDuplicateFileTests 会因此变红（全量跑时踩到过）。
+        self.addCleanup(self._remove_probe_static_dirs)
+
+    def _probe_static_dir(self, i):
+        return Path(settings.BASE_DIR) / 'static' / 'images' / 'products' / f'probe-{i}'
+
+    def _remove_probe_static_dirs(self):
+        for i in range(self.N):
+            shutil.rmtree(self._probe_static_dir(i), ignore_errors=True)
+
+    def _seed_products(self, count, prefix='probe'):
+        from pages.models import Product
+        for i in range(count):
+            Product.objects.create(
+                slug=f'{prefix}-{i}', name=f'{prefix} {i}',
+                category='AREA_SITE', description='probe', order=i)
+
+    def test_loader_costs_two_queries_for_twenty_four_products(self):
+        from pages.views.data_loaders import _get_products_from_db
+
+        self._seed_products(self.N)
+        with self.assertNumQueries(2):  # 产品一查 + 图片一查（prefetch）
+            products = _get_products_from_db('en', '', '')
+        self.assertEqual(len(products), self.N)
+
+    def test_page_query_count_does_not_grow_with_the_catalogue(self):
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+        from pages.models import Product
+        from pages.views.enrich import invalidate_enrichment_cache
+
+        def page_queries():
+            invalidate_enrichment_cache()
+            with CaptureQueriesContext(connection) as ctx:
+                resp = self.client.get(reverse('products'), HTTP_HOST='localhost')
+            self.assertEqual(resp.status_code, 200)
+            return [q['sql'] for q in ctx.captured_queries]
+
+        self._seed_products(4)
+        # 预热一次：首个请求会 get_or_create(SiteConfig)，那是建站一次性的
+        # 写入，不该算进「随产品数增长」的比较。
+        self.client.get(reverse('products'), HTTP_HOST='localhost')
+        small = page_queries()
+        Product.objects.all().delete()
+        self._seed_products(self.N)
+        large = page_queries()
+
+        self.assertEqual(
+            len(large), len(small),
+            f'产品数 4→24 后页面 SQL 从 {len(small)} 涨到 {len(large)} —— '
+            f'列表又长出逐条图片查询（prefetch_related("images") 被删了？）')
+        self.assertLess(
+            len(large), 10,
+            f'24 个产品的 /products/ 用了 {len(large)} 条 SQL；'
+            f'预取后应是个位数（未预取时约 50）')
+
+
 class ProductAdminSidebarTreeTests(SimpleTestCase):
     """后台 changelist 镜像前台侧栏：分类 ▸ 系列 ▸ 型号的顺序与父子关系。
 

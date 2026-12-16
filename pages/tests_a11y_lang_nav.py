@@ -82,6 +82,14 @@ class LangSwitchAriaMarkupTests(TestCase):
             found = html.count(f'id="{menu_id}"')
             self.assertEqual(found, 1, f'{menu_id} 出现了 {found} 次')
 
+    def test_current_language_option_is_marked_active(self):
+        """渲染层：当前语言项带 `.active`，否则聚焦优先级的 JS 永远取不到。"""
+        html = self._page('/fr/')
+        menu = html.split('id="langSwitchDesktopMenu"')[1].split('</div>')[0]
+        self.assertRegex(
+            menu, r'class="lang-switch-option active" data-code="fr"',
+            '/fr/ 的语言菜单里没有标记当前语言项（.active）')
+
     def test_label_is_translated_on_every_locale(self):
         labels = {
             '/': 'Change language',
@@ -121,11 +129,24 @@ class LangSwitchScriptTests(TestCase):
             "langBtn.setAttribute('aria-expanded', open ? 'true' : 'false');",
             setter, 'aria-expanded 没有随 .open 同步翻转')
 
-    def test_opening_moves_focus_to_the_first_option(self):
+    def test_opening_moves_focus_to_the_current_option(self):
+        """打开后焦点落在**当前语言**项上（v1.10.48 反转旧契约）。
+
+        旧行为固定聚焦选项列表的第一个；对 /fr/ 的访客来说键盘要先跳过
+        五个无关条目才到当前语言，方向也反了（列表按 LANGUAGES 排序）。
+        现在优先 `.lang-switch-option.active`，取不到再回退首个 —— 两个
+        分支都要在脚本里，否则没有 active 标记的页面会没有任何焦点转移。
+        """
         opener = _js_block(self._html(), 'function openLangMenu(')
-        self.assertIn("querySelector('.lang-switch-option')", opener)
-        self.assertIn('first.focus()', opener,
-                      '打开语言菜单后焦点仍留在按钮上（未移到首个选项）')
+        self.assertIn("querySelector('.lang-switch-option.active')", opener,
+                      '打开语言菜单时没有优先聚焦当前语言项')
+        fallback_index = opener.index("querySelector('.lang-switch-option')")
+        self.assertLess(
+            opener.index("querySelector('.lang-switch-option.active')"),
+            fallback_index,
+            'active 分支必须在前 —— 写成 `first || active` 等于没改')
+        self.assertIn('current.focus()', opener,
+                      '打开语言菜单后焦点仍留在按钮上（未移到选项上）')
 
     def test_escape_closes_the_menu_and_returns_focus_to_the_button(self):
         handler = _js_block(self._html(), "langMenu.addEventListener('keydown'")

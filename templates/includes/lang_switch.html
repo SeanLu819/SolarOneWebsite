@@ -11,9 +11,10 @@ variant="panel"  mobile drawer: adds `.panel-action`.
 A11y (2026-12-15): the trigger is a disclosure button — `aria-haspopup` +
 `aria-expanded` + `aria-controls` pointing at its own menu id (ids must stay
 unique, both instances render on every page). base.html keeps `aria-expanded`
-in sync with `.open`, moves focus to the first option on open, and returns
-focus to the button on Escape. `aria-label` goes through gettext in BOTH
-variants (the desktop string used to be hardcoded English).
+in sync with `.open`, moves focus to the *current* option on open (falling back
+to the first), and returns focus to the button on Escape. `aria-label` goes
+through gettext in BOTH variants (the desktop string used to be hardcoded
+English).
 
 The option list is driven by LANGUAGES, so a locale added in settings appears in
 both switchers automatically.

@@ -511,8 +511,11 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   }
   function openLangMenu(langSwitch) {
     setLangMenuState(langSwitch, true);
-    var first = langSwitch.querySelector('.lang-switch-option');
-    if (first) first.focus();
+    // Start on the current language so a keyboard user lands where they are,
+    // not on the first entry of every list; fall back to the first option.
+    var current = langSwitch.querySelector('.lang-switch-option.active')
+      || langSwitch.querySelector('.lang-switch-option');
+    if (current) current.focus();
   }
   langSwitches.forEach(function(langSwitch) {
     var langBtn = langSwitch.querySelector('.lang-switch-btn');
@@ -696,9 +699,33 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   // Escape stores the same state as "Reject" instead of silently hiding the
   // banner: a dismissed banner must not pop up again on the next page, and
   // dismissing is never consent.
+  //
+  // v1.10.48: aria-modal alone only *claims* the page behind is unavailable —
+  // Tab still walked the whole document. Mirror the mobile drawer (see
+  // setBackgroundInert above): every sibling of the banner goes inert while it
+  // is open and is released on close, so "modal" is enforced, not asserted.
+  var inertedEls = [];
+  function setBannerBackgroundInert(state) {
+    var kids = document.body.children;
+    if (state) {
+      for (var i = 0; i < kids.length; i++) {
+        var el = kids[i];
+        if (el === banner) continue;
+        el.setAttribute('inert', '');
+        inertedEls.push(el);
+      }
+      return;
+    }
+    for (var j = 0; j < inertedEls.length; j++) {
+      inertedEls[j].removeAttribute('inert');
+    }
+    inertedEls = [];
+  }
+
   var previouslyFocused = document.activeElement;
   var dismissed = false;
   banner.style.display = 'block';
+  setBannerBackgroundInert(true);
   banner.focus();
 
   function finish(value) {
@@ -706,6 +733,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
     dismissed = true;
     localStorage.setItem('cookie_consent', value, {expires: 365});
     banner.style.display = 'none';
+    setBannerBackgroundInert(false);
     document.cookie = 'cookie_consent_accepted=' + value + ';path=/;max-age=31536000;SameSite=Lax';
     if (previouslyFocused && previouslyFocused !== document.body &&
         typeof previouslyFocused.focus === 'function') {

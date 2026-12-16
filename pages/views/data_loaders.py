@@ -32,7 +32,13 @@ def _get_products_from_db(lang, active_category='', active_series=''):
     if cached is not None:
         return cached
     try:
-        products_list = Product.objects.filter(parent__isnull=True, is_active=True)
+        # ``prefetch_related('images')``: _enrich_product() builds ``product.gallery``
+        # from ``product.images.all()``, which without the prefetch is one query per
+        # card (24 products ≈ 24 extra round-trips on every /products/ request).
+        products_list = (
+            Product.objects.filter(parent__isnull=True, is_active=True)
+            .prefetch_related('images')
+        )
         if active_category:
             products_list = products_list.filter(category__in=_product_category_filter(active_category))
         if active_series:
@@ -140,7 +146,9 @@ def _get_projects_from_db(lang, active_venue_type='', active_sport_type=''):
     if cached is not None:
         return cached
     try:
-        projects_list = Project.objects.all()
+        # Same N+1 as the product list: _enrich_project() reads ``images.all()``
+        # for the gallery (and the detail loader already prefetches).
+        projects_list = Project.objects.all().prefetch_related('images')
         if active_venue_type:
             projects_list = projects_list.filter(venue_type=active_venue_type)
         sports = _sport_filter_values(active_sport_type)

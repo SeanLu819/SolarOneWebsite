@@ -20,15 +20,21 @@ hero 首图。回退文件名必须与实际磁盘文件**逐字符一致**—�
      永远不生效（``ClearStaticCachesOnAdminSaveTests``）；
   4. ``_list_static_dir()`` 的 ``STATIC_ROOT`` 回退必须同样过一遍陈旧快照减法，
      与 ``_build_static_file_set()`` 对齐（``GalleryFallbackGhostTests``）。
+
+2026-12-16 v1.10.48 追加第 5 条：``/media/`` 是**开发期**路由
+（``MediaRouteDebugOnlyTests``）。
 """
+import importlib
 import os
 import re
 import tempfile
 
+from contextlib import contextmanager
 from pathlib import Path
 
 from django.conf import settings
 from django.test import SimpleTestCase, TestCase, override_settings
+from django.urls import clear_url_caches
 
 _PAGES = Path(__file__).resolve().parent
 _COMMON = _PAGES / 'views' / 'common.py'
@@ -764,3 +770,64 @@ class HeroDeferredSlideLoadingTests(TestCase):
     def test_hidden_inactive_slides_cannot_flash_alt_text(self):
         self.assertIn('.hero-slide:not(.active)', self.css,
                       '缺 visibility 兜底，未加载帧可能露出 alt 文本')
+
+
+@contextmanager
+def _urlconf(debug):
+    """在指定 ``DEBUG`` 下重新导入 ``solarone.urls``，退出时恢复。
+
+    ``urlpatterns`` 在模块导入时就定稿了，而 Django 测试跑在 ``DEBUG=False``
+    下 —— 不重载就永远看不到开发期的 ``/media/`` 路由（反之测试跑完也会把
+    DEBUG 态留在进程里，污染后续用例）。``clear_url_caches()`` 负责让
+    ``resolve()`` / 测试客户端重新读这份新 urlconf。
+    """
+    import solarone.urls as urls
+
+    try:
+        with override_settings(DEBUG=debug):
+            importlib.reload(urls)
+            clear_url_caches()
+            yield urls
+    finally:
+        importlib.reload(urls)
+        clear_url_caches()
+
+
+class MediaRouteDebugOnlyTests(TestCase):
+    """``/media/`` 只在 DEBUG 下注册（v1.10.48）。
+
+    生产 ``MEDIA_ROOT = <BASE_DIR>/static/media``，而 ``vercel.json`` 把
+    ``static/**`` 排除出函数包 —— 这条路由线上永远 404，却要为每个未命中的
+    URL 走一遍解析，还会让「静态文件漏提交」看起来像「Django 会兜住」。
+    """
+
+    def test_production_never_resolves_media_through_django(self):
+        from django.urls import Resolver404, resolve
+
+        with _urlconf(debug=False):
+            with self.assertRaises(Resolver404):
+                resolve('/media/images/products/m-series/probe.webp')
+
+    def test_development_still_serves_uploaded_media(self):
+        from django.urls import resolve
+        from django.views.static import serve
+
+        # 重载必须发生在 MEDIA_ROOT 覆盖之内：document_root 是导入时烘焙的。
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, 'probe.txt').write_text('probe', encoding='utf-8')
+            with override_settings(MEDIA_ROOT=tmp):
+                with _urlconf(debug=True):
+                    self.assertIs(
+                        resolve('/media/probe.txt').func, serve,
+                        '开发期 /media/ 不再由 django.views.static.serve 提供')
+                    resp = self.client.get('/media/probe.txt',
+                                           HTTP_HOST='localhost')
+                    self.assertEqual(
+                        resp.status_code, 200,
+                        '本地 DEBUG 下上传的图片必须仍能打开（否则 runserver 看不到新图）')
+                    # 读完并关闭：FileResponse 在 Windows 上会占着文件句柄，
+                    # 不消费流的话 TemporaryDirectory 清理会抛 WinError 32。
+                    body = b''.join(resp.streaming_content)
+                    resp.close()
+                    self.assertEqual(body, b'probe')
+

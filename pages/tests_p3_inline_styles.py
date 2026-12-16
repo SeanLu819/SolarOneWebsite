@@ -12,7 +12,10 @@ Four unrelated-but-same-batch fixes, each with its own contract:
        it would happily accept a new breakpoint written in a template).
 2. **Cookie banner a11y.** ``#cookie-banner`` is ``role="dialog"``; it also
    needs ``aria-modal``, focus moved into the banner on open, focus returned on
-   close, and Escape to close it.
+   close, and Escape to close it. v1.10.48: ``aria-modal`` also has to be
+   *enforced* — the rest of the page goes ``inert`` while the banner is open
+   (same treatment the mobile drawer already had), otherwise Tab walks straight
+   out of a "modal" dialog.
 3. **Error pages.** The 404/500 body links home with ``{% url 'home' %}`` so the
    link follows the active language prefix (English has no ``/en/``).
 4. **fonts.css header.** The comment states how many ``@font-face`` blocks the
@@ -116,9 +119,11 @@ class CookieBannerA11yTests(SimpleTestCase):
             '横幅要能接收程序化焦点（tabindex="-1"）')
 
     def test_focus_is_moved_into_the_banner_on_open(self):
+        # v1.10.48: 打开序列插入了一步「背景 inert」，焦点仍在之后进入 —— 顺序
+        # 由 test_background_goes_inert_while_the_banner_is_open 单独钉住。
         self.assertRegex(
             self.src,
-            r"banner\.style\.display = 'block';\s*\n\s*banner\.focus\(\);",
+            r"banner\.style\.display = 'block';\s*\n\s*setBannerBackgroundInert\(true\);\s*\n\s*banner\.focus\(\);",
             '打开横幅时必须把焦点移入（否则键盘用户仍在页面背后）')
 
     def test_focus_returns_to_the_previously_focused_element(self):
@@ -128,6 +133,33 @@ class CookieBannerA11yTests(SimpleTestCase):
             self.src,
             r'previouslyFocused\.focus\(\)',
             '关闭后必须把焦点归还给原来的元素')
+
+    def test_background_goes_inert_while_the_banner_is_open(self):
+        """aria-modal 必须真的生效：打开时背景 inert，关闭时解除。
+
+        只标 aria-modal 不标 inert 时，Tab 仍会走到横幅背后的整页内容
+        （移动面板 N-17 早已这样处理，cookie 横幅是漏掉的那一半）。
+        """
+        cookie_js = self.src.split("var banner = document.getElementById('cookie-banner')",
+                                   1)[1]
+        self.assertIn("setAttribute('inert'", cookie_js,
+                      'cookie 横幅打开时没有把背景置为 inert')
+        self.assertIn("removeAttribute('inert'", cookie_js,
+                      '关闭横幅后没有解除背景的 inert（整页会永久不可交互）')
+        # 横幅自己不能被 inert，否则接受/拒绝按钮点不到
+        self.assertRegex(
+            cookie_js, r'if \(el === banner\) continue;',
+            'inert 循环必须跳过横幅自身，否则横幅内的按钮全部失效')
+        # 打开路径：先设 inert 再把焦点移入
+        open_block = cookie_js.split("banner.style.display = 'block';", 1)[1]
+        self.assertLess(
+            open_block.index('setBannerBackgroundInert(true)'),
+            open_block.index('banner.focus()'),
+            '先移焦点再置 inert 会让焦点落在刚被 inert 的元素上')
+        # 关闭路径：finish() 里解除
+        finish_block = cookie_js.split('function finish(value)', 1)[1].split('document.getElementById', 1)[0]
+        self.assertIn('setBannerBackgroundInert(false)', finish_block,
+                      'finish() 没有解除 inert，接受/拒绝后页面仍不可交互')
 
     def test_escape_closes_the_banner_without_granting_consent(self):
         # Scope to the cookie-banner script: base.html has an earlier Escape
