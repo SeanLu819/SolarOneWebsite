@@ -8,8 +8,60 @@ from django.http import HttpResponse, HttpResponsePermanentRedirect
 from pages.ip import get_client_ip
 
 
+# ============ PERMISSIONS-POLICY & CROSS-ORIGIN-RESOURCE-POLICY (2026-12-16) ============
+# Django has a SECURE_* setting for nearly every response security header but
+# none for these two, so they are emitted by the same middleware that already
+# owns the CSP header — one place owns "static security headers on every app
+# response". Deliberately NOT a vercel.json `headers` block: that can only match
+# paths, would not see per-request state (admin vs public CSP), and would drift
+# away from the CSP/COOP/XFO set Django emits.
+#
+# Every directive is an empty allowlist `()`, i.e. the capability is disabled
+# for this document *and* for frames it embeds. Verified unused before
+# disabling (grep over templates/ + static/): no <video>, <audio> or <iframe>;
+# no navigator.geolocation / getUserMedia / PaymentRequest / navigator.usb.
+# `fullscreen=()` is safe because nothing calls Element.requestFullscreen()
+# (browser F11 is not the Fullscreen API). `autoplay=()` governs
+# HTMLMediaElement playback only — the `.hero-autoplay-toggle` /
+# `.ps-autoplay-toggle` controls are plain JS timers over <img> slides and are
+# unaffected. `interest-cohort` is the (deprecated) FLoC/Topics opt-out that
+# still ships in older Chrome; `browsing-topics` is the name Chrome 115+
+# actually honours, so both are listed — they line up with the Consent Mode v2
+# default-deny already emitted in base.html.
+PERMISSIONS_POLICY = (
+    'autoplay=(), '
+    'browsing-topics=(), '
+    'camera=(), '
+    'fullscreen=(), '
+    'geolocation=(), '
+    'interest-cohort=(), '
+    'microphone=(), '
+    'payment=(), '
+    'usb=()'
+)
+
+#: `same-origin`, not `cross-origin`: CORP isolates *this response* for no-cors
+#: consumers. `cross-origin` would let any third-party page pull this document in
+#: as a subresource (<embed>, <object>, <img src="/contact/">) and inspect bytes
+#: we already refuse to frame (X-Frame-Options: DENY / frame-ancestors 'none');
+#: nothing here is meant to be fetched cross-origin, so `same-origin` is the
+#: strictly tighter of the two.
+#:
+#: SEO / social previews are unaffected: Googlebot and the OG/Twitter fetchers
+#: request the page and the og:image URL as *top-level* navigations, and CORP is
+#: only enforced for subresource loads. Static assets under /static/ never carry
+#: this header at all — Vercel serves them straight out of public/ without
+#: touching the Django process — so their one-year immutable rule and any
+#: external image hotlinking keep working exactly as before.
+CROSS_ORIGIN_RESOURCE_POLICY = 'same-origin'
+
+
 class ContentSecurityPolicyMiddleware:
     """Emit a per-request Content-Security-Policy header (v1.5.9, E1; nonce v1.6.2).
+
+    Since 2026-12-16 it also emits ``Permissions-Policy`` and
+    ``Cross-Origin-Resource-Policy`` (module constants above) — see
+    ``docs/security-response-headers-decision-2026-12-16.md`` for the why.
 
     A cryptographic nonce is generated for every request and injected into both
     the CSP header (``script-src 'nonce-<n>'``) and the templates via
@@ -49,12 +101,20 @@ class ContentSecurityPolicyMiddleware:
         nonce = secrets.token_urlsafe(16)
         request.csp_nonce = nonce
         response = self.get_response(request)
-        if 'Content-Security-Policy' in response:
-            return response
-        if request.path.startswith('/admin/'):
-            response['Content-Security-Policy'] = self._ADMIN_POLICY
-        elif self._policy:
-            response['Content-Security-Policy'] = self._policy.replace('__NONCE__', nonce)
+        if 'Content-Security-Policy' not in response:
+            if request.path.startswith('/admin/'):
+                response['Content-Security-Policy'] = self._ADMIN_POLICY
+            elif self._policy:
+                response['Content-Security-Policy'] = self._policy.replace(
+                    '__NONCE__', nonce)
+        # Independent of the CSP branch above: a view that set its own policy
+        # must still end up with a Permissions-Policy / CORP. Both respect an
+        # upstream value, so a view or a future middleware can override them
+        # without touching this code.
+        if 'Permissions-Policy' not in response:
+            response['Permissions-Policy'] = PERMISSIONS_POLICY
+        if 'Cross-Origin-Resource-Policy' not in response:
+            response['Cross-Origin-Resource-Policy'] = CROSS_ORIGIN_RESOURCE_POLICY
         return response
 
 
