@@ -435,6 +435,126 @@ class WattageConsistencyTests(TestCase):
         )
 
 
+def _lumens(text):
+    """Numeric lumen figure at the head of ``text``, or ``None``.
+
+    Two conventions live in the seed and both must parse:
+
+    * ``specs``: ``32500+lm`` / ``40K+ lm`` / ``10k+lm`` (a rounded floor,
+      sometimes written with a ``K`` multiplier), and
+    * ``energy_data``: ``>31,200lm`` / ``62,400lm Typ.`` / ``10,000lm``
+      (a measured/typical value, thousands-separated).
+    """
+    match = re.match(r'\s*[><>=]*\s*(\d[\d,]*(?:\.\d+)?)\s*([kK])?', str(text or ''))
+    if not match:
+        return None
+    value = float(match.group(1).replace(',', ''))
+    if match.group(2):
+        value *= 1000
+    return value
+
+
+class LumenOutputConsistencyTests(TestCase):
+    """``specs[Output]`` and ``energy_data[Lumen Output]`` must agree.
+
+    Background (2026-12-16): ``rt410-series`` advertised ``32500+lm`` in the
+    hero spec strip while its own energy table said ``>31,200lm``. Both
+    blocks render on the same product page, so one page carried two lumen
+    figures and the lower one contradicted the ``+`` floor printed above it.
+    Business decision: 32,500+ lm is the correct figure; the energy table was
+    rewritten to ``>32,500lm``, following the ``>`` + thousands-separator
+    convention the other RT fixtures already use.
+
+    The generic rule is deliberately one-directional: the energy table may
+    quote a *typical* value **above** the rounded marketing floor (the FL
+    series does exactly that — ``60K+ lm`` against ``62,400lm Typ.``), but it
+    must never quote **less** than the floor the spec strip promises.
+    """
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.seed_products = {
+            p['slug']: p for p in _load_seed().get('products', [])
+        }
+
+    @staticmethod
+    def _pair(item):
+        """``(specs[Output], energy_data[Lumen Output])`` as raw strings."""
+        spec_raw = ''
+        for row in item.get('specs') or []:
+            if isinstance(row, dict) and row.get('label') == 'Output':
+                spec_raw = row.get('value') or ''
+                break
+        energy_raw = ''
+        for row in item.get('energy_data') or []:
+            if isinstance(row, dict) and row.get('label') == 'Lumen Output':
+                energy_raw = row.get('value') or ''
+                break
+        return spec_raw, energy_raw
+
+    def test_energy_table_never_claims_less_than_the_spec_strip(self):
+        offenders = []
+        checked = 0
+        for slug, item in sorted(self.seed_products.items()):
+            spec_raw, energy_raw = self._pair(item)
+            spec_lm, energy_lm = _lumens(spec_raw), _lumens(energy_raw)
+            if spec_lm is None or energy_lm is None:
+                continue
+            checked += 1
+            if energy_lm < spec_lm:
+                offenders.append((slug, spec_raw, energy_raw))
+        self.assertGreaterEqual(
+            checked, 7,
+            'the lumen cross-check went vacuous (%d products carry both an '
+            '"Output" spec and a "Lumen Output" energy row)' % checked,
+        )
+        self.assertEqual(
+            offenders, [],
+            'the energy table quotes fewer lumens than the spec strip promises '
+            'on the same page (RT410 regression): %r' % (offenders,),
+        )
+
+    def test_rt410_lumen_values_are_the_decided_pair(self):
+        """Pin the agreed wording, not just the numeric relation.
+
+        A revert to ``>31,200lm`` would still be < the floor, so the generic
+        rule catches it — but a typo such as ``>3,250lm`` or a unit swap
+        (``32500 lx``) would slip through a numeric-only comparison.
+        """
+        rt410 = self.seed_products.get('rt410-series')
+        self.assertIsNotNone(rt410, 'rt410-series disappeared from the seed')
+        spec_raw, energy_raw = self._pair(rt410)
+        self.assertEqual(spec_raw, '32500+lm')
+        self.assertEqual(energy_raw, '>32,500lm')
+
+    def test_db_path_lumen_matches_seed_path(self):
+        """DB and seed must agree, or local and production show two numbers.
+
+        Compares numerically: the two paths store the same strings, but a
+        formatting-only difference is not the defect this guard is for.
+        """
+        drift = []
+        for slug, item in sorted(self.seed_products.items()):
+            row = Product.objects.filter(slug=slug).first()
+            if row is None:
+                continue
+            seed_spec, seed_energy = self._pair(item)
+            db_spec = next((
+                r.get('value') for r in (row.specs or [])
+                if isinstance(r, dict) and r.get('label') == 'Output'), '')
+            db_energy = next((
+                r.get('value') for r in (row.energy_data or [])
+                if isinstance(r, dict) and r.get('label') == 'Lumen Output'), '')
+            if (_lumens(seed_spec) != _lumens(db_spec)
+                    or _lumens(seed_energy) != _lumens(db_energy)):
+                drift.append((slug, seed_spec, db_spec, seed_energy, db_energy))
+        self.assertEqual(
+            drift, [],
+            'DB and seed lumen values drifted — seed_sync would silently '
+            'overwrite one side: %r' % (drift,),
+        )
+
+
 class BeamAngleImageIntegrityTests(TestCase):
     """P0-E — the photometric chart must belong to the product that shows it.
 
