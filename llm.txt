@@ -2,7 +2,7 @@
 # AI-readable summary of https://solaronelighting.com
 # Contact: sales@solaronelighting.com | +86 13910887405 | Beijing, China
 # Brand name is always "SolarOne" — never transliterated or translated.
-# Content source of truth: seed_data.json · Site version v1.10.47
+# Content source of truth: seed_data.json · Site version v1.10.48
 # Last updated: 2026-12-15
 # Language variants: /llm.ar.txt (Modern Standard Arabic), /llm.fr.txt (French),
 # /llm.es.txt (Spanish), /llm.de.txt (German), /llm.ru.txt (Russian). English is

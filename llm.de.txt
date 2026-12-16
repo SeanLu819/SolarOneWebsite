@@ -2,7 +2,7 @@
 # Maschinenlesbare Zusammenfassung von https://solaronelighting.com
 # Kontakt: sales@solaronelighting.com | +86 13910887405 | Peking, China
 # Der Markenname lautet immer „SolarOne“ — nie transliteriert oder übersetzt.
-# Inhaltsquelle: seed_data.json · Website-Version v1.10.47
+# Inhaltsquelle: seed_data.json · Website-Version v1.10.48
 # Zuletzt aktualisiert: 2026-12-15
 # Sprachvarianten: /llm.ar.txt (Arabisch), /llm.fr.txt (Französisch),
 # /llm.es.txt (Spanisch), /llm.de.txt (Deutsch), /llm.ru.txt (Russisch).

@@ -2,7 +2,7 @@ name: CI
 
 # 触发：push 到 main 与任意 PR 都会跑。
 # 目的：用 GitHub Actions 把全量 Django 测试变成强制门禁 ——
-#       v1.10.47 实际值：1181 个用例，本机（Windows / sqlite）≈65–132 秒，
+#       v1.10.48 实际值：1269 个用例，本机（Windows / sqlite）≈41–48 秒，
 #       CI ubuntu 略慢（含建库与迁移）。
 #       杜绝「改了 CSS/模板没跑测试、问题只在真机暴露」的回归路径（v1.1.19 教训）。
 #       附 `pip audit` 做依赖漏洞扫描（advisory，不阻塞主流程）。

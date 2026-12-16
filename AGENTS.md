@@ -11,13 +11,13 @@
 | Python | `E:/Python/python3/python.exe`（Django 相关一律用它；Playwright 只在 `.venv`） |
 | 静态 | Whitenoise + `build.sh` 输出到 `public/static/`，由 Vercel 边缘 CDN 直供 |
 | 语言 | 六语种 en/fr/es/de/ru/ar（ar 为 RTL），`i18n_patterns`，**英文无 `/en/` 前缀** |
-| 版本 | `VERSION` 文件，当前 v1.10.47 |
+| 版本 | `VERSION` 文件，当前 v1.10.48 |
 
 常用命令：
 
 ```bash
 E:/Python/python3/python.exe manage.py check
-E:/Python/python3/python.exe manage.py test          # 全量 1181 用例
+E:/Python/python3/python.exe manage.py test          # 全量 1269 用例（本机≈41–48 秒）
 E:/Python/python3/python.exe scripts/dev_preview.py  # 本地预览 :8080，runserver --noreload
 E:/Python/python3/python.exe -m pages.seed_sync --json      # JSON → 构建产物（只读，见 §3）
 E:/Python/python3/python.exe -m pages.seed_sync --from-db   # DB → seed_data.json（显式导出）
@@ -91,8 +91,8 @@ E:/Python/python3/python.exe -m pages.seed_sync --from-db   # DB → seed_data.j
 
 ## 6. 测试约定
 
-- `pages/tests.py`（6935 行 / 359 个 test 方法）+ 58 个 `tests_*.py` 模块；
-  改动必须配守卫用例。全量 1211 用例（1 skipped）。`tests_qa_bgroup` 的 `bash -n`
+- `pages/tests.py`（7034 行 / 361 个 test 方法）+ 65 个 `tests_*.py` 模块；
+  改动必须配守卫用例。全量 1269 用例（1 skipped，本机≈41–48 秒）。`tests_qa_bgroup` 的 `bash -n`
   守卫带 `skipUnless`：Windows 本机没有 bash 时**跳过**（计入 skipped），只有
   Linux/CI 才真正执行 —— 看到 skipped 不是失败，别当缺陷修。
 - admin 测试 Client 需先 `setup_test_environment()`；打页面要带 `HTTP_HOST='localhost'`
@@ -104,7 +104,7 @@ E:/Python/python3/python.exe -m pages.seed_sync --from-db   # DB → seed_data.j
 - 断点白名单（N-31 守卫，含模板内联 `@media`）：max-width ∈ {767,1024,1199}，
   min-width ∈ {768,1025,1200}。平板导航阈值是 1024/1025。
 
-## 7. 已知缺口状态（v1.10.47）
+## 7. 已知缺口状态（v1.10.48）
 
 - ✅ **联系表单**（2026-09-27 已闭环）：`api/index.py` 冷启动 `_ensure_runtime_schema()`
   建表 + Gmail **应用专用密码**（不是账号密码，开了 2FA 才能生成 16 位）。

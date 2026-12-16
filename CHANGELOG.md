@@ -4,6 +4,72 @@ All notable changes to this project will be documented in this file.
 
 v1.10.x 系列保留全文；更早版本按年份归档到 `docs/changelog/`，见文末索引。
 
+## v1.10.48 - 2026-12-16
+
+### feat: contrast pass, language-menu ARIA, no-JS nav, modal cookie banner
+### and the media/prefetch close-out
+
+Three batches under one version: `ba7a438` (UI/a11y), `e313039` (repo
+hygiene) and this session's close-out. No content or design change.
+
+* **Contrast (`ba7a438`).** `--accent` as body text on `--bg` measures
+  3.05:1, below AA. The eight body/small-text uses now go through
+  `--accent-text`; the four hover states that *lightened* the accent
+  (`.btn-primary:hover`, the detail-page primary button, the contact submit)
+  now darken to `--accent-deep` (white text ≈8:1) instead of the 4.13:1
+  hover, and the light theme's footer brand name uses accent +40% white
+  (5.8:1). The dead `--accent-hover` token is gone from base.css and from
+  the inline critical CSS. Guard: `tests_contrast_accent.py`.
+* **Language menu ARIA (`ba7a438`).** Both triggers are disclosures
+  (`aria-haspopup` / `aria-expanded` / `aria-controls` with per-instance
+  ids), `aria-expanded` follows `.open`, Escape closes the menu and returns
+  focus to the button without also closing the mobile drawer, and the
+  desktop `aria-label` goes through gettext. Guard:
+  `tests_a11y_lang_nav.py`.
+* **No-JS mobile navigation (`ba7a438`).** Under 1024px the nav was
+  JS-only, so disabling JS left the site with no navigation at all;
+  `html:not(.js)` now turns the same links into a wrapping second row and
+  hides the inert hamburger (behaviour with JS is pixel-identical).
+* **Carousel thumb labels (`ba7a438`).** `forloop.counter` inside
+  `{% blocktrans %}` produced the malformed msgid "View image
+  %(forloop.counter)s"; all three templates bind it with
+  `{% blocktrans with counter=… %}`, and the six catalogs drop the old
+  msgid. Guard: `tests_carousel_thumb_aria.py`.
+* **Orphan `.po` entries pruned (`e313039`).** msgids with no template or
+  Python reference left were removed (ar/de/es/fr/ru 48 each, en 42), order
+  and CRLF preserved, `.mo` recompiled with polib — the catalog diff is
+  exactly the removed entries. The changelog history moved to
+  `docs/changelog/CHANGELOG-2026.md` (this file keeps the full v1.10.x
+  series), and four root-level audits were archived under `docs/archive/`.
+* **Language menu opens on the current language.** `openLangMenu()` used
+  to focus the *first* option, so a `/fr/` visitor tabbed through five
+  unrelated entries to reach their own; it now focuses
+  `.lang-switch-option.active` and only falls back to the first option. The
+  old "focus the first option" contract was rewritten, not deleted.
+* **Cookie banner is really modal.** It already carried `aria-modal`, but
+  Tab still walked the page behind it. Every sibling of the banner now goes
+  `inert` while it is open and is released on accept/reject/Escape — the
+  same treatment the mobile drawer (N-17) already had. The banner itself is
+  skipped, focus still enters it after the background is inert, and the
+  pre-existing focus guard was updated to the new open sequence.
+* **`/media/` is a development-only route.** `solarone/urls.py` registered
+  `django.views.static.serve` for `/media/` unconditionally, but production
+  serves `MEDIA_ROOT = static/media` through the CDN and `vercel.json`
+  excludes `static/**` from the function bundle — the route could never
+  serve a file there, it only added a `serve()` pattern to every
+  resolution walk. It is now registered only under `DEBUG`, with a guard
+  for both directions (404 without DEBUG, 200 with a real file locally).
+* **List pages prefetch their galleries.** `_enrich_product()` /
+  `_enrich_project()` read `images.all()` per card, so `/products/` ran
+  ~49 SQL statements for 24 products (24 of them image lookups). Both list
+  loaders now `prefetch_related('images')` (detail loaders already did),
+  and `ProductListQueryCountTests` pins the loader at 2 queries and the
+  whole page at a constant count as the catalogue grows — the anti-N+1
+  invariant, not a magic number.
+* **Metadata caught up.** Test counts, line counts and module counts in
+  `AGENTS.md` (two entries contradicted each other) and the CI header now
+  quote measured values.
+
 ## v1.10.47 - 2026-12-14
 
 ### perf: fonts as one variable face per subset, image dimensions, source
