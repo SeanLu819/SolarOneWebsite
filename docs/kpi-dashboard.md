@@ -1,8 +1,8 @@
 ---
 doc_id: kpi-dashboard
 title: SolarOne 转化与流量 KPI 看板定义（B0 / D5）
-version: 1.0.0
-last_updated: 2026-09-28
+version: 1.0.1
+last_updated: 2026-12-17
 owner: Sean Lu
 related:
   - path: docs/seo-growth-plan.md
@@ -56,7 +56,10 @@ SEO 把「展现 → 点击 → 落地页」做起来，转化层把「落地页
 
 1. **GA4**：管理 → 事件 → 确认 4 个事件出现在「事件」列表（实时报告可即时验证）。
 2. **探索/报表**：用「事件名称」+「着陆页」+「国家」做自由组合，保存为「询盘来源」报表。
-3. **GSC**：效果 → 查询，每周导出有展现词 → 回填 `docs/keyword-inventory.csv`（B1/B6）。
+3. **GSC**：效果 → 查询，每周导出有展现词 → 回填 `docs/keyword-inventory.csv` 的 GSC 四列
+   （`impressions`/`clicks`/`ctr`/`avg_position`，B1/B6）。`volume`/`kd` 与 `calibrated_date`
+   **不由 GSC 更新**：`volume`/`kd` 是 SEMrush US 模型估算（数据日期 2026-09-29，未复测），
+   `calibrated_date` 记的就是这个数据日期，口径见 `docs/keyword-inventory.md`。
 4. **告警**：`generate_lead` 连续 7 天为 0 → 检查表单/邮件通知（J4）。
 
 ## 6. 当前状态（2026-09-28）

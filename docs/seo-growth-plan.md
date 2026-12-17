@@ -3,7 +3,7 @@ doc_id: seo-growth-plan
 title: SolarOne 增长方案 — 测速 / 关键词 / 内容 / 数据闭环（含测试方案与里程碑）
 version: 1.0.0
 status: approved（B0/B1 已完成；B3 进行中：per-page SEO 字段 + 品类词映射 + title/description 公式 + 唯一化守卫已落地；P2 图片外置已出方案并暂缓）
-last_updated: 2026-09-28
+last_updated: 2026-12-17
 owner: Sean Lu
 related:
   - path: docs/seo-optimization-handbook.md
@@ -29,7 +29,7 @@ related:
 | 项 | 决定 | 影响 |
 |---|---|---|
 | 分析工具状态 | 用户不确定 → **已线上实测确认：GA4 与 GSC 均未配置**（详见 §1） | D1 成为第一优先 |
-| 关键词数据源 | **GSC + 免费工具**（Keyword Planner / Bing Webmaster） | 不采购付费 API；volume/KD 一律工具导出校准，**方案内不编造数字** |
+| 关键词数据源 | 以 **GSC + 免费工具**（Keyword Planner / Bing Webmaster）为主；现有 volume/KD 只有 **2026-09-30 一次性 SEMrush US 采样**（6 个词，数据日期 2026-09-29，**第三方模型估算、非 Google 官方口径**，此后未复测） | 不采购付费 API；volume/KD 一律工具导出取数，**方案内不编造数字**；口径与时效见 `docs/keyword-inventory.md` |
 | 图片多尺寸变体 | **后置，需人工配合**（部分原图分辨率不足，降档需人工判断） | A6 从关键路径移出，排到 B8；性能先靠 CSS/字体/懒加载拿收益 |
 | 五语翻译范围 | **全 24 个产品页** | E1 工作量放大到 L，排到 B5（英文定稿后） |
 
@@ -107,7 +107,7 @@ related:
 
 | ID | 任务 | 证据 / 位置 | E | R | S | W | 依赖 | 批次 | 验收 |
 |---|---|---|---|---|---|---|---|---|---|
-| B1 | 建关键词总表 `docs/keyword-inventory.csv`（词/语言/意图/层级/目标URL/展现/点击/校准日期） | 新增 | H | H | L | M | D2 | B3 | 表建立并周度回填 |
+| B1 | 建关键词总表 `docs/keyword-inventory.csv`（12 列：词/语言/意图/层级/目标URL + GSC 展现·点击·CTR·平均排名 + volume·KD + `calibrated_date` 数据日期；列定义见 `docs/keyword-inventory.md`） | 新增 | H | H | L | M | D2 | B3 | 表建立并周度回填 |
 | B2 | **新增 per-page SEO 字段** `Product.seo_title/seo_description`（Project 同）+ 接入 `translations` 第三套机制 | `models.py:481-482`（现仅 SiteConfig 全局字段） | **H** | **H** | M | M | — | B3 | 迁移 + seed 同步 + 守卫 |
 | B3 | `CATEGORY_KEYWORD` Python 常量映射 + slug 级覆盖表（**禁模板拼**；品类词走 translations，`{% trans %}` 只吃字面量） | 新增于 `pages/views/views_products.py` | H | H | L | M | B2 | B3 | 单元测试覆盖 24 slug |
 | B4 | title 公式：`{品类词} {型号} — {关键参数} \| SolarOne` | `product_detail.html:6`、`product_overview.html:6`、`project_detail.html:6` | H | H | L | M | B2/B3 | B3 | 24 页 title 含品类词 |
@@ -141,7 +141,7 @@ related:
 | D3 | **4 个转化事件**：`generate_lead`（表单成功）/ `contact_click`（WA·mailto·tel）/ `pdf_download` / `quote_view`；**gtag 未定义时安全降级** | `views_contact.py:93/116/128` 成功分支；`base.html:43` | **H** | **H** | L | M | D1 | B0 | GA4 实时报告可见 |
 | D4 | GA4 **Consent Mode v2** 与现有 cookie banner 联动（GDPR；欧盟流量否则数据缺失） | `base.html:520-564` | M | M | M | M | D1 | B0 | 未同意前不写 cookie |
 | D5 | KPI 看板定义：询盘数 / 来源落地页 / 国家 / 词 | — | M | H | L | S | D3 | B0 | 看板可用 |
-| D6 | 周度 GSC 关键词导出 → 回填 `keyword-inventory.csv` | — | M | H | L | S | B1 | 持续 | 每周一次 |
+| D6 | 周度 GSC 关键词导出 → 回填 `keyword-inventory.csv` 的 GSC 四列（展现/点击/CTR/平均排名；`volume`/`kd`/`calibrated_date` 不由 GSC 更新） | — | M | H | L | S | B1 | 持续 | 每周一次 |
 
 ### E — 国际化 SEO（补充）
 
@@ -309,7 +309,7 @@ related:
 | 频率 | 动作 | 指标 |
 |---|---|---|
 | 每次部署 | L1 单测 + L2 冒烟 | 0 failures |
-| 每周 | GSC 查询词导出 → 回填 `keyword-inventory.csv` | 有展现词数、Top-10 词数、CTR |
+| 每周 | GSC 查询词导出 → 回填 `keyword-inventory.csv` 的 GSC 四列（不动 volume/KD） | 有展现词数、Top-10 词数、CTR |
 | 每周 | GA4 看板 | `generate_lead` 数、来源页、国家 |
 | 每月 | PSI 全量回归 | LCP / CLS / INP |
 | 每月 | AI 引用监测（G3）+ 外链盘点 | 被引用次数、外链数 |
@@ -380,6 +380,16 @@ related:
 
 ## 变更记录
 
+### v1.0.12 (2026-12-17, 词库口径固化 — 只改文档)
+- 新增 `docs/keyword-inventory.md`：记录 volume/KD 的来源（SEMrush、市场 US、数据日期 2026-09-29、
+  2026-09-30 一次性写入、此后**未复测**）、口径（第三方模型估算，非 Google 官方）、
+  `calibrated_date` 表示数据日期而非复测日期，以及 GSC 四列只由 GSC 回填的规则。
+- `docs/keyword-inventory.csv` **未改动**（38 行数据、6 个词的数值原样）：不在表头插注释行，
+  否则 `csv.DictReader` / pandas 会把注释当成一条数据记录。
+- 同步校正本文件 §0 数据源行、B1 列清单、D6 与 §9 的周度回填表述，以及 v1.0.2 / v1.0.4
+  变更记录里的旧措辞（「待 GSC 校准」「SEMrush 实测词」与实际口径不符）。
+- 无代码与测试改动。
+
 ### v1.0.11 (2026-09-30, B4 子步① — 手写 seo_description 覆盖通用公式)
 - **B4 子步①（meta 描述唯一化）**：24 个产品的英文 `seo_description` 全部手写，写入
   `translations['en']['seo_description']`（SEO 真源路径，`get_seo_override` 读取；top-level
@@ -434,7 +444,7 @@ related:
 - **B4（title 公式）**：`build_seo_title()` = `{品类词} {型号} — {关键参数} | SolarOne`；`model_number` 已含功率时不重复追加。
 - **B5（description 公式 + 唯一化）**：`build_seo_description()` 英文公式，嵌入唯一标识（型号/名称）保证 24 页互异、50–160 字符；非英文回退翻译 `description`（不退化成英文公式）。
 - **接入点**：`pages/views/enrich.py` 在 `_enrich_product`/`_enrich_project` 挂 `seo_title_t`/`seo_description_t`；模板 `product_detail`/`product_overview`/`project_detail` 改用这两个属性（保留 Not Found 分支）。
-- **B1（词库）**：新增 `docs/keyword-inventory.csv`（32 行：8 品类 + 24 产品 slug，量级/KD 留空待 GSC 校准）。
+- **B1（词库）**：新增 `docs/keyword-inventory.csv`（32 行：8 品类 + 24 产品 slug，量级/KD 留空待 GSC 校准）。（2026-12-17 注：GSC 不提供 volume/KD，这两列后由 SEMrush 采样补齐，口径见 `docs/keyword-inventory.md`）
 - **G2（llm.txt 版本）**：经核实 `VERSION` 文件与 `llm.txt` 均为 v1.8.1，**已自洽**，无需改（记忆里"实际 1.8.3"与文件不符，以文件为准，待用户确认是否 bump）。
 - **守卫**：新增 `pages/tests_seo_keywords.py`（11 用例：品类词覆盖、title 含品类词、非英文 localized keyword、description 唯一+长度、显式覆盖优先、非英文回退翻译、模板渲染端到端）；`scripts/e2e/smoke_online.py` 增加产品页 title 含品类词+`| SolarOne` 校验。
 - **测试**：全量 319/0 failures/3 errors（3 errors 为已知 `SidebarOrderedChangeList` 缺 `lookup_opts` 后台遗留，与 B3 无关）；`tests_seo_keywords` 11 全绿。
@@ -462,10 +472,12 @@ related:
   新增断言会假通过。已加 `setUpTestData()` 造 1 个 Product + 1 个 Project 作守卫物料。
 - **测试**：`JsonLdValidityTests` 12/12 绿；`pages` 全量 280/0 failures/3 errors（3 errors 均为已知
   `SidebarOrderedChangeList` 缺 `lookup_opts` 后台遗留）。
-- **B1 词库校准**：`docs/keyword-inventory.csv` 追加 6 行 SEMrush 实测词（US，2026-09-29）：
+- **B1 词库校准**：`docs/keyword-inventory.csv` 追加 6 行 SEMrush 采样词（US，数据日期 2026-09-29；
+  volume/KD 为**第三方模型估算**，非 Google 官方口径）：
   `stadium lights` 2900/KD18、`led stadium lights` 1000/KD6、`stadium light` 720/KD12、
   `tennis court lighting` 590/KD9、`football stadium lights` 480/KD14、`led sports lighting` 390/KD15。
-  `impressions/clicks/ctr/avg_position` 仍留空（GSC 无查询数据，站点未收录）。
+  `impressions/clicks/ctr/avg_position` 仍留空（GSC 无查询数据，站点未收录）；这四列只由 GSC 回填，
+  不牵动 `calibrated_date`（它记的是 volume/KD 的数据日期）。口径见 `docs/keyword-inventory.md`。
 - **GSC 冷启动事实**：过去 3 个月全站仅 3 次展示、0 点击、查询数表为空 → B3 效果当前**无法衡量**，
   需先「申请编入索引」+ 内链/外链，4 周后再导数据做改前/改后对比。
 - **工具选型结论**：SEMrush 属行业权威但非 Google 官方（volume/KD 为模型估算）；Google 官方替代为
