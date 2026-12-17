@@ -2463,3 +2463,28 @@ msgstr "Отправить данные объекта"
 #: templates/about.html
 msgid "Open the delivered project list"
 msgstr "Открыть список сданных проектов"
+
+#: templates/products.html
+msgid "UL and DLC by series"
+msgstr "UL и DLC по сериям"
+
+#: templates/products.html
+msgid "Only the series marked UL Listed · DLC Standard hold both listings. Every other series is not declared for UL or DLC — ask us for the compliance file for your project."
+msgstr "Оба статуса есть только у серий, отмеченных «UL Listed · DLC Standard». Для остальных серий UL и DLC не заявлены — запросите документы о соответствии для вашего проекта."
+
+#: templates/products.html
+msgid "Series"
+msgstr "Серия"
+
+#: templates/products.html
+msgid "UL / DLC status"
+msgstr "Статус UL / DLC"
+
+#: templates/products.html
+msgid "UL Listed · DLC Standard"
+msgstr "Сертифицировано UL · DLC Standard"
+
+#: templates/products.html
+msgid "Not declared"
+msgstr "Не заявлено"
+

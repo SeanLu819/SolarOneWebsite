@@ -2389,3 +2389,28 @@ msgstr "أرسل تفاصيل الموقع"
 #: templates/about.html
 msgid "Open the delivered project list"
 msgstr "افتح قائمة المشاريع المُسلَّمة"
+
+#: templates/products.html
+msgid "UL and DLC by series"
+msgstr "UL و DLC حسب السلسلة"
+
+#: templates/products.html
+msgid "Only the series marked UL Listed · DLC Standard hold both listings. Every other series is not declared for UL or DLC — ask us for the compliance file for your project."
+msgstr "السلسلات الموسومة بـ «UL Listed · DLC Standard» فقط تحمل كلتا الشهادتين. أما بقية السلسلات فلا يُعلن عن UL أو DLC لها — اطلب منّا ملف المطابقة لمشروعك."
+
+#: templates/products.html
+msgid "Series"
+msgstr "السلسلة"
+
+#: templates/products.html
+msgid "UL / DLC status"
+msgstr "حالة UL / DLC"
+
+#: templates/products.html
+msgid "UL Listed · DLC Standard"
+msgstr "مُدرج في UL · DLC Standard"
+
+#: templates/products.html
+msgid "Not declared"
+msgstr "غير معلن"
+

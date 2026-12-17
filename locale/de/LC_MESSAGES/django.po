@@ -2456,3 +2456,28 @@ msgstr "Standortdaten senden"
 #: templates/about.html
 msgid "Open the delivered project list"
 msgstr "Liste der gelieferten Projekte öffnen"
+
+#: templates/products.html
+msgid "UL and DLC by series"
+msgstr "UL und DLC nach Serie"
+
+#: templates/products.html
+msgid "Only the series marked UL Listed · DLC Standard hold both listings. Every other series is not declared for UL or DLC — ask us for the compliance file for your project."
+msgstr "Nur die mit „UL Listed · DLC Standard“ gekennzeichneten Serien besitzen beide Listungen. Für alle anderen Serien wird weder UL noch DLC angegeben — fordern Sie die Konformitätsunterlagen für Ihr Projekt an."
+
+#: templates/products.html
+msgid "Series"
+msgstr "Serie"
+
+#: templates/products.html
+msgid "UL / DLC status"
+msgstr "UL-/DLC-Status"
+
+#: templates/products.html
+msgid "UL Listed · DLC Standard"
+msgstr "UL-gelistet · DLC Standard"
+
+#: templates/products.html
+msgid "Not declared"
+msgstr "Nicht angegeben"
+

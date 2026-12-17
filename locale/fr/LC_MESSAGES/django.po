@@ -2478,3 +2478,28 @@ msgstr "Envoyer les données du site"
 #: templates/about.html
 msgid "Open the delivered project list"
 msgstr "Ouvrir la liste des projets livrés"
+
+#: templates/products.html
+msgid "UL and DLC by series"
+msgstr "UL et DLC par série"
+
+#: templates/products.html
+msgid "Only the series marked UL Listed · DLC Standard hold both listings. Every other series is not declared for UL or DLC — ask us for the compliance file for your project."
+msgstr "Seules les séries indiquées « UL Listed · DLC Standard » détiennent les deux homologations. Pour toutes les autres séries, aucune homologation UL ou DLC n'est déclarée : demandez-nous le dossier de conformité de votre projet."
+
+#: templates/products.html
+msgid "Series"
+msgstr "Série"
+
+#: templates/products.html
+msgid "UL / DLC status"
+msgstr "Statut UL / DLC"
+
+#: templates/products.html
+msgid "UL Listed · DLC Standard"
+msgstr "Homologué UL · DLC Standard"
+
+#: templates/products.html
+msgid "Not declared"
+msgstr "Non déclaré"
+

@@ -1353,3 +1353,28 @@ msgstr "Stadium Lights — LED Sports Lighting | SolarOne"
 #: templates/stadium_lighting.html
 msgid "Fixture count"
 msgstr "Fixture count"
+
+#: templates/products.html
+msgid "UL and DLC by series"
+msgstr "UL and DLC by series"
+
+#: templates/products.html
+msgid "Only the series marked UL Listed · DLC Standard hold both listings. Every other series is not declared for UL or DLC — ask us for the compliance file for your project."
+msgstr "Only the series marked UL Listed · DLC Standard hold both listings. Every other series is not declared for UL or DLC — ask us for the compliance file for your project."
+
+#: templates/products.html
+msgid "Series"
+msgstr "Series"
+
+#: templates/products.html
+msgid "UL / DLC status"
+msgstr "UL / DLC status"
+
+#: templates/products.html
+msgid "UL Listed · DLC Standard"
+msgstr "UL Listed · DLC Standard"
+
+#: templates/products.html
+msgid "Not declared"
+msgstr "Not declared"
+

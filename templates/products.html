@@ -105,6 +105,18 @@
     color: var(--ink-soft);
     margin-bottom: 40px;
   }
+
+  /* UL / DLC series matrix (2026-12-18). Vertical rhythm only; the table
+     reuses .stadium-selection-table, whose header follows the writing
+     direction. No breakpoints: the scroll wrapper handles narrow screens. */
+  .products-cert-matrix { margin-top: 56px; }
+  .products-cert-title { margin-bottom: 8px; }
+  .products-cert-lead {
+    color: var(--ink-soft);
+    margin-bottom: 20px;
+    max-width: 760px;
+  }
+  .products-cert-table-scroll { margin-bottom: 0; }
   @media (max-width: 767px) {
     .products-banner { min-height: max(90px, 22vw); }
     .products-banner-content { top: 10px; left: 16px; }
@@ -204,6 +216,35 @@
           </a>
           {% endfor %}
         </div>
+
+        {% comment %}
+        Certification matrix (2026-12-18). The status column is derived from
+        pages.utils.UL_DLC_SLUGS — a series is marked only when every model
+        under it is in that set. No certificate numbers, no FIFA / SASO /
+        G-Mark (llm.txt states the site does not hold them).
+        {% endcomment %}
+        <section class="products-cert-matrix" aria-labelledby="products-cert-title">
+          <h2 class="section-title products-cert-title" id="products-cert-title">{% trans "UL and DLC by series" %}</h2>
+          <p class="products-cert-lead">{% blocktrans %}Only the series marked UL Listed · DLC Standard hold both listings. Every other series is not declared for UL or DLC — ask us for the compliance file for your project.{% endblocktrans %}</p>
+          <div class="stadium-table-scroll products-cert-table-scroll">
+            <table class="stadium-selection-table">
+              <thead>
+                <tr>
+                  <th scope="col">{% trans "Series" %}</th>
+                  <th scope="col">{% trans "UL / DLC status" %}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for row in cert_matrix %}
+                <tr>
+                  <td><bdi>{{ row.label }}</bdi></td>
+                  <td>{% if row.ul_dlc %}{% trans "UL Listed · DLC Standard" %}{% else %}{% trans "Not declared" %}{% endif %}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </section>
       </div>
 
     </div>

@@ -519,7 +519,35 @@ def products(request):
         final_products = list(raw_products)
 
     context['products'] = final_products
+    context['cert_matrix'] = _ul_dlc_series_matrix(lang)
     return render(request, 'products.html', context)
+
+
+def _ul_dlc_series_matrix(lang='en'):
+    """Series → UL/DLC status for the /products/ index (2026-12-18).
+
+    Rows come from the sidebar tree, so the matrix cannot list a series the
+    navigation does not have. The status is the only fact asserted here and
+    it is derived from ``UL_DLC_SLUGS``: a series is marked only when EVERY
+    model under it is in that set. No certificate numbers, and no listing
+    claim for the series outside the set — those render as "not declared".
+    """
+    from ..utils import UL_DLC_SLUGS
+
+    rows = []
+    for category in _get_products_sidebar(lang):
+        for series in category.get('series') or []:
+            members = [series.get('slug', '')]
+            members += [sub.get('slug', '')
+                        for sub in series.get('subseries') or []]
+            members = [slug for slug in members if slug]
+            if not members:
+                continue
+            rows.append({
+                'label': series.get('label', ''),
+                'ul_dlc': all(slug in UL_DLC_SLUGS for slug in members),
+            })
+    return rows
 
 
 def _series_children(parent_slug, lang):
