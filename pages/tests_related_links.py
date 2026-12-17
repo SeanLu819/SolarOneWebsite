@@ -58,7 +58,6 @@ class ProjectToProductLinksTests(TestCase):
 
 class ProductToProjectLinksTests(TestCase):
     """Manual only: an unpicked product must not claim any project."""
-
     def _get(self, slug):
         return self.client.get('/products/%s/' % slug, HTTP_HOST='localhost')
 
@@ -178,3 +177,93 @@ class NewsCrossLinksTests(TestCase):
         self.assertEqual(resp.status_code, 200)
         content = resp.content.decode()
         self.assertNotIn('Related Products &amp; Projects', content)
+
+
+class ApplicationCaseSeedPicksTests(TestCase):
+    """The five P0 products carry the hand-picked cases this batch shipped.
+
+    Content contract, not a rendering accident: each slug below was chosen
+    from what the projects themselves say they installed (RT410 for Nanshan /
+    Beijing airport, FL6M for the fencing hall) or from the venue class the
+    product is sold for (VSP -> velodrome / stadium / HD-broadcast arena).
+    A dangling slug would silently drop that card (the helper filters unknown
+    slugs), so the seed list and the project table are checked together.
+
+    The page assertions matter for ``m-series`` in particular: it renders
+    ``product_overview.html``, a template that had no Application Cases block
+    at all until this batch, so a data-only change would have looked correct
+    in the JSON and rendered nothing.
+    """
+
+    PICKED = {
+        'm-series': [
+            'football-field-led-retrofit',
+            'baseball-field-led-retrofit',
+            'multi-sport-arena-hd-broadcast',
+        ],
+        'rt410-series': [
+            'nanshan-ski-village',
+            'beijing-capital-international-airport',
+            'north-creek-community-center',
+            'national-olympic-sports-center-beijing-tennis-cour',
+            'morgan-state-university-tennis-courts',
+        ],
+        'vsp-xxxxw-9m-yp': [
+            'chunan-velodrome',
+            'yuanshen-sports-centre-stadium',
+            'multi-sport-arena-hd-broadcast',
+        ],
+        'vsp-xxxxw-12m-yp': [
+            'chunan-velodrome',
+            'yuanshen-sports-centre-stadium',
+            'multi-sport-arena-hd-broadcast',
+        ],
+        'fl6m': [
+            'fencing-venue-of-the-7th-cism-military-world-games',
+            'beijing-capital-international-airport',
+        ],
+    }
+
+    @staticmethod
+    def _seed():
+        from pages.views.utils import _load_seed
+        return _load_seed()
+
+    def test_the_five_products_keep_their_manual_picks(self):
+        seed = self._seed()
+        by_slug = {p['slug']: p for p in seed['products']}
+        for slug, expected in self.PICKED.items():
+            with self.subTest(slug=slug):
+                self.assertIn(slug, by_slug, 'seed 里没有产品 %s' % slug)
+                self.assertEqual(
+                    list(by_slug[slug].get('application_case_slugs') or []),
+                    expected,
+                    '%s 的 Application Cases 被改动（这是人工选定的内容契约）'
+                    % slug,
+                )
+
+    def test_no_product_picks_a_missing_project(self):
+        seed = self._seed()
+        project_slugs = {p['slug'] for p in seed['projects']}
+        dangling = {
+            p['slug']: sorted(set(p.get('application_case_slugs') or [])
+                              - project_slugs)
+            for p in seed['products']
+            if set(p.get('application_case_slugs') or []) - project_slugs
+        }
+        self.assertEqual(dangling, {},
+                         'application_case_slugs 指向不存在的项目：%s' % dangling)
+
+    def test_each_picked_product_renders_the_cases_block(self):
+        for slug, cases in self.PICKED.items():
+            with self.subTest(slug=slug):
+                resp = self.client.get('/products/%s/' % slug,
+                                       HTTP_HOST='localhost')
+                self.assertEqual(200, resp.status_code)
+                content = resp.content.decode()
+                self.assertIn('class="related-projects"', content,
+                              '%s 有 picks 却没有渲染 Application Cases' % slug)
+                self.assertIn('Application Cases', content)
+                for case in cases:
+                    self.assertIn('href="/projects/%s/"' % case, content,
+                                  '%s 漏掉了案例 %s' % (slug, case))

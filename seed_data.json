@@ -138,7 +138,11 @@
       "energy_data": [],
       "model_number": "",
       "ordering_info": [],
-      "application_case_slugs": []
+      "application_case_slugs": [
+        "football-field-led-retrofit",
+        "baseball-field-led-retrofit",
+        "multi-sport-arena-hd-broadcast"
+      ]
     },
     {
       "pk": 2,
@@ -298,9 +302,11 @@
         "W = With Fixture\r\nS = Separated from Fixture"
       ],
       "application_case_slugs": [
-        "morgan-state-university-tennis-courts",
+        "nanshan-ski-village",
+        "beijing-capital-international-airport",
         "north-creek-community-center",
-        "national-olympic-sports-center-beijing-tennis-cour"
+        "national-olympic-sports-center-beijing-tennis-cour",
+        "morgan-state-university-tennis-courts"
       ]
     },
     {
@@ -905,7 +911,10 @@
         "U = Hang Mount Bracket\r\nL = Sitting Mount Bracket",
         "W = With Fixture\r\nS = Separated from Fixture"
       ],
-      "application_case_slugs": []
+      "application_case_slugs": [
+        "fencing-venue-of-the-7th-cism-military-world-games",
+        "beijing-capital-international-airport"
+      ]
     },
     {
       "pk": 8,
@@ -1709,7 +1718,11 @@
         "U = Hang Mount Bracket\r\nL = Sitting Mount Bracket",
         "S = Separated from Fixture"
       ],
-      "application_case_slugs": []
+      "application_case_slugs": [
+        "chunan-velodrome",
+        "yuanshen-sports-centre-stadium",
+        "multi-sport-arena-hd-broadcast"
+      ]
     },
     {
       "pk": 12,
@@ -1835,7 +1848,11 @@
         "U = Hang Mount Bracket\r\nL = Sitting Mount Bracket",
         "S = Separated from Fixture"
       ],
-      "application_case_slugs": []
+      "application_case_slugs": [
+        "chunan-velodrome",
+        "yuanshen-sports-centre-stadium",
+        "multi-sport-arena-hd-broadcast"
+      ]
     },
     {
       "pk": 20,

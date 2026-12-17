@@ -242,6 +242,19 @@
     margin: 0 0 8px;
   }
 
+  /* Application Cases on an overview page (v1.10.49). Same rules as
+     product_detail.html — the section is data-driven and manual-only, so the
+     hub must be able to show it too. Kept inline here (rather than base.css)
+     so the block travels with the template that owns it. */
+  .related-projects { max-width: 1180px; margin: 56px auto 0; }
+  .related-projects-label { display: block; font-family: var(--ff-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-mute); margin-bottom: 18px; }
+  .related-projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+  .related-project-card { display: block; background: var(--bg-raised); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; text-decoration: none; color: inherit; transition: transform .2s, border-color .2s; }
+  .related-project-card:hover { transform: translateY(-3px); border-color: var(--accent); }
+  .related-project-card img { width: 100%; height: 160px; object-fit: cover; display: block; }
+  .related-project-name { display: block; padding: 14px 16px 2px; font-weight: 600; }
+  .related-project-loc { display: block; padding: 0 16px 16px; font-size: 13px; color: var(--ink-mute); }
+
   .detail-desc {
     font-size: 1.05rem;
     line-height: 1.7;
@@ -638,6 +651,26 @@
               {% endif %}
               <span class="series-child-name"><bdi>{{ child.name_t }}</bdi></span>
               {% if child.power %}<span class="series-child-power">{{ child.power }}</span>{% endif %}
+            </a>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        {% comment %}
+        v1.10.49: manual Application Cases — the same block product_detail.html
+        renders. The view already passes `related_projects` for every layout;
+        an empty pick keeps the section hidden, exactly as on a leaf product.
+        {% endcomment %}
+        {% if related_projects %}
+        <div class="related-projects">
+          <span class="related-projects-label">{% trans "Application Cases" %}</span>
+          <div class="related-projects-grid">
+            {% for pj in related_projects %}
+            <a href="{% url 'project_detail' pj.slug %}" class="related-project-card">
+              {% if pj.image_url %}<img src="{{ pj.image_url }}" {% img_wh pj.image_url %} alt="{{ pj.title_t }}" loading="lazy" decoding="async">{% endif %}
+              <span class="related-project-name"><bdi>{{ pj.title_t }}</bdi></span>
+              <span class="related-project-loc"><bdi>{{ pj.location_t }}</bdi></span>
             </a>
             {% endfor %}
           </div>
