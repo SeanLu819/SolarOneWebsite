@@ -25,7 +25,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 
 EN_TITLES = {
-    'football': 'Football Stadium Lighting Projects | SolarOne',
+    'football': 'Football Stadium Lights & Football Field Lighting | SolarOne',
     'tennis': 'Tennis Court Lighting Projects | SolarOne',
 }
 
@@ -53,7 +53,10 @@ TENNIS_SLUGS = {
 
 def _title_of(html):
     match = re.search(r'<title[^>]*>(.*?)</title>', html, re.S)
-    return match.group(1).strip() if match else ''
+    if not match:
+        return ''
+    import html as html_mod
+    return html_mod.unescape(match.group(1)).strip()
 
 
 def _canonical_of(html):
@@ -312,7 +315,7 @@ class SportsLandingUnificationTests(TestCase):
     def test_landing_pages_carry_sport_specific_h1_and_faq(self):
         checks = {
             'football': (
-                'Football Field Lighting',
+                'Football Stadium Lights and Football Field Lighting',
                 'How many floodlights does a football pitch need?',
             ),
             'tennis': (
@@ -338,6 +341,83 @@ class SportsLandingUnificationTests(TestCase):
             html = self._get('/projects/%s/' % key)
             self.assertIn('FAQPage', html,
                           '%s is missing the FAQPage JSON-LD' % key)
+
+
+class FootballLandingContentTests(TestCase):
+    """2026-12-17 — the football hub now bids on two measured phrasings and
+    prices each level of play with a delivered project.
+
+    ``football stadium lights`` (480/mo) was already the page keyword, but
+    ``football field lighting`` is the more common wording in US search. The
+    guard pins both in the title, the H1 and the first intro sentence, and pins
+    the 30 fc / 50 fc / 2000 lux structure to the three projects that measured
+    those numbers, so the copy cannot drift into unsourced claims.
+    """
+
+    URL = '/projects/football/'
+
+    def _get(self):
+        resp = self.client.get(self.URL, HTTP_HOST='localhost')
+        self.assertEqual(200, resp.status_code)
+        return resp.content.decode('utf-8')
+
+    def _intro_first_sentence(self, html):
+        block = re.search(
+            r'<div class="stadium-intro">.*?<p class="section-body">(.*?)</p>',
+            html, re.S)
+        self.assertIsNotNone(block, 'football intro paragraph not found')
+        text = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', block.group(1))).strip()
+        return text.split('. ')[0]
+
+    def test_title_h1_and_first_intro_sentence_hold_both_phrasings(self):
+        html = self._get()
+        title = _title_of(html).lower()
+        self.assertIn('football stadium lights', title)
+        self.assertIn('football field lighting', title)
+        h1 = re.search(r'<h1[^>]*>(.*?)</h1>', html, re.S).group(1).lower()
+        import html as html_mod
+        h1 = html_mod.unescape(re.sub(r'<[^>]+>', '', h1)).lower()
+        self.assertIn('football field lighting', h1)
+        self.assertIn('football stadium lights', h1)
+        first = self._intro_first_sentence(html).lower()
+        self.assertIn('football stadium lights', first)
+        self.assertIn('football field lighting', first)
+
+    def test_intro_prices_each_level_with_a_delivered_project(self):
+        html = self._get()
+        for probe in ('30 fc', '1.37:1', '50 fc', '1.5:1', '2200 lux',
+                      'Bohemia Manor', 'McIntosh', 'Yuanshen'):
+            with self.subTest(probe=probe):
+                self.assertIn(probe, html)
+
+    def test_selection_table_names_the_fixture_and_the_result(self):
+        html = self._get()
+        for probe in ('FL12M-1000W', 'FL9M-720W', 'FL9M-630W',
+                      'Yuanshen: 2200 lux', 'McIntosh: 50 fc',
+                      'Bohemia Manor: 30 fc', 'Perryville: 30 fc'):
+            with self.subTest(probe=probe):
+                self.assertIn(probe, html)
+
+    def test_all_five_venue_cards_carry_a_measured_result(self):
+        html = self._get()
+        self.assertEqual(
+            html.count('class="project-card-desc project-card-results"'), 5,
+            'each of the five football venue cards needs one result line')
+        for slug in FOOTBALL_SLUGS:
+            with self.subTest(slug=slug):
+                self.assertIn('/projects/%s/' % slug, html)
+
+    def test_faq_has_seven_and_answers_the_two_buyer_questions(self):
+        from pages.views.views_projects import FOOTBALL_FAQ
+
+        self.assertEqual(len(FOOTBALL_FAQ), 7)
+        joined = ' '.join(q['question'] for q in FOOTBALL_FAQ)
+        self.assertIn('30 fc', joined)
+        self.assertIn('1500 W metal halide', joined)
+        answers = ' '.join(q['answer'] for q in FOOTBALL_FAQ)
+        for project in ('Bohemia Manor', 'Perryville', 'McIntosh'):
+            with self.subTest(project=project):
+                self.assertIn(project, answers)
 
 
 class ProjectSocialVideoSlotTests(TestCase):

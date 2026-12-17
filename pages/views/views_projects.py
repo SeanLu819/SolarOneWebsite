@@ -142,18 +142,38 @@ FOOTBALL_FAQ = [
         ),
     },
     {
-        'question': 'How high should football floodlight masts be?',
+        # Buyer search phrasing (2026-12-17): "high school football field
+        # lighting requirements" is asked as "is 30 fc enough", so the answer
+        # is anchored on the two delivered Maryland fields that hit exactly
+        # that number, and on the 50 fc field when the level of play rises.
+        'question': 'Is 30 fc enough for a high school football field?',
         'answer': (
-            'Professional stadiums mount on the roof rim at 30–45 m; training '
-            'grounds use poles at 8–20 m depending on the lux target and the '
-            'surround.'
+            'Thirty foot-candles is the high school target, and it is enough '
+            'when it is even: Bohemia Manor High School measures 30 fc at '
+            '1.37:1 uniformity and Perryville High School 30 fc at 1.56:1, '
+            'both on the original poles. An NCAA or college field asks for '
+            '50 fc, which McIntosh County Academy meets at 1.5:1. Tell us the '
+            'level the league or the school district checks and we return the '
+            'layout at that number.'
         ),
     },
     {
-        'question': 'Are the luminaires flicker-free for broadcast?',
+        # Buyer search phrasing: "football field lighting cost" is asked as
+        # "can we keep the poles and swap the 1500 W metal halide one-for-one".
+        # Both numbers below are the delivered retrofit facts from the seed.
+        'question': (
+            'Can we keep the existing poles and replace 1500 W metal halide '
+            'one-for-one?'
+        ),
         'answer': (
-            'Yes — the VSP series is built for broadcast, and the FL/M modular '
-            'floods are flicker-free for training and club coverage.'
+            'On both Maryland retrofits the poles stayed. Bohemia Manor '
+            'replaced 40 × 1500 W metal halide with 48 × FL9M-630W, and '
+            'Perryville made the same 40-to-48 swap. Reusing poles and '
+            'circuits is what keeps a retrofit inside a school district '
+            'budget; the number that moves the cost is the fixture count, '
+            'which follows from the target illuminance rather than a price '
+            'list. Send the pole layout and the current wattage and we return '
+            'a like-for-like comparison for your field.'
         ),
     },
     {
@@ -242,20 +262,28 @@ TENNIS_FAQ = [
 
 SPORT_LANDING_PAGES = {
     'football': {
-        'title': 'Football Stadium Lighting Projects | SolarOne',
+        # 2026-12-17: the title has to hold both measured phrasings —
+        # "football stadium lights" (480/mo, KD Easy) and the more common
+        # "football field lighting" — and still fit the 60-char SERP budget.
+        'title': 'Football Stadium Lights & Football Field Lighting | SolarOne',
         'description': (
-            'Real football and soccer field LED lighting projects by SolarOne — '
-            'stadium, high school and training pitch installations with measured '
+            'Football stadium lights and football field lighting projects by '
+            'SolarOne — high school, club and televised pitches with measured '
             'results.'
         ),
         'accent': 'Football Lighting',
-        'h1': 'Football Field Lighting',
+        'h1': 'Football Stadium Lights and Football Field Lighting',
         'intro': (
-            'A football pitch is lit for two crowds at once — the one in the '
-            'stands and the one on the broadcast feed. SolarOne builds both: '
-            'broadcast-grade VSP floodlights for televised matches, and modular '
-            'LED floods from 80 W to 1280 W for training grounds, club venues '
-            'and school fields.'
+            'Football stadium lights and football field lighting are the same '
+            'job at three different numbers: a high school pitch is a 30 fc '
+            'job — Bohemia Manor High School measures 30 fc at 1.37:1 '
+            'uniformity; an NCAA field is a 50 fc job — McIntosh County '
+            'Academy measures 50 fc at 1.5:1; and a televised stadium is a '
+            '2000 lux job or higher — Yuanshen Sports Centre Stadium delivers '
+            '2200 lux. SolarOne builds the fixtures for all three: '
+            'broadcast-grade VSP floodlights for televised matches, and '
+            'modular LED floods from 80 W to 1280 W for training grounds, '
+            'club venues and school fields.'
         ),
         'product_heading': 'Football Floodlights',
         'product_lead': (
@@ -276,17 +304,24 @@ SPORT_LANDING_PAGES = {
             'the range our delivered football projects actually use.'
         ),
         'selection_rows': [
+            # 2026-12-17: each row names the luminaire a delivered project
+            # actually used and the result measured on site, instead of a
+            # wattage bracket nobody can check.
             {'venue_type': 'Professional stadium, televised',
-             'fixture': 'VSP-XXXXW-12M-YP, 1000 W+',
+             'fixture': 'FL12M-1000W — Yuanshen: 2200 lux, U0 0.8',
              'distribution': '12 / 18 / 30 / 50°', 'mounting': 'Roof rim, 30–45 m'},
-            {'venue_type': 'Training ground, club venue',
-             'fixture': 'FL6M–FL9M, 480–720 W',
-             'distribution': '12 / 18 / 30 / 50°', 'mounting': 'Pole, 8–20 m'},
-            {'venue_type': 'Multi-sport / school hall',
-             'fixture': 'RT410-RGBW or RT400HB, 400–600 W',
-             'distribution': '60 / 90 / 120°', 'mounting': 'Roof truss, 12–20 m'},
+            {'venue_type': 'NCAA competition field',
+             'fixture': 'FL9M-720W — McIntosh: 50 fc, 1.5:1',
+             'distribution': '12 / 18 / 30 / 50°', 'mounting': 'Pole, 15–20 m'},
+            {'venue_type': 'High school field',
+             'fixture': 'FL9M-630W — Bohemia Manor: 30 fc, 1.37:1',
+             'distribution': '12 / 18 / 30 / 50°', 'mounting': 'Pole, 12–18 m'},
+            {'venue_type': 'High school field, budget retrofit',
+             'fixture': 'FL9M-630W — Perryville: 30 fc, 1.56:1',
+             'distribution': '12 / 18 / 30 / 50°',
+             'mounting': 'Existing poles retained'},
             {'venue_type': '5-a-side / community pitch',
-             'fixture': 'FL4M–FL6M, 320–480 W',
+             'fixture': 'FL4M–FL6M, 320–480 W — 30 fc target',
              'distribution': 'Asymmetric, low glare', 'mounting': 'Pole, 6–10 m'},
         ],
         'selection_note': (
@@ -415,6 +450,11 @@ def projects_landing(request, key):
         'venue_heading': _(cfg['venue_heading']),
         'venue_lead': _(cfg['venue_lead']),
         'landing_venues': venues,
+        # The football page's five cards carry the measured result under the
+        # venue name (2026-12-17). Kept page-scoped: the stadium hub shows nine
+        # venues and the tennis page has its own lead, so they render exactly
+        # as before.
+        'show_venue_results': key == 'football',
         # SEO internal link: the keyword pages point back to the stadium hub so
         # /stadium-lighting/ is never an orphan. The hub page itself does not set
         # this, so it never links to itself.

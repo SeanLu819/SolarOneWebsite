@@ -65,12 +65,12 @@ _SIDEBAR_I18N = {
     # intro paragraph and the meta description. These are the only dynamic
     # strings those two pages render, so an entry missing here means the page
     # serves English under a /fr/ URL — a self-contradicting hreflang signal.
-    'Football Stadium Lighting Projects | SolarOne': {
-        'fr': 'Projets d\'éclairage de stades de football | SolarOne',
-        'es': 'Proyectos de iluminación de estadios de fútbol | SolarOne',
-        'de': 'Projekte für Fußballstadion-Beleuchtung | SolarOne',
-        'ru': 'Проекты освещения футбольных стадионов | SolarOne',
-        'ar': 'مشاريع إضاءة ملاعب كرة القدم | SolarOne',
+    'Football Stadium Lights & Football Field Lighting | SolarOne': {
+        'fr': 'Projecteurs de stade et éclairage de terrain de football | SolarOne',
+        'es': 'Luces de estadio y iluminación de campo de fútbol | SolarOne',
+        'de': 'Stadionlicht und Fußballfeld-Beleuchtung | SolarOne',
+        'ru': 'Освещение стадионов и футбольных полей | SolarOne',
+        'ar': 'إضاءة الملاعب وإضاءة ملاعب كرة القدم | SolarOne',
     },
     'Football and soccer field LED lighting projects delivered worldwide — stadiums, high school fields and training pitches.': {
         'fr': 'Projets d\'éclairage LED pour terrains de football et de soccer dans le monde — stades, terrains scolaires et terrains d\'entraînement.',
@@ -79,12 +79,12 @@ _SIDEBAR_I18N = {
         'ru': 'Проекты светодиодного освещения футбольных полей по всему миру — стадионы, школьные поля и тренировочные площадки.',
         'ar': 'مشاريع إضاءة LED لملاعب كرة القدم حول العالم — ملاعب رياضية ومدارس وملاعب تدريب.',
     },
-    'Real football and soccer field LED lighting projects by SolarOne — stadium, high school and training pitch installations with measured results.': {
-        'fr': 'Vrais projets d\'éclairage LED pour terrains de football et de soccer par SolarOne — stades, terrains scolaires et d\'entraînement, avec résultats mesurés.',
-        'es': 'Proyectos reales de iluminación LED para campos de fútbol de SolarOne — estadios, campos escolares y de entrenamiento, con resultados medidos.',
-        'de': 'Echte LED-Beleuchtungsprojekte für Fußball- und Soccerfelder von SolarOne — Stadien, Schulsportanlagen und Trainingsplätze mit gemessenen Ergebnissen.',
-        'ru': 'Реальные проекты светодиодного освещения футбольных полей от SolarOne — стадионы, школьные и тренировочные площадки с измеренными результатами.',
-        'ar': 'مشاريع حقيقية لإضاءة LED لملاعب كرة القدم من SolarOne — ملاعب رياضية ومدارس وملاعب تدريب بنتائج مقاسة.',
+    'Football stadium lights and football field lighting projects by SolarOne — high school, club and televised pitches with measured results.': {
+        'fr': 'Projets de projecteurs de stade et d\'éclairage de terrain de football par SolarOne — terrains scolaires, de club et télévisés, avec résultats mesurés.',
+        'es': 'Proyectos de luces de estadio e iluminación de campo de fútbol de SolarOne — campos escolares, de club y televisados, con resultados medidos.',
+        'de': 'Stadionlicht- und Fußballfeld-Beleuchtungsprojekte von SolarOne — Schulsportanlagen, Vereinsplätze und televisierte Felder mit gemessenen Ergebnissen.',
+        'ru': 'Проекты освещения стадионов и футбольных полей от SolarOne — школьные, клубные и телевизионные поля с измеренными результатами.',
+        'ar': 'مشاريع إضاءة الملاعب وإضاءة ملاعب كرة القدم من SolarOne — ملاعب مدرسية وأندية وملاعب مذاعة بنتائج مقاسة.',
     },
     'Tennis Court Lighting Projects | SolarOne': {
         'fr': 'Projets d\'éclairage de courts de tennis | SolarOne',

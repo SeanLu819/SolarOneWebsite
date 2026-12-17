@@ -412,8 +412,9 @@ class SportsLandingI18nTests(TestCase):
         self.assertEqual(resp.status_code, 200)
         body = html.unescape(resp.content.decode('utf-8'))
         # <title> is the French meta title, not the English one.
-        self.assertIn("Projets d'\u00e9clairage de stades de football", body)
-        self.assertNotIn('Football Stadium Lighting Projects | SolarOne', body)
+        self.assertIn(
+            "Projecteurs de stade et éclairage de terrain de football", body)
+        self.assertNotIn('Football Stadium Lights & Field Lighting | SolarOne', body)
         # A translated product lead and a translated FAQ question appear; the
         # English originals are gone.
         self.assertIn('Choisissez selon le niveau de jeu', body)

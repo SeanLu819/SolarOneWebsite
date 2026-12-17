@@ -164,6 +164,7 @@ on this template regardless of which sport renders it.
         <div class="project-card-body">
           <div class="project-card-location"><bdi>{{ venue.location_t }}</bdi></div>
           <h3 class="project-card-title"><bdi>{{ venue.title_t }}</bdi></h3>
+          {% if show_venue_results and venue.results_t %}<p class="project-card-desc project-card-results">{% trans "Results:" %} <bdi>{{ venue.results_t|striptags }}</bdi></p>{% endif %}
         </div>
       </a>
       {% endfor %}

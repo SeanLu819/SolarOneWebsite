@@ -1922,3 +1922,110 @@ msgstr "يرجى ملء الحقول الإلزامية التالية: %(fields
 #: templates/stadium_lighting.html
 msgid "Request a Lighting Proposal"
 msgstr "اطلب عرضًا للإضاءة"
+
+#: pages/views/views_projects.py
+msgid "Football Stadium Lights and Football Field Lighting"
+msgstr "إضاءة الملاعب وإضاءة ملاعب كرة القدم"
+
+#: pages/views/views_projects.py
+msgid ""
+"Football stadium lights and football field lighting are the same job at "
+"three different numbers: a high school pitch is a 30 fc job — Bohemia Manor "
+"High School measures 30 fc at 1.37:1 uniformity; an NCAA field is a 50 fc "
+"job — McIntosh County Academy measures 50 fc at 1.5:1; and a televised "
+"stadium is a 2000 lux job or higher — Yuanshen Sports Centre Stadium "
+"delivers 2200 lux. SolarOne builds the fixtures for all three: "
+"broadcast-grade VSP floodlights for televised matches, and modular LED "
+"floods from 80 W to 1280 W for training grounds, club venues and school "
+"fields."
+msgstr ""
+"إضاءة الملاعب وإضاءة ملاعب كرة القدم هما المهمة نفسها بثلاثة أرقام مختلفة: "
+"ملعب المدرسة الثانوية مهمة 30 fc — تقيس مدرسة Bohemia Manor الثانوية 30 fc "
+"بانتظام 1.37:1؛ وملعب NCAA مهمة 50 fc — تقيس McIntosh County Academy 50 fc "
+"بانتظام 1.5:1؛ والاستاد المتلفز مهمة 2000 لوكس أو أكثر — يقدم ملعب Yuanshen "
+"الرياضي 2200 لوكس. تصنع SolarOne المصابيح للثلاثة: كشافات VSP بجودة البث "
+"للمباريات المتلفزة، وكشافات LED معيارية من 80 واط إلى 1280 واط لملاعب "
+"التدريب ومنشآت الأندية والملاعب المدرسية."
+
+#: pages/views/views_projects.py
+msgid "FL12M-1000W — Yuanshen: 2200 lux, U0 0.8"
+msgstr "FL12M-1000W — Yuanshen: 2200 لوكس، U0 0.8"
+
+#: pages/views/views_projects.py
+msgid "NCAA competition field"
+msgstr "ملعب منافسات NCAA"
+
+#: pages/views/views_projects.py
+msgid "FL9M-720W — McIntosh: 50 fc, 1.5:1"
+msgstr "FL9M-720W — McIntosh: 50 fc، 1.5:1"
+
+#: pages/views/views_projects.py
+msgid "Pole, 15–20 m"
+msgstr "عمود، 15–20 م"
+
+#: pages/views/views_projects.py
+msgid "High school field"
+msgstr "ملعب مدرسي"
+
+#: pages/views/views_projects.py
+msgid "FL9M-630W — Bohemia Manor: 30 fc, 1.37:1"
+msgstr "FL9M-630W — Bohemia Manor: 30 fc، 1.37:1"
+
+#: pages/views/views_projects.py
+msgid "High school field, budget retrofit"
+msgstr "ملعب مدرسي، تحديث اقتصادي"
+
+#: pages/views/views_projects.py
+msgid "FL9M-630W — Perryville: 30 fc, 1.56:1"
+msgstr "FL9M-630W — Perryville: 30 fc، 1.56:1"
+
+#: pages/views/views_projects.py
+msgid "Existing poles retained"
+msgstr "الاحتفاظ بالأعمدة القائمة"
+
+#: pages/views/views_projects.py
+msgid "FL4M–FL6M, 320–480 W — 30 fc target"
+msgstr "FL4M–FL6M، 320–480 واط — هدف 30 fc"
+
+#: pages/views/views_projects.py
+msgid "Is 30 fc enough for a high school football field?"
+msgstr "هل تكفي 30 fc لملعب كرة قدم مدرسي؟"
+
+#: pages/views/views_projects.py
+msgid ""
+"Thirty foot-candles is the high school target, and it is enough when it is "
+"even: Bohemia Manor High School measures 30 fc at 1.37:1 uniformity and "
+"Perryville High School 30 fc at 1.56:1, both on the original poles. An NCAA "
+"or college field asks for 50 fc, which McIntosh County Academy meets at "
+"1.5:1. Tell us the level the league or the school district checks and we "
+"return the layout at that number."
+msgstr ""
+"ثلاثون قدم-شمعة هي هدف المدرسة الثانوية، وهي كافية عندما تكون الإضاءة "
+"منتظمة: تقيس مدرسة Bohemia Manor الثانوية 30 fc بانتظام 1.37:1، ومدرسة "
+"Perryville الثانوية 30 fc بانتظام 1.56:1، وكلتاهما على الأعمدة الأصلية. "
+"يطلب ملعب NCAA أو الجامعة 50 fc، وهو ما تحققه McIntosh County Academy "
+"بانتظام 1.5:1. أخبرنا بالمستوى الذي تتحقق منه الرابطة أو المنطقة التعليمية "
+"ونعيد التصميم بهذا الرقم."
+
+#: pages/views/views_projects.py
+msgid "Can we keep the existing poles and replace 1500 W metal halide one-for-one?"
+msgstr ""
+"هل يمكن الاحتفاظ بالأعمدة القائمة واستبدال مصابيح الهاليد المعدني 1500 واط "
+"واحدًا مقابل واحد؟"
+
+#: pages/views/views_projects.py
+msgid ""
+"On both Maryland retrofits the poles stayed. Bohemia Manor replaced 40 × "
+"1500 W metal halide with 48 × FL9M-630W, and Perryville made the same "
+"40-to-48 swap. Reusing poles and circuits is what keeps a retrofit inside a "
+"school district budget; the number that moves the cost is the fixture "
+"count, which follows from the target illuminance rather than a price list. "
+"Send the pole layout and the current wattage and we return a like-for-like "
+"comparison for your field."
+msgstr ""
+"في كلا تحديثي ميريلاند بقيت الأعمدة. استبدلت Bohemia Manor 40 × 1500 واط من "
+"الهاليد المعدني بـ 48 × FL9M-630W، وأجرت Perryville التبديل نفسه من 40 إلى "
+"48. إعادة استخدام الأعمدة والدوائر هي ما يُبقي التحديث ضمن ميزانية المنطقة "
+"التعليمية؛ والرقم الذي يحرك التكلفة هو عدد المصابيح، وهو يتبع الإضاءة "
+"المستهدفة لا قائمة أسعار. أرسل مخطط الأعمدة والقدرة الحالية ونعيد مقارنة "
+"مكافئة لملعبك."

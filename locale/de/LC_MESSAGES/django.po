@@ -1985,3 +1985,114 @@ msgstr "Bitte füllen Sie die folgenden Pflichtfelder aus: %(fields)s."
 #: templates/stadium_lighting.html
 msgid "Request a Lighting Proposal"
 msgstr "Beleuchtungskonzept anfragen"
+
+#: pages/views/views_projects.py
+msgid "Football Stadium Lights and Football Field Lighting"
+msgstr "Stadionlichter und Fußballfeld-Beleuchtung"
+
+#: pages/views/views_projects.py
+msgid ""
+"Football stadium lights and football field lighting are the same job at "
+"three different numbers: a high school pitch is a 30 fc job — Bohemia Manor "
+"High School measures 30 fc at 1.37:1 uniformity; an NCAA field is a 50 fc "
+"job — McIntosh County Academy measures 50 fc at 1.5:1; and a televised "
+"stadium is a 2000 lux job or higher — Yuanshen Sports Centre Stadium "
+"delivers 2200 lux. SolarOne builds the fixtures for all three: "
+"broadcast-grade VSP floodlights for televised matches, and modular LED "
+"floods from 80 W to 1280 W for training grounds, club venues and school "
+"fields."
+msgstr ""
+"Stadionlichter und Fußballfeld-Beleuchtung sind dieselbe Aufgabe mit drei "
+"verschiedenen Zahlen: Ein Highschool-Feld ist eine 30-fc-Aufgabe — die "
+"Bohemia Manor High School misst 30 fc bei 1,37:1 Gleichmäßigkeit; ein "
+"NCAA-Feld ist eine 50-fc-Aufgabe — die McIntosh County Academy misst 50 fc "
+"bei 1,5:1; und ein televisiertes Stadion ist eine 2000-Lux-Aufgabe oder "
+"mehr — das Yuanshen Sports Centre Stadium liefert 2200 Lux. SolarOne baut "
+"die Leuchten für alle drei: sendetaugliche VSP-Flutlichter für televisierte "
+"Spiele und modulare LED-Flutlichter von 80 W bis 1280 W für "
+"Trainingsplätze, Vereinsanlagen und Schulsportanlagen."
+
+#: pages/views/views_projects.py
+msgid "FL12M-1000W — Yuanshen: 2200 lux, U0 0.8"
+msgstr "FL12M-1000W — Yuanshen: 2200 Lux, U0 0,8"
+
+#: pages/views/views_projects.py
+msgid "NCAA competition field"
+msgstr "NCAA-Wettkampffeld"
+
+#: pages/views/views_projects.py
+msgid "FL9M-720W — McIntosh: 50 fc, 1.5:1"
+msgstr "FL9M-720W — McIntosh: 50 fc, 1,5:1"
+
+#: pages/views/views_projects.py
+msgid "Pole, 15–20 m"
+msgstr "Mast, 15–20 m"
+
+#: pages/views/views_projects.py
+msgid "High school field"
+msgstr "Highschool-Feld"
+
+#: pages/views/views_projects.py
+msgid "FL9M-630W — Bohemia Manor: 30 fc, 1.37:1"
+msgstr "FL9M-630W — Bohemia Manor: 30 fc, 1,37:1"
+
+#: pages/views/views_projects.py
+msgid "High school field, budget retrofit"
+msgstr "Highschool-Feld, Budget-Retrofit"
+
+#: pages/views/views_projects.py
+msgid "FL9M-630W — Perryville: 30 fc, 1.56:1"
+msgstr "FL9M-630W — Perryville: 30 fc, 1,56:1"
+
+#: pages/views/views_projects.py
+msgid "Existing poles retained"
+msgstr "Vorhandene Masten bleiben"
+
+#: pages/views/views_projects.py
+msgid "FL4M–FL6M, 320–480 W — 30 fc target"
+msgstr "FL4M–FL6M, 320–480 W — Ziel 30 fc"
+
+#: pages/views/views_projects.py
+msgid "Is 30 fc enough for a high school football field?"
+msgstr "Reichen 30 fc für ein Highschool-Footballfeld?"
+
+#: pages/views/views_projects.py
+msgid ""
+"Thirty foot-candles is the high school target, and it is enough when it is "
+"even: Bohemia Manor High School measures 30 fc at 1.37:1 uniformity and "
+"Perryville High School 30 fc at 1.56:1, both on the original poles. An NCAA "
+"or college field asks for 50 fc, which McIntosh County Academy meets at "
+"1.5:1. Tell us the level the league or the school district checks and we "
+"return the layout at that number."
+msgstr ""
+"Dreißig Foot-candles ist das Highschool-Ziel, und es reicht, wenn die "
+"Ausleuchtung gleichmäßig ist: Die Bohemia Manor High School misst 30 fc bei "
+"1,37:1 Gleichmäßigkeit, die Perryville High School 30 fc bei 1,56:1, beide "
+"auf den Originalmasten. Ein NCAA- oder College-Feld verlangt 50 fc, die die "
+"McIntosh County Academy mit 1,5:1 erreicht. Nennen Sie uns das Niveau, das "
+"Liga oder Schulbezirk prüfen, und wir liefern das Layout für diesen Wert."
+
+#: pages/views/views_projects.py
+msgid "Can we keep the existing poles and replace 1500 W metal halide one-for-one?"
+msgstr ""
+"Können die vorhandenen Masten bleiben und die "
+"1500-W-Metallhalogenid-Leuchten 1:1 ersetzt werden?"
+
+#: pages/views/views_projects.py
+msgid ""
+"On both Maryland retrofits the poles stayed. Bohemia Manor replaced 40 × "
+"1500 W metal halide with 48 × FL9M-630W, and Perryville made the same "
+"40-to-48 swap. Reusing poles and circuits is what keeps a retrofit inside a "
+"school district budget; the number that moves the cost is the fixture "
+"count, which follows from the target illuminance rather than a price list. "
+"Send the pole layout and the current wattage and we return a like-for-like "
+"comparison for your field."
+msgstr ""
+"Bei beiden Retrofits in Maryland blieben die Masten stehen. Bohemia Manor "
+"ersetzte 40 × 1500 W Metallhalogenid durch 48 × FL9M-630W, Perryville "
+"tauschte ebenfalls 40 gegen 48. Die Wiederverwendung von Masten und "
+"Stromkreisen hält einen Retrofit im Budget eines Schulbezirks; die Zahl, "
+"die die Kosten bewegt, ist die Leuchtenanzahl, und die folgt aus der "
+"Zielbeleuchtungsstärke, nicht aus einer Preisliste. Senden Sie die "
+"Mastanordnung und die aktuelle Leistung, und wir liefern einen "
+"1:1-Vergleich für Ihr Feld."
