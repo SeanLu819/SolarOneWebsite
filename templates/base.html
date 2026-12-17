@@ -951,7 +951,9 @@ by connect-src.{% endcomment %}
   "address": {
     "@type": "PostalAddress"{% if config.address_street %},
     "streetAddress": "{{ config.address_street|escapejs }}"{% endif %}{% if config.address_locality %},
-    "addressLocality": "{{ config.address_locality|escapejs }}"{% endif %}{% if config.address_country %},
+    "addressLocality": "{{ config.address_locality|escapejs }}"{% endif %}{% if config.address_region %},
+    "addressRegion": "{{ config.address_region|escapejs }}"{% endif %}{% if config.address_postal_code %},
+    "postalCode": "{{ config.address_postal_code|escapejs }}"{% endif %}{% if config.address_country %},
     "addressCountry": "{{ config.address_country|escapejs }}"{% endif %}
   },
   "areaServed": {"@type": "Place", "name": "Worldwide"},

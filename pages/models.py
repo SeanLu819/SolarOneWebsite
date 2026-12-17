@@ -766,36 +766,42 @@ class SiteConfig(models.Model):
         """Return the Organization founding year (ISO 8601 partial date)."""
         return self.FOUNDING_YEAR
 
-    @property
-    def address_locality(self):
-        """Return the city portion of ``contact_address`` ('Beijing, China' -> 'Beijing').
-
-        Returns '' when ``contact_address`` is empty so no template branch is
-        needed and no placeholder city is invented.
-        """
-        return (self.contact_address or '').split(',')[0].strip()
-
-    @property
-    def address_country(self):
-        """Return the country portion of ``contact_address`` ('Beijing, China' -> 'China').
-
-        The last comma-separated segment is used because the seed format is
-        "<city>, <country>"; a single-segment value yields that segment itself.
-        """
-        parts = [part.strip() for part in (self.contact_address or '').split(',')]
-        return parts[-1] if parts else ''
+    #: Registered headquarters address (2026-10-08 Shunyi relocation), split into
+    #: the schema.org PostalAddress parts. The English source string lives in
+    #: ``templates/contact.html``; ``tests_organization_address`` pins the two
+    #: representations together so neither can drift without the other.
+    #: ``contact_address`` stays the short "Beijing, China" because the footer
+    #: renders it untranslated on the five localized pages.
+    HEADQUARTERS_STREET = (
+        'No. 7 Jinyi Street, Jinma Industrial Park, Gaoliying Town, '
+        'Shunyi District')
+    HEADQUARTERS_LOCALITY = 'Beijing'
+    #: Beijing is a province-level municipality: region and locality carry the
+    #: same name, and a complete PostalAddress needs both.
+    HEADQUARTERS_REGION = 'Beijing'
+    HEADQUARTERS_POSTAL_CODE = '101300'
+    #: ISO 3166-1 alpha-2 — the form schema.org recommends for addressCountry.
+    HEADQUARTERS_COUNTRY_CODE = 'CN'
 
     @property
     def address_street(self):
-        """Return the street portion of ``contact_address``, or '' when absent.
+        return self.HEADQUARTERS_STREET
 
-        ``contact_address`` is only "Beijing, China" — there is no street, so
-        this returns '' and the template omits ``streetAddress`` instead of
-        fabricating a house number. It exists so a future "12 X Road, Beijing,
-        China" value is picked up without touching the template.
-        """
-        parts = [part.strip() for part in (self.contact_address or '').split(',')]
-        return parts[0] if len(parts) > 2 else ''
+    @property
+    def address_locality(self):
+        return self.HEADQUARTERS_LOCALITY
+
+    @property
+    def address_region(self):
+        return self.HEADQUARTERS_REGION
+
+    @property
+    def address_postal_code(self):
+        return self.HEADQUARTERS_POSTAL_CODE
+
+    @property
+    def address_country(self):
+        return self.HEADQUARTERS_COUNTRY_CODE
 
     def save(self, *args, **kwargs):
         # Ensure only one instance exists

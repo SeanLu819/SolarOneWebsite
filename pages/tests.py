@@ -5360,7 +5360,10 @@ class JsonLdValidityTests(TestCase):
             address = org.get('address') or {}
             self.assertEqual(address.get('@type'), 'PostalAddress', path)
             self.assertEqual(address.get('addressLocality'), 'Beijing', path)
-            self.assertEqual(address.get('addressCountry'), 'China', path)
+            # 2026-12-17: addressCountry is the ISO 3166-1 alpha-2 code that
+            # schema.org recommends; the full PostalAddress (street / region /
+            # postalCode) is pinned by ``tests_organization_address``.
+            self.assertEqual(address.get('addressCountry'), 'CN', path)
             self.assertIn('areaServed', org, path)
             self.assertTrue(org.get('knowsAbout'), f'{path}: knowsAbout empty')
 
