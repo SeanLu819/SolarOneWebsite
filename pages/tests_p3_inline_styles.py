@@ -289,3 +289,22 @@ class MediaQueryConsolidationTests(SimpleTestCase):
         self.assertLess(products, stadium,
                         '1200px 块内 .stadium-products-grid 必须在 .products-grid 之后，'
                         '否则 /stadium-lighting/ 会变三列')
+
+    def test_stadium_table_headers_follow_the_writing_direction(self):
+        """2026-12-18: RTL 下表头必须贴单元格的起始边，不能钉在物理左侧。
+
+        ``text-align: left`` 在 ``[dir="rtl"]`` 下与单元格的默认右对齐相反：
+        /ar/ 的表头贴物理左边，而 td 从右边开始，两者错开。``start`` 在两种
+        方向下都等于「起始边」，因此不需要再加一条 ``[dir="rtl"]`` 覆盖。
+        """
+        base = re.search(
+            r'\.stadium-selection-table th\s*\{[^}]*\}', self.no_comments)
+        self.assertIsNotNone(
+            base, '.stadium-selection-table th 规则缺失')
+        rule = base.group(0)
+        self.assertIn(
+            'text-align: start', rule,
+            '表头必须用随方向的逻辑值 start（RTL 下才能和 td 对齐）')
+        self.assertNotRegex(
+            rule, r'text-align:\s*(?:left|right)',
+            '表头又回到了物理方向；RTL 下会与单元格起始边错开')

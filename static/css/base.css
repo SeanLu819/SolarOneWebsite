@@ -1162,7 +1162,9 @@
     font-size: 15px;
   }
   .stadium-selection-table th {
-    text-align: left;
+    /* `start` follows the writing direction: LTR headers align with the
+       left cell edge, RTL headers with the right one (2026-12-18). */
+    text-align: start;
     padding: 12px 14px;
     border-bottom: 1px solid var(--line);
     font-weight: 600;
