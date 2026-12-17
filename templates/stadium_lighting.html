@@ -49,9 +49,61 @@ on this template regardless of which sport renders it.
       <span class="section-accent-label section-accent-label--compact">{{ landing_accent|default:d_accent }}</span>
       {% trans "LED Stadium Lighting" as d_h1 %}
       <h1 class="section-title stadium-h1">{{ landing_h1|default:d_h1 }}</h1>
-      {% trans "Venue lighting is decided by two things: whether the fixture can be aimed without glare into the camera positions, and whether the photometric file matches the seating geometry. SolarOne builds both — broadcast-grade stadium floodlights for televised matches, and modular LED flood lights from 80 W to 1280 W for training grounds and club venues." as d_intro %}
+      {% trans "Stadium lights are decided by two things: whether the fixture can be aimed without glare into the camera positions, and whether the photometric file matches the seating geometry. SolarOne builds both — broadcast-grade stadium floodlights for televised matches, and modular LED flood lights from 80 W to 1280 W for training grounds and club venues." as d_intro %}
       <p class="section-body">{{ landing_intro|default:d_intro }}</p>
     </div>
+
+    {% if show_package_block %}
+    {% comment %}
+    "What decides the package" (2026-12-17). The page owns the term "stadium
+    lights" but never said how a package is priced. Four decisions, one
+    paragraph each, then a small table that pins each decision to a delivered
+    project. Reuses the existing stadium table classes — no new component.
+    Scoped to the hub: the examples are football venues, and football/tennis
+    already carry their own sport-specific lead.
+    {% endcomment %}
+    <h2 class="section-title stadium-h2">{% trans "What decides the package" %}</h2>
+    <p class="section-body stadium-section-lead">{% trans "Four decisions fix the price and the performance of a stadium lighting package. None of them is the wattage of a single fixture." %}</p>
+
+    <p class="section-body"><strong>{% trans "Target illuminance." %}</strong> {% blocktrans %}A high school field is specified in foot-candles, a televised stadium in lux, and every other decision follows from that number: 30 fc at Bohemia Manor High School, 50 fc at McIntosh County Academy, 2200 lux at Yuanshen Sports Centre Stadium.{% endblocktrans %}</p>
+    <p class="section-body"><strong>{% trans "Fixture count." %}</strong> {% blocktrans %}The count is the target output divided by the luminaire, not a round number chosen in advance. Bohemia Manor replaced 40 × 1500 W metal halide with 48 × FL9M-630W on the same poles; Yuanshen runs 320 × FL12M-1000W to reach 2200 lux.{% endblocktrans %}</p>
+    <p class="section-body"><strong>{% trans "Pole positions and height." %}</strong> {% blocktrans %}Mast position and height set the aim angle and the uniformity. Reusing the existing poles keeps a retrofit inside budget — Perryville and McIntosh were both one-for-one retrofits — while a new build can trade mast height against fixture count.{% endblocktrans %}</p>
+    <p class="section-body"><strong>{% trans "Glare and camera positions." %}</strong> {% blocktrans %}A floodlight in the camera’s line of sight bands a broadcast feed and glares into the stand below it. That is why the VSP series is aimed asymmetrically and kept out of the camera-side seating.{% endblocktrans %}</p>
+
+    <div class="stadium-table-scroll">
+      <table class="stadium-selection-table">
+        <thead>
+          <tr>
+            <th>{% trans "Decision" %}</th>
+            <th>{% trans "What it fixes" %}</th>
+            <th>{% trans "Delivered example" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>{% trans "Target illuminance" %}</td>
+            <td>{% trans "The fc or lux figure the league or broadcaster checks" %}</td>
+            <td>{% trans "30 fc at Bohemia Manor, 50 fc at McIntosh, 2200 lux at Yuanshen" %}</td>
+          </tr>
+          <tr>
+            <td>{% trans "Fixture count" %}</td>
+            <td>{% trans "Output per fixture multiplied by the count" %}</td>
+            <td>{% trans "48 × FL9M-630W replaced 40 × 1500 W metal halide at Bohemia Manor" %}</td>
+          </tr>
+          <tr>
+            <td>{% trans "Pole positions and height" %}</td>
+            <td>{% trans "Aim angle, uniformity and whether existing poles can be reused" %}</td>
+            <td>{% trans "Perryville and McIntosh kept their original poles" %}</td>
+          </tr>
+          <tr>
+            <td>{% trans "Glare and camera positions" %}</td>
+            <td>{% trans "Optics and aiming that keep the light out of the camera" %}</td>
+            <td>{% trans "Yuanshen: 2200 lux at U0 0.8 for broadcast" %}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
 
     {# ---- Luminaires -------------------------------------------------- #}
     {% trans "Stadium Floodlights" as d_product_heading %}
@@ -131,6 +183,12 @@ on this template regardless of which sport renders it.
             <td>{% blocktrans %}FL4M–FL6M, 320–480 W{% endblocktrans %}</td>
             <td>{% blocktrans %}Asymmetric, low glare{% endblocktrans %}</td>
             <td>{% blocktrans %}Pole, 6–10 m{% endblocktrans %}</td>
+          </tr>
+          <tr>
+            <td>{% blocktrans %}High school / NCAA baseball{% endblocktrans %}</td>
+            <td>{% blocktrans %}VSP-12M or M Series{% endblocktrans %}</td>
+            <td>{% blocktrans %}50/30 fc, 2.0:1{% endblocktrans %}</td>
+            <td>{% blocktrans %}Pole 20–30 m{% endblocktrans %}</td>
           </tr>
           {% endif %}
         </tbody>

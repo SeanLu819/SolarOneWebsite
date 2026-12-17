@@ -1986,6 +1986,168 @@ msgstr "Bitte füllen Sie die folgenden Pflichtfelder aus: %(fields)s."
 msgid "Request a Lighting Proposal"
 msgstr "Beleuchtungskonzept anfragen"
 
+#: templates/stadium_lighting.html
+msgid ""
+"Stadium lights are decided by two things: whether the fixture can be aimed "
+"without glare into the camera positions, and whether the photometric file "
+"matches the seating geometry. SolarOne builds both — broadcast-grade "
+"stadium floodlights for televised matches, and modular LED flood lights "
+"from 80 W to 1280 W for training grounds and club venues."
+msgstr ""
+"Stadionlichter werden von zwei Dingen bestimmt: ob die Leuchte blendfrei "
+"auf die Kamerapositionen ausgerichtet werden kann, und ob die "
+"photometrische Datei zur Geometrie der Ränge passt. SolarOne baut beides — "
+"sendetaugliche Stadionflutlichter für televisierte Spiele und modulare "
+"LED-Flutlichter von 80 W bis 1280 W für Trainingsplätze und Vereinsanlagen."
+
+#: templates/stadium_lighting.html
+msgid "What decides the package"
+msgstr "Was das Beleuchtungspaket bestimmt"
+
+#: templates/stadium_lighting.html
+msgid ""
+"Four decisions fix the price and the performance of a stadium lighting "
+"package. None of them is the wattage of a single fixture."
+msgstr ""
+"Vier Entscheidungen bestimmen Preis und Leistung eines "
+"Stadion-Beleuchtungspakets. Keine davon ist die Wattzahl einer einzelnen "
+"Leuchte."
+
+#: templates/stadium_lighting.html
+msgid "Target illuminance."
+msgstr "Zielbeleuchtungsstärke."
+
+#: templates/stadium_lighting.html
+msgid ""
+"A high school field is specified in foot-candles, a televised stadium in "
+"lux, and every other decision follows from that number: 30 fc at Bohemia "
+"Manor High School, 50 fc at McIntosh County Academy, 2200 lux at Yuanshen "
+"Sports Centre Stadium."
+msgstr ""
+"Ein Highschool-Feld wird in Foot-candles ausgelegt, ein televisiertes "
+"Stadion in Lux, und alle weiteren Entscheidungen folgen aus dieser Zahl: 30 "
+"fc an der Bohemia Manor High School, 50 fc an der McIntosh County Academy, "
+"2200 Lux im Yuanshen Sports Centre Stadium."
+
+#: templates/stadium_lighting.html
+msgid "Fixture count."
+msgstr "Leuchtenanzahl."
+
+#: templates/stadium_lighting.html
+msgid ""
+"The count is the target output divided by the luminaire, not a round number "
+"chosen in advance. Bohemia Manor replaced 40 × 1500 W metal halide with 48 "
+"× FL9M-630W on the same poles; Yuanshen runs 320 × FL12M-1000W to reach "
+"2200 lux."
+msgstr ""
+"Die Anzahl ergibt sich aus der Zielleistung geteilt durch die Leuchte, "
+"nicht aus einer vorab gewählten runden Zahl. Bohemia Manor ersetzte 40 × "
+"1500 W Metallhalogenid durch 48 × FL9M-630W an denselben Masten; Yuanshen "
+"betreibt 320 × FL12M-1000W für 2200 Lux."
+
+#: templates/stadium_lighting.html
+msgid "Pole positions and height."
+msgstr "Mastposition und -höhe."
+
+#: templates/stadium_lighting.html
+msgid ""
+"Mast position and height set the aim angle and the uniformity. Reusing the "
+"existing poles keeps a retrofit inside budget — Perryville and McIntosh "
+"were both one-for-one retrofits — while a new build can trade mast height "
+"against fixture count."
+msgstr ""
+"Position und Höhe der Masten bestimmen Ausrichtwinkel und Gleichmäßigkeit. "
+"Die vorhandenen Masten weiterzuverwenden hält einen Retrofit im Budget — "
+"Perryville und McIntosh waren beide 1:1-Retrofits —, während ein Neubau "
+"Mashöhe gegen Leuchtenanzahl tauschen kann."
+
+#: templates/stadium_lighting.html
+msgid "Glare and camera positions."
+msgstr "Blendung und Kamerapositionen."
+
+#: templates/stadium_lighting.html
+msgid ""
+"A floodlight in the camera’s line of sight bands a broadcast feed and "
+"glares into the stand below it. That is why the VSP series is aimed "
+"asymmetrically and kept out of the camera-side seating."
+msgstr ""
+"Eine Leuchte in der Sichtlinie der Kamera erzeugt Streifen im "
+"Übertragungssignal und blendet den Rang darunter. Deshalb wird die "
+"VSP-Serie asymmetrisch ausgerichtet und aus den kameraseitigen Rängen "
+"herausgehalten."
+
+#: templates/stadium_lighting.html
+msgid "Decision"
+msgstr "Entscheidung"
+
+#: templates/stadium_lighting.html
+msgid "What it fixes"
+msgstr "Was sie festlegt"
+
+#: templates/stadium_lighting.html
+msgid "Delivered example"
+msgstr "Geliefertes Beispiel"
+
+#: templates/stadium_lighting.html
+msgid "Target illuminance"
+msgstr "Zielbeleuchtungsstärke"
+
+#: templates/stadium_lighting.html
+msgid "The fc or lux figure the league or broadcaster checks"
+msgstr "Der fc- oder Lux-Wert, den Liga oder Sender prüfen"
+
+#: templates/stadium_lighting.html
+msgid "30 fc at Bohemia Manor, 50 fc at McIntosh, 2200 lux at Yuanshen"
+msgstr "30 fc in Bohemia Manor, 50 fc in McIntosh, 2200 Lux in Yuanshen"
+
+#: templates/stadium_lighting.html
+msgid "Output per fixture multiplied by the count"
+msgstr "Lichtstrom je Leuchte mal Anzahl"
+
+#: templates/stadium_lighting.html
+msgid "48 × FL9M-630W replaced 40 × 1500 W metal halide at Bohemia Manor"
+msgstr "48 × FL9M-630W ersetzten 40 × 1500 W Metallhalogenid in Bohemia Manor"
+
+#: templates/stadium_lighting.html
+msgid "Pole positions and height"
+msgstr "Mastposition und -höhe"
+
+#: templates/stadium_lighting.html
+msgid "Aim angle, uniformity and whether existing poles can be reused"
+msgstr "Ausrichtwinkel, Gleichmäßigkeit und Wiederverwendung vorhandener Masten"
+
+#: templates/stadium_lighting.html
+msgid "Perryville and McIntosh kept their original poles"
+msgstr "Perryville und McIntosh behielten ihre Originalmaste"
+
+#: templates/stadium_lighting.html
+msgid "Glare and camera positions"
+msgstr "Blendung und Kamerapositionen"
+
+#: templates/stadium_lighting.html
+msgid "Optics and aiming that keep the light out of the camera"
+msgstr "Optik und Ausrichtung, die das Licht aus der Kamera halten"
+
+#: templates/stadium_lighting.html
+msgid "Yuanshen: 2200 lux at U0 0.8 for broadcast"
+msgstr "Yuanshen: 2200 Lux bei U0 0,8 für Broadcast"
+
+#: templates/stadium_lighting.html
+msgid "High school / NCAA baseball"
+msgstr "Baseball Highschool / NCAA"
+
+#: templates/stadium_lighting.html
+msgid "VSP-12M or M Series"
+msgstr "VSP-12M oder M-Serie"
+
+#: templates/stadium_lighting.html
+msgid "50/30 fc, 2.0:1"
+msgstr "50/30 fc, 2,0:1"
+
+#: templates/stadium_lighting.html
+msgid "Pole 20–30 m"
+msgstr "Mast 20–30 m"
+
 #: pages/views/views_projects.py
 msgid "Football Stadium Lights and Football Field Lighting"
 msgstr "Stadionlichter und Fußballfeld-Beleuchtung"
@@ -2096,3 +2258,51 @@ msgstr ""
 "Zielbeleuchtungsstärke, nicht aus einer Preisliste. Senden Sie die "
 "Mastanordnung und die aktuelle Leistung, und wir liefern einen "
 "1:1-Vergleich für Ihr Feld."
+
+#: pages/views/views_stadium.py
+msgid "How do you light a baseball outfield without glare to the fielders?"
+msgstr "Wie beleuchtet man ein Baseball-Outfield ohne Blendung der Feldspieler?"
+
+#: pages/views/views_stadium.py
+msgid ""
+"Outfielders chase fly balls with their eyes up and out, so a floodlight "
+"inside that line of sight reads as a white ball. The masts go behind the "
+"outfield wall and outside the foul lines, the asymmetric optics are aimed "
+"across the field rather than down the foul line, and the cut-off stays "
+"below the fielder’s eye line. The Carroll County Sports Complex was lit "
+"this way and measures 50 fc in the infield, 30 fc in the outfield at 2.0:1."
+msgstr ""
+"Outfielder jagen Flugbälle mit Blick nach oben und außen, deshalb wirkt "
+"eine Leuchte in dieser Sichtlinie wie ein weißer Ball. Die Masten stehen "
+"hinter dem Outfield-Zaun und außerhalb der Foullinien, die asymmetrische "
+"Optik zielt quer über das Feld statt entlang der Linie, und die "
+"Abblendkante bleibt unter der Augenhöhe des Feldspielers. Der Carroll "
+"County Sports Complex wurde so beleuchtet und misst 50 fc im Infield, 30 fc "
+"im Outfield bei 2,0:1."
+
+#: pages/views/views_stadium.py
+msgid "How do foot-candles convert to lux on a stadium spec?"
+msgstr "Wie rechnet man Foot-candles bei einer Stadion-Ausschreibung in Lux um?"
+
+#: pages/views/views_stadium.py
+msgid ""
+"One foot-candle is 10.76 lux, so 30 fc is about 320 lux and 2200 lux is "
+"about 204 fc. This site quotes the unit the project was specified in: 30 fc "
+"at Bohemia Manor High School, 2200 lux at Yuanshen Sports Centre Stadium. "
+"Send the requirement in either unit and the photometric layout comes back "
+"in the same one."
+msgstr ""
+"Ein Foot-candle entspricht 10,76 Lux, also sind 30 fc etwa 320 Lux und 2200 "
+"Lux etwa 204 fc. Diese Seite nennt die Einheit, in der das Projekt "
+"ausgeschrieben wurde: 30 fc an der Bohemia Manor High School, 2200 Lux im "
+"Yuanshen Sports Centre Stadium. Senden Sie die Anforderung in einer der "
+"beiden Einheiten, und das photometrische Layout kommt in derselben zurück."
+
+
+#: pages/views/views_stadium.py
+msgid "Stadium Lights — LED Sports Lighting | SolarOne"
+msgstr "Stadionlichter — LED-Sportbeleuchtung | SolarOne"
+
+#: templates/stadium_lighting.html
+msgid "Fixture count"
+msgstr "Leuchtenanzahl"

@@ -205,6 +205,53 @@ class StadiumPageTests(TestCase):
                     'description is %d chars: %r'
                     % (len(html_mod.unescape(desc)), desc))
 
+    def test_title_holds_the_stadium_lights_term(self):
+        """2026-12-17: the SERP title now bids on "stadium lights" (2 900/mo).
+
+        ``led stadium lights`` is deliberately left to the two VSP product
+        pages, so the hub title must not claim it.
+        """
+        body = self._get('/stadium-lighting/')
+        title = re.search(r'<title>(.*?)</title>', body, re.S).group(1)
+        self.assertIn('stadium lights', title.lower())
+        self.assertNotIn('led stadium lights', title.lower())
+
+    def test_h1_keeps_its_brand_voice_and_the_body_names_stadium_lights(self):
+        """The H1 stays "LED Stadium Lighting"; the intro's first sentence
+        carries the head term in natural prose."""
+        body = self._get('/stadium-lighting/')
+        h1 = re.search(r'<h1[^>]*>(.*?)</h1>', body, re.S).group(1)
+        self.assertEqual(_text(h1), 'LED Stadium Lighting')
+        intro = re.search(
+            r'<div class="stadium-intro">.*?<p class="section-body">(.*?)</p>',
+            body, re.S)
+        self.assertIsNotNone(intro, 'stadium intro paragraph not found')
+        first = _text(intro.group(1)).split('. ')[0]
+        self.assertIn('stadium lights', first.lower())
+
+    def test_what_decides_the_package_renders_four_decisions_and_a_table(self):
+        body = self._get('/stadium-lighting/')
+        self.assertIn('What decides the package', body)
+        for decision in ('Target illuminance', 'Fixture count',
+                         'Pole positions and height',
+                         'Glare and camera positions'):
+            with self.subTest(decision=decision):
+                self.assertIn(decision, body)
+        # The new block reuses the selection table component rather than
+        # inventing a second one: two tables, same class.
+        self.assertEqual(body.count('class="stadium-selection-table"'), 2,
+                         'the package block must reuse stadium-selection-table')
+        for anchor in ('Bohemia Manor', 'McIntosh', 'Perryville', 'Yuanshen'):
+            with self.subTest(anchor=anchor):
+                self.assertIn(anchor, body)
+
+    def test_the_selection_table_gains_a_baseball_row(self):
+        body = self._get('/stadium-lighting/')
+        for cell in ('High school / NCAA baseball', 'VSP-12M or M Series',
+                     '50/30 fc, 2.0:1', 'Pole 20–30 m'):
+            with self.subTest(cell=cell):
+                self.assertIn(cell, body)
+
     def test_canonical_is_self_referencing(self):
         """A collection page whose canonical points elsewhere is not indexable."""
         for lang in ('en', 'fr', 'de'):

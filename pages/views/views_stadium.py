@@ -181,6 +181,37 @@ STADIUM_FAQ = [
             'documentation ships with the quotation.'
         ),
     },
+    {
+        # 2026-12-17: the baseball row of the selection table needs its own
+        # glare answer — outfielders look up and out, straight at the masts.
+        'question': (
+            'How do you light a baseball outfield without glare to the '
+            'fielders?'
+        ),
+        'answer': (
+            'Outfielders chase fly balls with their eyes up and out, so a '
+            'floodlight inside that line of sight reads as a white ball. The '
+            'masts go behind the outfield wall and outside the foul lines, '
+            'the asymmetric optics are aimed across the field rather than '
+            'down the foul line, and the cut-off stays below the fielder’s '
+            'eye line. The Carroll County Sports Complex was lit this way and '
+            'measures 50 fc in the infield, 30 fc in the outfield at 2.0:1.'
+        ),
+    },
+    {
+        # 2026-12-17: the fc ↔ lux conversion is the question behind every
+        # North American / European spec sheet mismatch. The two anchors are
+        # the numbers the site already publishes for delivered projects.
+        'question': 'How do foot-candles convert to lux on a stadium spec?',
+        'answer': (
+            'One foot-candle is 10.76 lux, so 30 fc is about 320 lux and '
+            '2200 lux is about 204 fc. This site quotes the unit the project '
+            'was specified in: 30 fc at Bohemia Manor High School, 2200 lux '
+            'at Yuanshen Sports Centre Stadium. Send the requirement in '
+            'either unit and the photometric layout comes back in the same '
+            'one.'
+        ),
+    },
 ]
 
 
@@ -312,8 +343,12 @@ def stadium_lighting(request):
     inquiry_products = list(category_products) + list(featured)
 
     context.update({
+        # v1.10.49 (2026-12-17): the SERP title now carries the head term
+        # "stadium lights" (2 900/mo) instead of only "stadium lighting".
+        # 47 characters, inside the 60-char title budget; "led stadium lights"
+        # is deliberately left to the two VSP product pages.
         'page_title': _t(
-            'LED Stadium Lighting — SolarOne Sports Floodlights', lang),
+            'Stadium Lights — LED Sports Lighting | SolarOne', lang),
         # 158 characters, inside the 160-char SERP budget this project holds
         # every other description to. The first draft ran to 209 and was
         # truncated mid-sentence in the SERP, wasting the tail.
@@ -323,6 +358,10 @@ def stadium_lighting(request):
             'venue projects.', lang),
         'landing_products': featured,
         'landing_venues': venues,
+        # 2026-12-17: the "What decides the package" block explains how a
+        # stadium package is priced. Scoped to this hub — its examples are the
+        # football venues, and the sport pages pass their own intro.
+        'show_package_block': True,
         # Direct inquiry path (2026-12-17): the two sport hubs and this page
         # previously carried product and case cards but no way to ask for a
         # quote. `ref=sample` reuses the product page's existing prefill

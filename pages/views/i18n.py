@@ -168,12 +168,12 @@ _SIDEBAR_I18N = {
     # through _t() in pages/views/views_stadium.py:179-187. They were missing
     # here, so /fr/ /de/ /es/ /ru/ /ar/ served English under a localized URL —
     # a self-contradicting hreflang signal. Two strings, five languages each.
-    'LED Stadium Lighting — SolarOne Sports Floodlights': {
-        'fr': 'Éclairage de Stade LED — Projecteurs Sportifs SolarOne',
-        'es': 'Iluminación LED para Estadios — Proyectores Deportivos SolarOne',
-        'de': 'LED-Stadionbeleuchtung — SolarOne Sportflutlichter',
-        'ar': 'إضاءة ملاعب LED — كشافات SolarOne الرياضية',
-        'ru': 'LED-освещение стадионов — Спортивные прожекторы SolarOne',
+    'Stadium Lights — LED Sports Lighting | SolarOne': {
+        'fr': 'Projecteurs de stade — éclairage sportif LED | SolarOne',
+        'es': 'Luces de estadio — iluminación deportiva LED | SolarOne',
+        'de': 'Stadionlichter — LED-Sportbeleuchtung | SolarOne',
+        'ar': 'إضاءة الملاعب — إضاءة رياضية LED | SolarOne',
+        'ru': 'Освещение стадионов — спортивные LED-прожекторы | SolarOne',
     },
     'SolarOne LED stadium lighting: broadcast-grade VSP floodlights and modular LED floods from 80 W to 1280 W, with 20 delivered venue projects.': {
         'fr': 'Éclairage LED de stade SolarOne : projecteurs VSP de qualité diffusion et floods LED modulaires de 80 W à 1280 W, avec 20 projets de sites livrés.',

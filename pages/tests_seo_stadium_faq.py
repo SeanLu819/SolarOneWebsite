@@ -249,6 +249,23 @@ class StadiumFaqTests(TestCase):
                         phrase.lower(), blob,
                         f'FAQ 声称了仓库里没有的数据：{phrase!r}')
 
+    def test_the_faq_now_answers_baseball_glare_and_fc_to_lux(self):
+        """2026-12-17: two questions the selection table creates.
+
+        The new baseball row and the fc/lux split between North American and
+        European specs each need an answer; both are pinned to delivered
+        project numbers rather than to a conversion table alone.
+        """
+        self.assertEqual(len(STADIUM_FAQ), 9)
+        questions = ' '.join(item['question'] for item in STADIUM_FAQ).lower()
+        self.assertIn('baseball outfield', questions)
+        self.assertIn('foot-candles', questions)
+        answers = ' '.join(item['answer'] for item in STADIUM_FAQ)
+        for probe in ('10.76', '30 fc', '2200 lux', '50 fc', '2.0:1'):
+            with self.subTest(probe=probe):
+                self.assertIn(probe, answers)
+
+
     def test_the_faq_answers_are_plain_strings_with_no_markup(self):
         """The blob is injected `|safe` with no escaping. A `<` in the text
         would let the constant close the script tag. Same invariant the product
