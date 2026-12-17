@@ -2622,6 +2622,26 @@
     flex-wrap: wrap;
   }
 
+  /* About page — "Before You Order" checklist (2026-12-17): closing line and
+     the two text links to /contact/ and /projects/. No new breakpoints. */
+  .about-check-footer {
+    max-width: 560px;
+    margin: 40px auto 20px;
+    text-align: center;
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: var(--ink-mute);
+  }
+  .about-check-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 28px;
+    justify-content: center;
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+  .about-check-links a { color: var(--accent-text); }
+
   .about-pillar, .about-service-card, .about-optic-card {
     transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
   }

@@ -252,16 +252,23 @@ class ProductFaqDifferentiationTests(SimpleTestCase):
                     in_use, [],
                     f'{category} is now used by {in_use} but has no FAQ set')
 
-    def test_every_faq_set_has_exactly_six_entries(self):
+    def test_every_faq_set_has_the_expected_entry_count(self):
         """Six is the pre-existing contract (``tests_qa_bgroup`` counts
         ``<details>``), and six is what the layout and the JSON-LD block were
-        designed around. Changing it means changing the contract deliberately.
+        designed around. ``SPORTS_LIGHTING`` carries eight: the two VSP product
+        pages added a 4200 W coverage question and a 9M-vs-12M question
+        (2026-12-17, ``led stadium lights`` batch). Changing any count means
+        changing the contract deliberately.
         """
+        #: Written out literally (iron law 4b); every other category keeps six.
+        expected_counts = {'SPORTS_LIGHTING': 8}
         for category, faq in sorted(PRODUCT_FAQ_BY_CATEGORY.items()):
+            expected = expected_counts.get(category, 6)
             with self.subTest(category=category):
                 self.assertEqual(
-                    len(faq), 6,
-                    f'{category}: expected 6 FAQ entries, got {len(faq)}')
+                    len(faq), expected,
+                    f'{category}: expected {expected} FAQ entries, '
+                    f'got {len(faq)}')
 
     def test_no_duplicate_question_within_a_set(self):
         for category, faq in sorted(PRODUCT_FAQ_BY_CATEGORY.items()):

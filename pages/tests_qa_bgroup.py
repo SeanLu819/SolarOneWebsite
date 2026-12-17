@@ -4,7 +4,8 @@ These tests are written by the QA engineer to *independently* verify the
 engineer's four changes — not to trust the engineer's own test classes. They
 focus on the gaps the engineer's tests leave open:
 
-* B3 — content fact-check of the 6 FAQ entries (no invented business data),
+* B3 — content fact-check of the FAQ entries (6 per category, 8 on the two VSP
+       sports pages; no invented business data),
        A-group JSON-LD iron-law compliance at the template level, visible
        ``<summary>`` markup, and an encoding/XSS adversarial probe.
 * B4 — RFC-822 ``pubDate`` actually parses via ``email.utils.parsedate_to_datetime``,
@@ -304,23 +305,25 @@ class ProductFaqQaVerificationTests(TestCase):
             self.assertNotIn('{%', faq_block,
                              f'{name}: FAQPage block must not template-concatenate')
 
-    def test_faq_visible_section_has_six_summaries_and_visible_answers(self):
+    def test_faq_visible_section_has_one_summary_per_expected_entry(self):
         for path in self.PATHS:
             html = self._rendered(path)
             self.assertIn('class="detail-faq"', html)
+            expected = PRODUCT_FAQ_BY_CATEGORY[self.PATH_CATEGORY[path]]
             self.assertEqual(
-                html.count('<details'), 6,
-                f'{path}: expected 6 <details>, got {html.count("<details")}')
+                html.count('<details'), len(expected),
+                f'{path}: expected {len(expected)} <details>, '
+                f'got {html.count("<details")}')
             self.assertEqual(
-                html.count('<summary'), 6,
-                f'{path}: expected 6 <summary>, got {html.count("<summary")}')
+                html.count('<summary'), len(expected),
+                f'{path}: expected {len(expected)} <summary>, '
+                f'got {html.count("<summary")}')
             # Answers are server-rendered (visible without JS): every question
             # and answer of THIS page's category must appear in the HTML.
             # v1.10.20: the probe is derived from the constant the page is
             # supposed to render, so re-splitting the sets cannot silently
             # un-verify the no-JS channel (the old probe hard-coded the sports
             # answer, which only appeared on sports pages after the split).
-            expected = PRODUCT_FAQ_BY_CATEGORY[self.PATH_CATEGORY[path]]
             for entry in expected:
                 self.assertIn(
                     entry['answer'][:60], html,

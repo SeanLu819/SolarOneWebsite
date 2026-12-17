@@ -20,8 +20,10 @@ from pages.redirects import redirect_target_for_product
 # ---------------------------------------------------------------------------
 # Product FAQ (B3, SEO/GEO 2026-09; per-category split v1.10.20)
 #
-# Six high-value Q&A based strictly on confirmed product facts already in the
-# repository (seed data / copy). These are CONSTANTS authored by us — never
+# Six high-value Q&A per category (eight for SPORTS_LIGHTING after the two
+# VSP product-page entries added 2026-12-17), based strictly on confirmed
+# product facts already in the repository (seed data / copy). These are
+# CONSTANTS authored by us — never
 # user input — so they are safe to inject wholesale into JSON-LD via
 # ``{{ product_faq_json|safe }}`` (see the JSON-LD iron law in AGENTS.md: the
 # whole blob is built in Python with ``json.dumps``, not concatenated in the
@@ -84,6 +86,15 @@ _SHARED_FAQ = [
 _SHARED_FAQ_BY_KEY = {entry['question']: entry for entry in _SHARED_FAQ}
 
 #: Arena / stadium / broadcast venues: flicker, lux levels, HDTV, the VSP drive.
+#:
+#: 2026-12-17 (first-wave #2): the two VSP product pages are the only seeded
+#: products in this category, and they are the transaction endpoint for
+#: ``led stadium lights``. Two project-anchored entries were appended below —
+#: one 4200 W pole's coverage and the 9M-vs-12M choice — because those are the
+#: questions a buyer asks on a broadcast-grade product page. Both answers cite
+#: numbers from the projects the two pages already show (Yuanshen 2,200 lux /
+#: U0 ≥0.8 across a 160,000 sqm, 20,000-seat stadium; Chunan >3,200 lux at
+#: U0 0.90 on a 40 m landmark) rather than a generic rule of thumb.
 _SPORTS_FAQ = [
     {
         'question': 'Are SolarOne stadium lights flicker-free for broadcast?',
@@ -106,6 +117,30 @@ _SPORTS_FAQ = [
         'answer': (
             'Yes. The M Series is modular from 80 W to 1280 W, with '
             'field-replaceable modules that keep maintenance downtime short.'
+        ),
+    },
+    {
+        'question': 'How much area does one 4200 W LED stadium light pole cover?',
+        'answer': (
+            'A single 4200 W pole is aimed at one section of the playing '
+            'surface, so the area it covers is set by mounting height, beam '
+            'angle and the target lux level, not by a fixed rule. At Yuanshen '
+            'Sports Centre Stadium — a 160,000 sqm, 20,000-seat venue — the '
+            'design target was 2,200 lux average with U0 ≥0.8 and Ra >80. Send '
+            'your drawing and we return the pole schedule with the DIALux '
+            'study.'
+        ),
+    },
+    {
+        'question': 'Should I choose the 9M or the 12M VSP LED stadium light?',
+        'answer': (
+            'Choose by throw distance, not wattage: both are 4200 W. The 9M '
+            'optic is the tighter, shorter-throw version; the 12M throws the '
+            'same output further for tall masts and long distances. The '
+            'Chunan Velodrome — a 40 m landmark with a 250 m track — needed '
+            'over 3,200 lux at U0 0.90, while Yuanshen needed 2,200 lux '
+            'average at U0 ≥0.8. Send the mounting height and site drawing '
+            'and we confirm the optic in the DIALux model.'
         ),
     },
 ]
@@ -243,11 +278,14 @@ PRODUCT_FAQ = PRODUCT_FAQ_BY_CATEGORY['AREA_SITE']
 
 
 def product_faq_for(product):
-    """Return the FAQ list for ``product`` — 6 entries, chosen by category.
+    """Return the FAQ list for ``product`` — 6 entries by category.
 
-    Falls back to the shared-only core if a category ever arrives that is not
-    in the map, so a new ``CATEGORY_CHOICES`` value degrades to fewer
-    questions rather than an empty section or a KeyError.
+    ``SPORTS_LIGHTING`` carries 8: the shared core plus the five sports entries,
+    two of which are the VSP-specific questions added for the ``led stadium
+    lights`` product pages (2026-12-17). Falls back to the shared-only core if a
+    category ever arrives that is not in the map, so a new
+    ``CATEGORY_CHOICES`` value degrades to fewer questions rather than an empty
+    section or a KeyError.
     """
     category = getattr(product, 'category', '') or ''
     return PRODUCT_FAQ_BY_CATEGORY.get(category) or _SHARED_FAQ

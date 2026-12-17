@@ -253,11 +253,13 @@ class CategoryKeywordSearchDemandTests(TestCase):
     ``stadium lights`` 2,900/mo 与 ``led stadium lights`` 1,000/mo 且 KD 6
     （本站体积/难度性价比最好的机会）。故重切为 ``LED Stadium Light``。
 
-    2026-09-30 二次收敛（方案 A）：**复数头部词归 /products/sports-lighting/
-    hub 独占**（一词一页），产品详情 title 走单数词族 ``LED Stadium Light``，
-    避免两个页面抢同一查询；描述侧保留 ``stadium light`` 自然提及继续强化
-    相关性。这两个用例锁住"按搜索需求而非内部分类名措辞"的决策，防止有人照着
-    ``Product.CATEGORY_CHOICES`` 把它改回内部叫法。
+    2026-09-30 二次收敛（方案 A）：**复数头部词归产品页的单数公式之外**——
+    产品详情 title 走单数词族 ``LED Stadium Light``，避免与 hub 抢同一查询。
+    2026-12-17（第一波 #2）反转了其中两个页面的部分：两个 VSP 产品页是
+    ``led stadium lights`` 的交易型终点，改为通过 ``translations.en.seo_title``
+    显式覆盖成复数（``LED Stadium Lights VSP-… | SolarOne``），公式与
+    ``CATEGORY_KEYWORD`` 本身仍是单数。这两个用例锁住"按搜索需求而非内部
+    分类名措辞"的决策，以及"复数只存在于显式覆盖、不在公式里"的边界。
     """
 
     def test_sports_lighting_phrase_uses_the_wording_buyers_search(self):
@@ -267,19 +269,29 @@ class CategoryKeywordSearchDemandTests(TestCase):
         self.assertNotEqual(kw, 'LED Sports Stadium Lighting',
                             'internal-taxonomy phrasing came back')
 
-    def test_seed_sports_products_lead_with_stadium_lights(self):
+    #: The explicit override on the two ``led stadium lights`` transaction
+    #: pages. Written out literally (iron law 4b): deleting an override must
+    #: turn this red rather than silently falling back to the singular formula.
+    SPORTS_TITLE_OVERRIDES = {
+        'vsp-xxxxw-9m-yp': 'LED Stadium Lights VSP-4200W-9M-YP | SolarOne',
+        'vsp-xxxxw-12m-yp': 'LED Stadium Lights VSP-4200W-12M-YP | SolarOne',
+    }
+
+    def test_seed_sports_products_carry_the_plural_override(self):
         seed = _load_seed()
-        sports = [i for i in seed['products']
-                  if i.get('category') == 'SPORTS_LIGHTING']
-        self.assertTrue(sports, 'seed has no SPORTS_LIGHTING product to guard')
-        for item in sports:
-            p = _DictProduct(item)
-            title = p.seo_title('en')
-            self.assertTrue(
-                title.startswith('LED Stadium Light'),
-                f"{p.slug} title must lead with the searched phrase: {title!r}")
-            # Case-insensitive: body copy naturally reads "stadium light pole".
-            self.assertIn('stadium light', p.seo_description('en').lower(), p.slug)
+        by_slug = {p['slug']: p for p in seed['products']}
+        # The formula itself stays singular — the plural is a per-page copy
+        # decision, not a new category phrase bidding against the hub.
+        self.assertEqual(CATEGORY_KEYWORD['SPORTS_LIGHTING'], 'LED Stadium Light')
+        for slug, expected in self.SPORTS_TITLE_OVERRIDES.items():
+            with self.subTest(slug=slug):
+                self.assertIn(slug, by_slug,
+                              f'seed 里没有产品 {slug}')
+                p = _DictProduct(by_slug[slug])
+                self.assertEqual(p.category, 'SPORTS_LIGHTING')
+                self.assertEqual(p.seo_title('en'), expected)
+                self.assertIn('stadium light', p.seo_description('en').lower(),
+                              f'{slug}: meta description lost the head term')
 
 
 class SeoTitleLengthTests(TestCase):

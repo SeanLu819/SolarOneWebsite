@@ -1,8 +1,13 @@
-"""回归守卫：所有产品详情页 description 必须是单段（不含换行）。
+"""回归守卫：产品详情页 description 默认必须单段（不含换行）。
 
 对应 v1.10.x 内容精简任务——去掉第二段技术参数描述，使详情页文字与
 主图高度协调。守卫直接断言 seed 真源（``_load_seed()`` 即生产走的路径）
 的结构，不写死任何文案关键词。
+
+2026-12-17 起有两个**显式例外**：``led stadium lights`` 第一波 #2 把两个
+VSP 产品页的正文改成三段（转播级场馆 / 抗频闪广播表现 / DIALux + 结构设计 +
+48 小时方案），这是产品决策，不是回归。例外名单写死在 ``VSP_MULTI_PARAGRAPH_SLUGS``，
+其余 22 个产品仍必须是单段。
 
 铁律 #3：附变异探针，临时插入第二段确认守卫变红，再还原字节（绝不 git checkout）。
 """
@@ -12,6 +17,22 @@ from django.conf import settings
 from django.test import TestCase
 
 from pages.views.utils import _load_seed
+
+#: Product decision (2026-12-17): the two VSP transaction pages carry a
+#: three-paragraph description. Every other product stays single-paragraph.
+VSP_MULTI_PARAGRAPH_SLUGS = frozenset({
+    'vsp-xxxxw-9m-yp',
+    'vsp-xxxxw-12m-yp',
+})
+
+
+def _multi_paragraph_offenders(products):
+    return [
+        p.get('slug')
+        for p in products
+        if p.get('slug') not in VSP_MULTI_PARAGRAPH_SLUGS
+        and '\n' in (p.get('description') or '')
+    ]
 
 
 class ProductDescSingleParagraphTest(TestCase):
@@ -23,12 +44,21 @@ class ProductDescSingleParagraphTest(TestCase):
     def test_all_product_descriptions_single_paragraph(self):
         products = _load_seed()['products']
         self.assertGreater(len(products), 0, 'seed 里没有任何产品')
-        for p in products:
-            desc = p.get('description') or ''
-            self.assertNotIn(
-                '\n', desc,
-                f"{p['slug']} 的 description 仍含换行（多段），应精简为单段、去掉第二段技术参数描述"
-            )
+        self.assertEqual(
+            _multi_paragraph_offenders(products), [],
+            '这些产品的 description 仍含换行（多段），应精简为单段、'
+            '去掉第二段技术参数描述',
+        )
+
+    def test_vsp_pages_are_the_only_multi_paragraph_exception(self):
+        """The exception is pinned by name, not inferred from line breaks."""
+        by_slug = {p['slug']: p for p in _load_seed()['products']}
+        for slug in VSP_MULTI_PARAGRAPH_SLUGS:
+            with self.subTest(slug=slug):
+                self.assertIn(slug, by_slug)
+                self.assertEqual(
+                    (by_slug[slug].get('description') or '').count('\r\n\r\n'),
+                    2, f'{slug}: expected three paragraphs')
 
     def test_guard_catches_injected_second_paragraph(self):
         """变异探针：临时给某产品 description 插入第二段，断言守卫会变红（非空转）。
@@ -49,14 +79,17 @@ class ProductDescSingleParagraphTest(TestCase):
         if sd is not None:
             products = sd.SEED_DATA['products']
             self.assertGreater(len(products), 0)
-            target = products[0]
+            # Never target a VSP page: it is legitimately multi-paragraph, so
+            # injecting a newline there would prove nothing.
+            target = next(p for p in products
+                          if p.get('slug') not in VSP_MULTI_PARAGRAPH_SLUGS)
             original = target.get('description') or ''
             try:
                 target['description'] = original + '\nINJECTED SECOND PARAGRAPH'
                 u._seed_cache = None
-                with self.assertRaises(AssertionError):
-                    for p in _load_seed()['products']:
-                        self.assertNotIn('\n', p.get('description') or '')
+                self.assertTrue(
+                    _multi_paragraph_offenders(_load_seed()['products']),
+                    'injected second paragraph was not caught')
             finally:
                 target['description'] = original  # 还原内存对象，不碰 git
                 u._seed_cache = None
@@ -67,7 +100,7 @@ class ProductDescSingleParagraphTest(TestCase):
         try:
             d = json.loads(raw.decode('utf-8'))
             for p in d['products']:
-                if p['slug'] == 'rt590fl-s':
+                if p['slug'] not in VSP_MULTI_PARAGRAPH_SLUGS:
                     p['description'] = (p.get('description') or '') + '\nINJECTED SECOND PARAGRAPH'
                     break
             out = json.dumps(d, indent=2, ensure_ascii=False)
@@ -76,9 +109,9 @@ class ProductDescSingleParagraphTest(TestCase):
             out += '\r\n' if b'\r\n' in raw else '\n'
             path.write_bytes(out.encode('utf-8'))
             u._seed_cache = None
-            with self.assertRaises(AssertionError):
-                for p in _load_seed()['products']:
-                    self.assertNotIn('\n', p.get('description') or '')
+            self.assertTrue(
+                _multi_paragraph_offenders(_load_seed()['products']),
+                'injected second paragraph was not caught')
         finally:
             path.write_bytes(raw)  # 还原原始字节，不碰 git
             u._seed_cache = None

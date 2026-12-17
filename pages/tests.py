@@ -5669,7 +5669,11 @@ class JsonLdValidityTests(TestCase):
 
 class ProductFaqSchemaTests(TestCase):
     """B3 guard (SEO/GEO 2026-09): product pages emit a valid FAQPage JSON-LD
-    with exactly the 6 confirmed Q&A, and a visible (no-JS) FAQ section.
+    with exactly the confirmed Q&A, and a visible (no-JS) FAQ section.
+
+    Both paths are SPORTS_LIGHTING products, whose set carries eight entries
+    since the 2026-12-17 ``led stadium lights`` batch added the 4200 W coverage
+    and 9M-vs-12M questions. Every other category still ships six.
 
     Mirrors the JSON-LD acquisition pattern from JsonLdValidityTests but
     asserts the FAQPage-specific contract. ``HTTP_HOST='localhost'`` is passed
@@ -5681,6 +5685,8 @@ class ProductFaqSchemaTests(TestCase):
     # which only the sports FAQ set carries. fl6m/m-series are AREA_SITE and
     # would never show that question, so they cannot satisfy this assertion.
     PATHS = ('/products/vsp-xxxxw-9m-yp/', '/products/vsp-xxxxw-12m-yp/')
+    #: Number of entries those pages emit (``PRODUCT_FAQ_BY_CATEGORY``).
+    EXPECTED_ENTRIES = 8
 
     JSONLD_RE = re.compile(
         r'<script[^>]*type="application/ld\+json"[^>]*>(.*?)</script>',
@@ -5693,7 +5699,7 @@ class ProductFaqSchemaTests(TestCase):
         html = resp.content.decode('utf-8')
         return [m.group(1) for m in self.JSONLD_RE.finditer(html)], html
 
-    def test_faqpage_block_present_parseable_and_has_six_entries(self):
+    def test_faqpage_block_present_parseable_and_has_expected_entries(self):
         for path in self.PATHS:
             blocks, _ = self._blocks(path)
             faq_blocks = []
@@ -5710,8 +5716,9 @@ class ProductFaqSchemaTests(TestCase):
             self.assertEqual(len(faq_blocks), 1,
                              f'{path}: expected exactly 1 FAQPage block')
             main = faq_blocks[0].get('mainEntity', [])
-            self.assertEqual(len(main), 6,
-                             f'{path}: expected 6 FAQ entries, got {len(main)}')
+            self.assertEqual(len(main), self.EXPECTED_ENTRIES,
+                             f'{path}: expected {self.EXPECTED_ENTRIES} FAQ '
+                             f'entries, got {len(main)}')
             for item in main:
                 self.assertEqual(item.get('@type'), 'Question', path)
                 self.assertTrue(item.get('name'), f'{path}: empty question name')
@@ -5719,7 +5726,7 @@ class ProductFaqSchemaTests(TestCase):
                 self.assertEqual(ans.get('@type'), 'Answer', path)
                 self.assertTrue(ans.get('text'), f'{path}: empty answer text')
 
-    def test_faq_visible_section_renders_with_six_details(self):
+    def test_faq_visible_section_renders_with_expected_details(self):
         """The FAQ must be user-visible without JavaScript (GEO/SEO value)."""
         for path in self.PATHS:
             _, html = self._blocks(path)
@@ -5727,11 +5734,11 @@ class ProductFaqSchemaTests(TestCase):
                           f'{path}: visible FAQ section missing')
             self.assertIn('class="detail-faq-list"', html,
                           f'{path}: FAQ list wrapper missing')
-            # Six <details> items — one per question.
+            # One <details> per question.
             self.assertEqual(
-                html.count('<details'), 6,
-                f'{path}: expected 6 <details> FAQ items, got '
-                f'{html.count("<details")}')
+                html.count('<details'), self.EXPECTED_ENTRIES,
+                f'{path}: expected {self.EXPECTED_ENTRIES} <details> FAQ '
+                f'items, got {html.count("<details")}')
             # The first question reads as visible text (Django-autoescaped).
             self.assertIn(
                 'Are SolarOne stadium lights flicker-free for broadcast?', html,
