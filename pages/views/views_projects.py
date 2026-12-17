@@ -265,6 +265,10 @@ SPORT_LANDING_PAGES = {
             'the M Series modular flood.'
         ),
         'featured_slugs': ('m-series', 'vsp-xxxxw-9m-yp'),
+        # Direct inquiry CTA (2026-12-17). The football hub pre-fills the VSP
+        # model its roster already features for televised pitches; tennis has
+        # no key, so the shared template skips the block there.
+        'inquiry_product_slug': 'vsp-xxxxw-9m-yp',
         'selection_heading': 'Choosing the Right Output',
         'selection_lead': (
             'Two numbers decide a football package: the target illuminance on '
@@ -364,6 +368,7 @@ def projects_landing(request, key):
     """
     from .views_stadium import (
         _localised_faq, build_landing_faq_jsonld, get_featured_landing_products,
+        inquiry_cta_product_name,
     )
 
     cfg = SPORT_LANDING_PAGES[key]
@@ -418,6 +423,13 @@ def projects_landing(request, key):
         'faq_json': faq_json,
         'faq_heading': _(cfg['faq_heading']),
     })
+    inquiry_slug = cfg.get('inquiry_product_slug', '')
+    if inquiry_slug:
+        context.update({
+            'inquiry_product_slug': inquiry_slug,
+            'inquiry_product_name': inquiry_cta_product_name(
+                featured, inquiry_slug),
+        })
     return render(request, 'stadium_lighting.html', context)
 
 

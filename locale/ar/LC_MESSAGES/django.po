@@ -1918,3 +1918,7 @@ msgstr "المشروع المعني"
 #: pages/views/views_contact.py
 msgid "Please fill in the required fields: %(fields)s."
 msgstr "يرجى ملء الحقول الإلزامية التالية: %(fields)s."
+
+#: templates/stadium_lighting.html
+msgid "Request a Lighting Proposal"
+msgstr "اطلب عرضًا للإضاءة"

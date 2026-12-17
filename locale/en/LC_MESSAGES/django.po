@@ -1030,3 +1030,7 @@ msgstr "Breadcrumb"
 #: pages/views/views_contact.py
 msgid "Please fill in the required fields: %(fields)s."
 msgstr "Please fill in the required fields: %(fields)s."
+
+#: templates/stadium_lighting.html
+msgid "Request a Lighting Proposal"
+msgstr "Request a Lighting Proposal"

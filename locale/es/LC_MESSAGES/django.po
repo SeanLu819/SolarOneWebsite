@@ -1994,3 +1994,7 @@ msgstr "Proyecto de interés"
 #: pages/views/views_contact.py
 msgid "Please fill in the required fields: %(fields)s."
 msgstr "Complete los siguientes campos obligatorios: %(fields)s."
+
+#: templates/stadium_lighting.html
+msgid "Request a Lighting Proposal"
+msgstr "Solicitar una propuesta de iluminación"

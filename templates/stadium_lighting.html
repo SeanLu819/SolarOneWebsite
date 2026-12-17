@@ -177,6 +177,21 @@ on this template regardless of which sport renders it.
       {% for link in sport_collection_links %}<a href="{{ link.url }}" class="link-accent stadium-category-link">{{ link.label }} &rarr;</a>{% endfor %}
     </p>
 
+    {% comment %}
+    Direct inquiry (2026-12-17). The hubs listed products and delivered venues
+    but offered no way to ask for a quote. `ref=sample` reuses the product
+    page's existing prefill machinery (product / product_name), so the visitor
+    arrives at a form that already names the recommended luminaire. Only the
+    stadium hub and /projects/football/ set the context keys; tennis passes
+    none and skips the block.
+    {% endcomment %}
+    {% if inquiry_product_slug %}
+    <div class="stadium-quote-cta">
+      <a href="{% url 'contact' %}?product={{ inquiry_product_slug }}&product_name={{ inquiry_product_name|urlencode }}&ref=sample" class="btn-primary">{% trans "Request a Lighting Proposal" %}</a>
+      <p class="stadium-quote-cta-note">{% trans "Get in touch and our engineering team will respond with a full photometric proposal within 48 hours." %}</p>
+    </div>
+    {% endif %}
+
     {# ---- FAQ (v1.10.24, GEO) ------------------------------------------ #}
     {# Page-level questions, not the product FAQ. See STADIUM_FAQ / the sport FAQ lists in the views for why these are not the product questions. #}
     {% if faq_items %}

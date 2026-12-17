@@ -62,6 +62,13 @@ VENUE_PROJECT_LIMIT = 9
 #: the two distinct buying intents instead of two near-identical 4200 W SKUs.
 FEATURED_PRODUCT_SLUGS = ('m-series', 'vsp-xxxxw-9m-yp')
 
+#: The luminaire the hub's direct-inquiry CTA pre-fills (2026-12-17). The
+#: professional-stadium row of the selection table names this model, so the
+#: visitor lands on the contact form carrying the fixture the page just
+#: recommended rather than a blank form.
+STADIUM_INQUIRY_PRODUCT_SLUG = 'vsp-xxxxw-12m-yp'
+
+
 #: Secondary entries to the two sport keyword pages (2026-12-15).
 #:
 #: /projects/football/ and /projects/tennis/ each had five inbound anchors — one
@@ -247,6 +254,24 @@ def get_featured_stadium_products(lang='en'):
     return get_featured_landing_products(FEATURED_PRODUCT_SLUGS, lang)
 
 
+def inquiry_cta_product_name(products, slug, fallback=''):
+    """Display name to pre-fill for a hub's quote CTA.
+
+    Model numbers are never translated, so the English ``name`` is the right
+    value in every locale. ``name_t`` is deliberately not used: the products
+    index overlays platform cards (e.g. "VSP series") onto the featured copies,
+    and that label is not a model name. Falls back to ``fallback`` (or the
+    uppercased slug) when the product is not in the roster — the CTA must never
+    render a blank product field.
+    """
+    for product in products or []:
+        if getattr(product, 'slug', '') == slug:
+            return (getattr(product, 'name', '')
+                    or getattr(product, 'model_number', '') or fallback
+                    or slug.upper())
+    return fallback or slug.upper()
+
+
 def stadium_lighting(request):
     """/stadium-lighting/ — the generic stadium / sports lighting term.
 
@@ -284,6 +309,8 @@ def stadium_lighting(request):
         and getattr(p, 'image_url', '')
     ][:VENUE_PROJECT_LIMIT]
 
+    inquiry_products = list(category_products) + list(featured)
+
     context.update({
         'page_title': _t(
             'LED Stadium Lighting — SolarOne Sports Floodlights', lang),
@@ -296,6 +323,14 @@ def stadium_lighting(request):
             'venue projects.', lang),
         'landing_products': featured,
         'landing_venues': venues,
+        # Direct inquiry path (2026-12-17): the two sport hubs and this page
+        # previously carried product and case cards but no way to ask for a
+        # quote. `ref=sample` reuses the product page's existing prefill
+        # machinery; the product named is the professional-stadium fixture
+        # from the selection table above.
+        'inquiry_product_slug': STADIUM_INQUIRY_PRODUCT_SLUG,
+        'inquiry_product_name': inquiry_cta_product_name(
+            inquiry_products, STADIUM_INQUIRY_PRODUCT_SLUG),
         # Kept for the template's default venue-lead blocktrans, whose .po entry
         # still references `stadium_venues`. Football/tennis pass `venue_lead`
         # overrides, so they do not use this branch.
