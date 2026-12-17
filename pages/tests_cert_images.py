@@ -194,12 +194,17 @@ class CertDatabasePathTests(TestCase):
 
     @classmethod
     def setUpClass(cls):
-        super().setUpClass()
+        # 🔴 必须在 super() 之前判定：TestCase.setUpClass 会开启类级 atomic，
+        # 而 unittest 在 setUpClass 抛 SkipTest 后不会调用 tearDownClass ——
+        # 事务会一直挂着（CI 没有 db.sqlite3，必然走这条路），后面的
+        # TransactionTestCase 再建临时表时 PRAGMA foreign_keys=OFF 会被
+        # 未结束的事务吞掉，抛 NotSupportedError。守卫见 tests_seed_types。
         import sqlite3
         db = os.path.join(BASE_DIR, 'db.sqlite3')
         if not os.path.exists(db):
             raise unittest.SkipTest(
                 'db.sqlite3 不存在（生产为无状态部署）—— 本守卫只适用于有本地 DB 的开发环境')
+        super().setUpClass()
         cls._con = sqlite3.connect('file:%s?mode=ro' % db.replace('\\', '/'), uri=True)
         cls.rows = cls._con.execute(
             "select slug, cert_image from pages_product "

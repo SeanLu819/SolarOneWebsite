@@ -14,14 +14,16 @@ These tests pin the precondition fix:
 * the real SiteConfig still round-trips byte-for-byte (CRLF-only) and every
   value is still a plain string — the fix must not reshuffle existing content.
 """
+import inspect
 import json
 import shutil
 import tempfile
 from decimal import Decimal
+from importlib import import_module
 from pathlib import Path
 
 from django.db import connection, models
-from django.test import TestCase, TransactionTestCase
+from django.test import SimpleTestCase, TestCase, TransactionTestCase
 from django.test.utils import isolate_apps
 
 from pages import seed_sync
@@ -147,3 +149,33 @@ class RealSiteConfigRoundTripTests(TestCase):
         self.assertEqual(
             json.loads(raw.decode('utf-8')), {'siteconfig': data},
             'dict → JSON → dict 往返后内容发生了变化')
+
+
+class DatabaseGuardSkipOrderTests(SimpleTestCase):
+    """条件跳过的 DB 守卫必须在 ``super().setUpClass()`` 之前 Skip。
+
+    🔴 2026-12-17 CI（1dff393）实测：``TestCase.setUpClass`` 先调 super() 开启
+    类级 ``cls_atomics``，而 unittest 对 setUpClass 抛出的 SkipTest **不会**再调
+    ``tearDownClass`` —— 事务留在连接上。CI 没有 ``db.sqlite3``，几个 DB 守卫
+    挨个跳过之后，``SiteConfigTypePreservationTests`` 的 ``schema_editor()``
+    就因 ``PRAGMA foreign_keys = OFF`` 落在未结束的事务里抛 NotSupportedError。
+    本地有 db.sqlite3 不会触发，所以这条守卫只查源码顺序，不真跑一遍（真跑会泄漏）。
+    """
+
+    GUARDS = (
+        ('pages.tests_cert_images', 'CertDatabasePathTests'),
+        ('pages.tests_image_seo_p3', 'StaleGalleryAltTests'),
+        ('pages.tests_image_seo_p3', 'DbAndSeedAltParityTests'),
+    )
+
+    def test_skip_happens_before_entering_class_atomics(self):
+        for module_name, class_name in self.GUARDS:
+            cls = getattr(import_module(module_name), class_name)
+            source = inspect.getsource(cls.setUpClass)
+            self.assertIn('unittest.SkipTest', source,
+                          f'{class_name} 不再按条件 skip？守卫清单需要更新')
+            self.assertLess(
+                source.index('raise unittest.SkipTest'),
+                source.index('super().setUpClass()'),
+                f'{class_name}.setUpClass 先调了 super() 再 Skip —— '
+                '类级 atomic 会泄漏，CI 上的 schema_editor 守卫会假红')

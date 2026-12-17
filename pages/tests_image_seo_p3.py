@@ -110,13 +110,16 @@ class StaleGalleryAltTests(TestCase):
         stale alt back into ``db.sqlite3`` left the suite green. Same pattern as
         ``tests_cert_images.CertDatabasePathTests``.
         """
-        super().setUpClass()
+        # Skip 必须在 super() 之前：TestCase.setUpClass 开了类级 atomic，
+        # setUpClass 抛 SkipTest 后 unittest 不会调 tearDownClass，事务会
+        # 泄漏并拖垮后面 TransactionTestCase 的 schema_editor（CI 没 db.sqlite3）。
         import sqlite3
         db = os.path.join(settings.BASE_DIR, 'db.sqlite3')
         if not os.path.exists(db):
             raise unittest.SkipTest(
                 'db.sqlite3 missing (stateless deploy) — this guard needs a '
                 'local database to have anything to check')
+        super().setUpClass()
         cls._con = sqlite3.connect(
             'file:%s?mode=ro' % db.replace('\\', '/'), uri=True)
         # Every row, not only the non-empty ones: the fix emptied 36 of them and
@@ -296,11 +299,13 @@ class DbAndSeedAltParityTests(TestCase):
 
     @classmethod
     def setUpClass(cls):
-        super().setUpClass()
+        # 同 StaleGalleryAltTests：Skip 必须在 super() 之前，否则类级 atomic
+        # 泄漏（CI 无 db.sqlite3），后续 TransactionTestCase 的 schema_editor 会挂。
         import sqlite3
         db = os.path.join(settings.BASE_DIR, 'db.sqlite3')
         if not os.path.exists(db):
             raise unittest.SkipTest('db.sqlite3 missing (stateless deploy)')
+        super().setUpClass()
         cls._con = sqlite3.connect(
             'file:%s?mode=ro' % db.replace('\\', '/'), uri=True)
         cls.product_alts = cls._con.execute(
