@@ -1,4 +1,5 @@
 import json
+import os
 import re
 
 from django.conf import settings
@@ -332,7 +333,6 @@ def _resolve_ppc_image(card):
       3. media URL (only if static asset missing, e.g. right after upload)
     """
     from .utils import _first_static, strip_hash_suffix
-    import os
 
     field = getattr(card, 'image', None)
     db_name = getattr(field, 'name', None)
@@ -361,7 +361,6 @@ def _resolve_ppc_image(card):
 def _dict_ppc_image(card_data):
     """Resolve image URL for a seed-dict ProductsPageCard entry."""
     from .utils import _first_static, _passthrough_url, strip_hash_suffix
-    import os
 
     raw = card_data.get('image', '') or ''
     passthrough = _passthrough_url(raw)

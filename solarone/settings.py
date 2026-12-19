@@ -575,6 +575,55 @@ CONTACT_ALERT_FAILURE_THRESHOLD = int(
 ALERT_WEBHOOK_URL = os.environ.get('ALERT_WEBHOOK_URL', '').strip()
 ALERT_WEBHOOK_TIMEOUT = _env_float('ALERT_WEBHOOK_TIMEOUT', 5)
 
+# ============ LOGGING (2026-12-19) ============
+# Vercel runtime logs are the only durable signal when SENTRY_DSN / SMTP are
+# unconfigured. Django's default config installs a console handler only for
+# the `django` logger at WARNING+; the project's own `pages.*` loggers had no
+# handler at all, so the INFO/structured lines emitted by alerts.py,
+# storage.py and data_loaders.py were silently dropped. One console handler
+# is the serverless-native sink (captured by Vercel) and the single place to
+# tune verbosity without a code change.
+#
+# LOG_LEVEL is env-tunable (DEBUG/INFO/WARNING/ERROR/CRITICAL); an invalid
+# value falls back to INFO so a typo can never break startup.
+LOG_LEVEL = os.environ.get('LOG_LEVEL', 'INFO').strip().upper()
+if LOG_LEVEL not in ('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL'):
+    LOG_LEVEL = 'INFO'
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'console': {
+            'format': '%(asctime)s %(levelname)s %(name)s %(message)s',
+        },
+    },
+    'handlers': {
+        'console': {
+            'level': LOG_LEVEL,
+            'class': 'logging.StreamHandler',
+            'formatter': 'console',
+        },
+    },
+    'loggers': {
+        'django': {
+            'handlers': ['console'],
+            'level': LOG_LEVEL,
+            'propagate': False,
+        },
+        'pages': {
+            'handlers': ['console'],
+            'level': LOG_LEVEL,
+            'propagate': False,
+        },
+        'solarone': {
+            'handlers': ['console'],
+            'level': LOG_LEVEL,
+            'propagate': False,
+        },
+    },
+}
+
 # Default primary key field type
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
