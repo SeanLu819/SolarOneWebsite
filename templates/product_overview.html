@@ -255,6 +255,28 @@
   .related-project-name { display: block; padding: 14px 16px 2px; font-weight: 600; }
   .related-project-loc { display: block; padding: 0 16px 16px; font-size: 13px; color: var(--ink-mute); }
 
+  /* #16 (2026-12-18) — the high-mast retrofit checks. Only vertical rhythm and
+     the heading scale are new: the heading borrows .detail-faq-title's type
+     scale so the hub's body sections read as one family, and the CTA reuses
+     .stadium-quote-cta. No @media, so N-31 is untouched. */
+  .mast-retrofit {
+    margin-top: 56px;
+    padding-top: 32px;
+    border-top: 1px solid var(--line);
+  }
+  .mast-retrofit-title {
+    font-family: var(--ff-display);
+    font-size: 1.6rem;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+    margin: 0 0 24px;
+  }
+  .mast-retrofit .section-body { max-width: 760px; }
+  .mast-retrofit-lead { margin-bottom: 28px; }
+  .mast-retrofit-check { margin-bottom: 20px; }
+  .mast-retrofit-case { margin-bottom: 32px; }
+
   .detail-desc {
     font-size: 1.05rem;
     line-height: 1.7;
@@ -612,6 +634,38 @@
             {% endif %}
           </div>
         </div>
+
+        {% comment %}
+        #16 (2026-12-18) — high-mast retrofit checks. The hub carried the
+        description, specs, sub-model selector and FAQ, but no body copy: the
+        four decisions a mast retrofit turns on were nowhere on the page that
+        sells the platform. Each check states a boundary the range already
+        publishes (load, module count, driver location, module replacement), so
+        nothing here is a new claim. Gated by the view's flag — the other two
+        overview hubs must not render it.
+        {% endcomment %}
+        {% if high_mast_retrofit %}
+        <div class="mast-retrofit">
+          <h2 class="mast-retrofit-title">{% trans "High-mast retrofit: 4 checks" %}</h2>
+          <p class="section-body mast-retrofit-lead">{% blocktrans %}Four checks decide a high-mast retrofit before the wattage does. Each one has a published boundary in the M Series, so all four can be settled on the drawing before anything is quoted.{% endblocktrans %}</p>
+
+          <p class="section-body mast-retrofit-check"><strong>{% trans "Pole-top load." %}</strong> {% blocktrans %}The head load is the fixture weight plus the effective projected area (EPA) it presents to the wind, not the wattage. The range runs from 2.3 kg and 0.26 sq ft on FL1M to 42.5 kg and 4.16 sq ft on FL16M, so the pole's permitted head load and wind rating set the ceiling before the optics do.{% endblocktrans %}</p>
+
+          <p class="section-body mast-retrofit-check"><strong>{% trans "Module count." %}</strong> {% blocktrans %}One 1M module is 80 W and 10,400 lm, and the family adds modules in published steps of 4, 6, 9, 12 and 16 — 320 W and 41,600 lm up to 1280 W and 166,400 lm at up to 130 lm/W. Choose the step that reaches the target illuminance and let the wattage follow.{% endblocktrans %}</p>
+
+          <p class="section-body mast-retrofit-check"><strong>{% trans "Driver enclosure location." %}</strong> {% blocktrans %}Every ordering code closes with W or S: W keeps the LED driver with the fixture at the pole top, S separates it so the enclosure can sit lower on the pole or at ground level. That decides who can service the driver without a lift, and it is fixed when the order is placed.{% endblocktrans %}</p>
+
+          <p class="section-body mast-retrofit-check"><strong>{% trans "Maintenance access." %}</strong> {% blocktrans %}Modules are field-replaceable: one 1M module swaps without lowering the whole luminaire, and the family is built around a single spare-part set. With L70 at 100,000 hours, the open question is how a lift reaches the head-frame, not how many complete fixtures to keep.{% endblocktrans %}</p>
+
+          <p class="section-body mast-retrofit-case"><a href="{% url 'news_detail' 'low-cct-high-cri-high-mast-led-retrofit' %}" class="link-accent">{% trans "Binhai Airport apron retrofit: FL6M-480W replaced metal halide on the existing head-frames" %}</a></p>
+
+          {# Same prefill the product pages use: product / product_name / ref=sample. #}
+          <div class="stadium-quote-cta">
+            <a href="{% url 'contact' %}?product=fl6m&amp;product_name=FL6M&amp;ref=sample" class="btn-primary">{% trans "Request a Lighting Proposal" %}</a>
+            <p class="stadium-quote-cta-note">{% trans "Get in touch and our engineering team will respond with a full photometric proposal within 48 hours." %}</p>
+          </div>
+        </div>
+        {% endif %}
 
         {% comment %}
         Free-form slot: overview pages have no ordering table. Renders whatever

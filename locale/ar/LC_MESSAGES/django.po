@@ -2414,3 +2414,46 @@ msgstr "مُدرج في UL · DLC Standard"
 msgid "Not declared"
 msgstr "غير معلن"
 
+#: templates/product_overview.html
+msgid "High-mast retrofit: 4 checks"
+msgstr "تحديث أعمدة الإضاءة العالية: 4 فحوص"
+
+#: templates/product_overview.html
+msgid "Four checks decide a high-mast retrofit before the wattage does. Each one has a published boundary in the M Series, so all four can be settled on the drawing before anything is quoted."
+msgstr "أربعة فحوص تحدد نجاح تحديث الإضاءة على الأعمدة العالية قبل القدرة الكهربائية. لكل فحص حد منشور في سلسلة M، لذا يمكن حسم الأربعة على المخطط قبل أي عرض سعر."
+
+#: templates/product_overview.html
+msgid "Pole-top load."
+msgstr "الحمل على رأس العمود."
+
+#: templates/product_overview.html
+msgid "The head load is the fixture weight plus the effective projected area (EPA) it presents to the wind, not the wattage. The range runs from 2.3 kg and 0.26 sq ft on FL1M to 42.5 kg and 4.16 sq ft on FL16M, so the pole's permitted head load and wind rating set the ceiling before the optics do."
+msgstr "الحمل على الرأس هو وزن الوحدة مضافًا إليه مساحة السطح المعرّضة للرياح (EPA)، وليس القدرة. يمتد النطاق من 2.3 كجم و0.26 sq ft في FL1M إلى 42.5 كجم و4.16 sq ft في FL16M، لذا يحدد الحمل المسموح به على الرأس وتصنيف الرياح للعمود السقف قبل البصريات."
+
+#: templates/product_overview.html
+msgid "Module count."
+msgstr "عدد الوحدات."
+
+#: templates/product_overview.html
+msgid "One 1M module is 80 W and 10,400 lm, and the family adds modules in published steps of 4, 6, 9, 12 and 16 — 320 W and 41,600 lm up to 1280 W and 166,400 lm at up to 130 lm/W. Choose the step that reaches the target illuminance and let the wattage follow."
+msgstr "الوحدة 1M تساوي 80 واط و10,400 لومن، وتضيف العائلة وحدات بخطوات منشورة هي 4 و6 و9 و12 و16 — من 320 واط و41,600 لومن إلى 1280 واط و166,400 لومن بكفاءة تصل إلى 130 لومن/واط. اختر الخطوة التي تحقق الإضاءة المستهدفة ودع القدرة تتبعها."
+
+#: templates/product_overview.html
+msgid "Driver enclosure location."
+msgstr "موضع علبة مشغّل LED."
+
+#: templates/product_overview.html
+msgid "Every ordering code closes with W or S: W keeps the LED driver with the fixture at the pole top, S separates it so the enclosure can sit lower on the pole or at ground level. That decides who can service the driver without a lift, and it is fixed when the order is placed."
+msgstr "ينتهي كل رمز طلب بحرف W أو S: يحتفظ W بمشغّل LED مع الوحدة على رأس العمود، ويفصله S لتستطيع العلبة أن تكون أخفض على العمود أو على الأرض. هذا يحدد من يستطيع صيانة المشغّل دون رافعة، ويُثبّت عند الطلب لا عند التشغيل."
+
+#: templates/product_overview.html
+msgid "Maintenance access."
+msgstr "الوصول للصيانة."
+
+#: templates/product_overview.html
+msgid "Modules are field-replaceable: one 1M module swaps without lowering the whole luminaire, and the family is built around a single spare-part set. With L70 at 100,000 hours, the open question is how a lift reaches the head-frame, not how many complete fixtures to keep."
+msgstr "الوحدات قابلة للاستبدال ميدانيًا: تُستبدل وحدة 1M دون إنزال الوحدة كاملة، والعائلة مصممة حول طقم قطع غيار واحد. مع عمر L70 يبلغ 100,000 ساعة، السؤال هو كيف تصل الرافعة إلى الهيكل العلوي، لا كم وحدة كاملة يُحتفظ بها."
+
+#: templates/product_overview.html
+msgid "Binhai Airport apron retrofit: FL6M-480W replaced metal halide on the existing head-frames"
+msgstr "تحديث ساحة مطار بينهاي: استبدل FL6M-480W إضاءة الهاليد المعدني على الهياكل القائمة"

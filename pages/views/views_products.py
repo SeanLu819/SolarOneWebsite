@@ -571,6 +571,15 @@ def _series_children(parent_slug, lang):
     return children
 
 
+#: #16 (2026-12-18): the only series landing page that carries the high-mast
+#: retrofit checks. Three hubs render ``product_overview.html`` (m-series,
+#: rgb-rgbw, accessory), so the copy cannot key off the layout — the rule lives
+#: here, as a named constant, and the template only tests the context flag.
+#: Keeping it out of the template is the same rule the leaf template follows
+#: (``ProductDetailTemplateIsLeafOnlyTests``): no slug tests in markup.
+HIGH_MAST_RETROFIT_SLUG = 'm-series'
+
+
 def product_detail(request, slug):
     """Unified product page for both series and sub-series.
 
@@ -638,6 +647,14 @@ def product_detail(request, slug):
         # in the content area, where a buyer is actually looking. Empty list
         # for a leaf product, so the template needs no category knowledge.
         context['series_children'] = _series_children(slug, lang)
+
+        # #16 (2026-12-18): the high-mast retrofit checks. The hub had copy,
+        # specs, sub-models and FAQ but no body text, so the four decisions a
+        # mast retrofit turns on were nowhere on the site's own hub for the
+        # platform. Flag only — the copy and its gettext entries live in
+        # product_overview.html.
+        context['high_mast_retrofit'] = (
+            getattr(product, 'slug', '') == HIGH_MAST_RETROFIT_SLUG)
 
 
     # Unknown slug → real 404. Previously this rendered product_detail.html's

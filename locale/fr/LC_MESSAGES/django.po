@@ -2503,3 +2503,46 @@ msgstr "Homologué UL · DLC Standard"
 msgid "Not declared"
 msgstr "Non déclaré"
 
+#: templates/product_overview.html
+msgid "High-mast retrofit: 4 checks"
+msgstr "Rénovation de mâts hauts : 4 vérifications"
+
+#: templates/product_overview.html
+msgid "Four checks decide a high-mast retrofit before the wattage does. Each one has a published boundary in the M Series, so all four can be settled on the drawing before anything is quoted."
+msgstr "Quatre vérifications décident d'une rénovation de mât haut avant même la puissance. Chacune a une limite publiée dans la série M : les quatre peuvent donc être tranchées sur le plan avant tout devis."
+
+#: templates/product_overview.html
+msgid "Pole-top load."
+msgstr "Charge en tête de mât."
+
+#: templates/product_overview.html
+msgid "The head load is the fixture weight plus the effective projected area (EPA) it presents to the wind, not the wattage. The range runs from 2.3 kg and 0.26 sq ft on FL1M to 42.5 kg and 4.16 sq ft on FL16M, so the pole's permitted head load and wind rating set the ceiling before the optics do."
+msgstr "La charge en tête, c'est le poids du luminaire plus la surface effective projetée (EPA) qu'il oppose au vent, pas la puissance. La gamme va de 2.3 kg et 0.26 sq ft sur FL1M à 42.5 kg et 4.16 sq ft sur FL16M : la charge admissible en tête et la tenue au vent du mât fixent donc le plafond avant l'optique."
+
+#: templates/product_overview.html
+msgid "Module count."
+msgstr "Nombre de modules."
+
+#: templates/product_overview.html
+msgid "One 1M module is 80 W and 10,400 lm, and the family adds modules in published steps of 4, 6, 9, 12 and 16 — 320 W and 41,600 lm up to 1280 W and 166,400 lm at up to 130 lm/W. Choose the step that reaches the target illuminance and let the wattage follow."
+msgstr "Un module 1M, c'est 80 W et 10 400 lm ; la famille ajoute des modules par paliers publiés de 4, 6, 9, 12 et 16 — de 320 W et 41 600 lm jusqu'à 1280 W et 166 400 lm, à 130 lm/W au maximum. Choisissez le palier qui atteint l'éclairement cible, la puissance suivra."
+
+#: templates/product_overview.html
+msgid "Driver enclosure location."
+msgstr "Emplacement du coffret du pilote LED."
+
+#: templates/product_overview.html
+msgid "Every ordering code closes with W or S: W keeps the LED driver with the fixture at the pole top, S separates it so the enclosure can sit lower on the pole or at ground level. That decides who can service the driver without a lift, and it is fixed when the order is placed."
+msgstr "Chaque code de commande se termine par W ou S : W garde le pilote LED avec le luminaire en tête de mât, S le sépare pour que le coffret puisse être placé plus bas sur le mât ou au sol. Cela décide qui pourra intervenir sur le pilote sans nacelle, et c'est fixé à la commande, pas à la mise en service."
+
+#: templates/product_overview.html
+msgid "Maintenance access."
+msgstr "Accès pour la maintenance."
+
+#: templates/product_overview.html
+msgid "Modules are field-replaceable: one 1M module swaps without lowering the whole luminaire, and the family is built around a single spare-part set. With L70 at 100,000 hours, the open question is how a lift reaches the head-frame, not how many complete fixtures to keep."
+msgstr "Les modules sont remplaçables sur site : un module 1M se change sans descendre tout le luminaire, et la famille est conçue autour d'un seul jeu de pièces de rechange. Avec une durée L70 de 100 000 heures, la vraie question est l'accès de la nacelle à la traverse, pas le nombre de luminaires complets à stocker."
+
+#: templates/product_overview.html
+msgid "Binhai Airport apron retrofit: FL6M-480W replaced metal halide on the existing head-frames"
+msgstr "Rénovation de l'aire de trafic de l'aéroport de Binhai : le FL6M-480W a remplacé les halogénures métalliques sur les traverses existantes"
