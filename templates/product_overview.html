@@ -609,7 +609,7 @@
             <div class="detail-specs">
               {% for spec in product.specs %}
               <div class="detail-spec">
-                <span class="detail-spec-value">{{ spec.value }}</span>
+                <span class="detail-spec-value"><bdi>{{ spec.value }}</bdi></span>
                 <span class="detail-spec-label">{{ spec.label }}</span>
               </div>
               {% endfor %}
@@ -620,7 +620,7 @@
             {# v1.10.29: English only by design - see cert_line_for. #}
             <div class="detail-cert-line">
               <span class="detail-cert-line-label">Certifications:</span>
-              <span class="detail-cert-line-value">{{ product.cert_line }}</span>
+              <span class="detail-cert-line-value"><bdi>{{ product.cert_line }}</bdi></span>
             </div>
             {% endif %}
 
@@ -681,7 +681,7 @@
           {% endif %}
           {% if product.ordering_cols %}
           <div class="detail-overview-note">
-            {% for lines in product.ordering_cols %}{% for line in lines %}<p>{{ line }}</p>{% endfor %}{% endfor %}
+            {% for lines in product.ordering_cols %}{% for line in lines %}<p><bdi>{{ line }}</bdi></p>{% endfor %}{% endfor %}
           </div>
           {% endif %}
         </div>

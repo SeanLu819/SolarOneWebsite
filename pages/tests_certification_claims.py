@@ -44,7 +44,7 @@ NO_CLAIM_PRODUCTS = (
     'accessory', 'mseries-gs', 'glare-shield-for-rt410',
 )
 
-CERT_LINE_RE = re.compile(r'class="detail-cert-line-value">([^<]*)<')
+CERT_LINE_RE = re.compile(r'class="detail-cert-line-value">(.*?)</span>', re.S)
 META_RE = re.compile(r'<meta name="description" content="([^"]*)"')
 #: Iron law 29: the ld+json tag carries a CSP nonce, so the attribute scan
 #: must not assume the tag looks exactly like a bare ``<script type=...>``.
@@ -61,7 +61,11 @@ class ProductCertificationClaimTests(TestCase):
     @staticmethod
     def _cert_line(body):
         m = CERT_LINE_RE.search(body)
-        return m.group(1).strip() if m else None
+        if not m:
+            return None
+        # RTL isolation (2026-12-19): the value is wrapped in <bdi>, so compare
+        # the rendered text rather than requiring a bare text node after '>'.
+        return re.sub(r'<[^>]+>', '', m.group(1)).strip()
 
     @staticmethod
     def _meta(body):

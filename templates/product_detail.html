@@ -901,7 +901,7 @@
             {# v1.10.29: English only by design - see cert_line_for. #}
             <div class="detail-cert-line">
               <span class="detail-cert-line-label">Certifications:</span>
-              <span class="detail-cert-line-value">{{ product.cert_line }}</span>
+              <span class="detail-cert-line-value"><bdi>{{ product.cert_line }}</bdi></span>
             </div>
             {% endif %}
 
@@ -995,7 +995,7 @@
         <div class="detail-request-sample" data-ga-event="quote_view">
           <div class="detail-request-sample-text">
             <p class="detail-request-sample-title">{% trans "Request a Sample" %}</p>
-            <p class="detail-request-sample-desc">{% trans "Experience the quality and performance of our" %} {{ product.name_t }} {% trans "firsthand. Contact our team today for a free sample and technical consultation." %}</p>
+            <p class="detail-request-sample-desc">{% trans "Experience the quality and performance of our" %} <bdi>{{ product.name_t }}</bdi> {% trans "firsthand. Contact our team today for a free sample and technical consultation." %}</p>
           </div>
           <div class="detail-request-sample-buttons">
             <a href="{% url 'contact' %}?product={{ product.slug }}&product_name={{ product.name_t|urlencode }}&ref=sample" class="detail-btn detail-btn-outline" data-ga-cta="request_sample" data-ga-cta-position="product_detail_cta_block">{% trans "Request a Sample" %}</a>

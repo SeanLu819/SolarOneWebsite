@@ -5236,6 +5236,22 @@ class RtlBidiIsolationTests(TestCase):
         self.assertIn('[dir="rtl"] bdi', css)
         self.assertIn('unicode-bidi: isolate', css)
 
+    def test_residual_dynamic_fields_are_isolated(self):
+        """RTL 残项：认证行/订购说明/规格值/地点/日期的拉丁值补 <bdi>。"""
+        cases = [
+            ('product_detail.html', '<span class="detail-cert-line-value"><bdi>{{ product.cert_line }}</bdi></span>'),
+            ('product_detail.html', '<bdi>{{ product.name_t }}</bdi> {% trans "firsthand.'),
+            ('product_overview.html', '<span class="detail-spec-value"><bdi>{{ spec.value }}</bdi></span>'),
+            ('product_overview.html', '<span class="detail-cert-line-value"><bdi>{{ product.cert_line }}</bdi></span>'),
+            ('product_overview.html', '<p><bdi>{{ line }}</bdi></p>'),
+            ('project_detail.html', '<span class="detail-meta-value"><bdi>{{ project.location_t }}</bdi></span>'),
+            ('news_detail.html', '<span class="news-detail-date"><bdi>{{ article.published_at|date:"Y-m-d" }}</bdi></span>'),
+            ('news_detail.html', '<span class="news-related-date"><bdi>{{ a.published_at|date:"Y-m-d" }}</bdi></span>'),
+        ]
+        for name, needle in cases:
+            self.assertIn(needle, self._template(name),
+                          f'{name}: 缺少 <bdi> 隔离 -> {needle[:60]}')
+
 class JsonLdValidityTests(TestCase):
     """Guard tests for the structured-data (JSON-LD) P0 fixes.
 

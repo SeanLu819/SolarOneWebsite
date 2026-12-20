@@ -178,7 +178,7 @@
     <article class="news-detail-article">
       <div class="news-detail-meta">
         <span class="news-detail-cat">{{ category_label }}</span>
-        <span class="news-detail-date">{{ article.published_at|date:"Y-m-d" }}</span>
+        <span class="news-detail-date"><bdi>{{ article.published_at|date:"Y-m-d" }}</bdi></span>
       </div>
 
       <h1 class="news-detail-title"><bdi>{{ article.title_t|default:article.title }}</bdi></h1>
@@ -236,7 +236,7 @@
           <div class="news-related-body">
             <div class="news-related-meta">
               <span class="news-related-cat">{{ a.category_label|default:a.category }}</span>
-              <span class="news-related-date">{{ a.published_at|date:"Y-m-d" }}</span>
+              <span class="news-related-date"><bdi>{{ a.published_at|date:"Y-m-d" }}</bdi></span>
             </div>
             <h3><bdi>{{ a.title_t|default:a.title }}</bdi></h3>
           </div>
