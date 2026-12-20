@@ -1349,7 +1349,7 @@ class ResponsivePhase2Tests(TestCase):
         self.assertRegex(
             resp.content.decode(),
             r"<script nonce=\"[^\"]+\">\s*"
-            r"document\.documentElement\.classList\.add\('js'\);\s*</script>",
+            r"document\.documentElement\.classList\.add\('js'\);.*?</script>",
             '渲染结果里没有带 nonce 的 html.js 注入脚本（CSP 会拦掉 inline script，'
             '首屏 reveal 内容将永久隐藏）')
 
@@ -6588,6 +6588,15 @@ class FrontendP1CssGuardsTests(SimpleTestCase):
         self.assertIn("'IntersectionObserver' in window", self.base)
         self.assertIn('revealAll', self.base)
         self.assertIn('catch (err)', self.base)
+
+    def test_reveal_has_timeout_failsafe_for_early_script_errors(self):
+        """早段脚本抛错时 reveal 块根本不执行 -> head 的 3s 兜底强制显示。"""
+        self.assertIn('setTimeout(function(){', self.base)
+        self.assertIn("classList.contains('reveal-ready')", self.base)
+        self.assertIn("querySelectorAll('.reveal')", self.base)
+        self.assertIn("classList.add('is-visible');},3000)", self.base)
+        # 成功初始化后打标记，避免正常滚动动画被兜底打断
+        self.assertIn("classList.add('reveal-ready')", self.base)
 
 
 class BreadcrumbTrailTests(TestCase):

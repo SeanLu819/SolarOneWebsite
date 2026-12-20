@@ -31,12 +31,25 @@ URL 一字不差，零缓存失效风险。代价是运行时 `{% static %}` / `
 """
 
 import logging
+import sys
 
 from django.contrib.staticfiles.storage import ManifestStaticFilesStorage
 
 logger = logging.getLogger(__name__)
 
 _bundled_cache = None
+
+
+def _is_collectstatic_command():
+    """True when running ``manage.py collectstatic`` (build time).
+
+    ``build.sh`` generates ``pages/static_index_data.py`` in step 2.5 — AFTER
+    collectstatic. So during collectstatic both manifest sources are empty by
+    design; logging that as ERROR pollutes every Vercel build log and trains
+    operators to ignore it. At runtime (WSGI / runserver / test) the same
+    condition is a real incident (v1.5.4 whole-site 500) and stays ERROR.
+    """
+    return any(arg == 'collectstatic' for arg in sys.argv[1:])
 
 
 def bundled_hashed_files():
@@ -82,11 +95,18 @@ class BundledManifestStaticFilesStorage(ManifestStaticFilesStorage):
         if not manifest:
             # 这是需要关注的信号：包内 Python 清单缺失，磁盘清单也没有。
             # 站点仍可用（退回未哈希 URL），但会丢失 immutable 缓存。
-            logger.error(
+            # 🔴 collectstatic 阶段例外：build.sh step 2.5 在本步之后才生成
+            # pages/static_index_data.py，此刻无清单属预期瞬态。降为 DEBUG 避免
+            # 每次构建刷 ERROR；运行期（WSGI/runserver）同条件仍是 ERROR。
+            msg = (
                 'no static manifest available — falling back to un-hashed static URLs. '
                 'Check that build.sh ran `python -m pages.static_index` and that '
                 'pages/static_index_data.py is inside the function bundle.'
             )
+            if _is_collectstatic_command():
+                logger.debug('[collectstatic] %s', msg)
+            else:
+                logger.error(msg)
         return manifest, manifest_hash
 
     def stored_name(self, name):

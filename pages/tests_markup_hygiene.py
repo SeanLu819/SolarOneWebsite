@@ -58,6 +58,9 @@ UNSTYLED_HOOKS = {
     # ---- JS 图标开关（display 由 base.html 脚本切换） ----
     'theme-icon-sun': 'JS toggles display on it',
     'theme-icon-moon': 'JS toggles display on it',
+    # DOM hook on <html>: set once the reveal controller initializes;
+    # the 3s failsafe in <head> reads it, no CSS needed.
+    'reveal-ready': 'DOM hook on <html>, no visual styling',
 }
 
 
