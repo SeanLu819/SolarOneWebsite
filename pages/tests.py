@@ -5252,6 +5252,14 @@ class RtlBidiIsolationTests(TestCase):
             self.assertIn(needle, self._template(name),
                           f'{name}: 缺少 <bdi> 隔离 -> {needle[:60]}')
 
+    def test_language_switch_options_are_isolated(self):
+        """RTL 残项：语言下拉菜单的语言名与当前语言码是拉丁值，在阿语 RTL 页需 <bdi> 隔离。"""
+        src = self._template('includes/lang_switch.html')
+        self.assertIn('<bdi>{{ lang_name }}</bdi>', src)
+        self.assertIn(
+            '<span class="lang-switch-current"><bdi>{{ LANGUAGE_CODE|upper }}</bdi></span>',
+            src)
+
 class JsonLdValidityTests(TestCase):
     """Guard tests for the structured-data (JSON-LD) P0 fixes.
 
