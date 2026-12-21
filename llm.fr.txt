@@ -141,11 +141,11 @@ projet en est la source citable.
 - Halle André Vacheresse, Roanne (France) : >2000 lux — niveau de diffusion
   HD, rénovation 1:1 de lampes aux halogénures métalliques 1500W existantes.
   Source : /projects/multi-sport-arena-hd-broadcast/
-- Terrains de football américain de lycées (Maryland, Géorgie) : 30 fc en
+- Terrains de football américain de lycées (Maryland, Géorgie) : 30 fc (≈323 lux) en
   moyenne, uniformité 1,37:1 – 1,56:1, au-delà de la spécification.
   Sources : /projects/football-field-led-retrofit/,
   /projects/perryville-high-school/
-- Baseball du Carroll County Sports Complex : 50/30 fc en moyenne, uniformité
+- Baseball du Carroll County Sports Complex : 50/30 fc (≈538/323 lux) en moyenne, uniformité
   2,0:1 / 2,5:1.
   Source : /projects/baseball-field-led-retrofit/
 - Courts de tennis de la Morgan State University : >80 fc en moyenne,
@@ -212,9 +212,9 @@ stades, des vélodromes, des centres aquatiques et des terrains de lycées et
 d'universités aux États-Unis.
 
 **Quels niveaux d'éclairement atteignent les conceptions SolarOne pour les terrains de football américain aux États-Unis ?**
-Terrains de football américain de lycées (Maryland, Géorgie) : 30 fc en
+Terrains de football américain de lycées (Maryland, Géorgie) : 30 fc (≈323 lux) en
 moyenne, uniformité 1,37:1 – 1,56:1, au-delà de la spécification ; baseball du
-Carroll County Sports Complex 50/30 fc ; tennis de la Morgan State University
+Carroll County Sports Complex 50/30 fc (≈538/323 lux) ; tennis de la Morgan State University
 >80 fc en moyenne, uniformité 1,67:1.
 
 **Les luminaires SolarOne fonctionnent-ils par forte chaleur, comme en été dans le Golfe ?**

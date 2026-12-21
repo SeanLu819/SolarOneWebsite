@@ -1047,7 +1047,9 @@ msgstr "سياسة الخصوصية — إضاءة SolarOne LED"
 msgid ""
 "SolarOne privacy policy: what data we collect through our contact form and "
 "analytics, how we use cookies, and your rights under GDPR and CCPA."
-msgstr "سياسة خصوصية SolarOne: البيانات التي نجمعها عبر نموذج الاتصال والتحليلات، واستخدام ملفات تعريف الارتباط، وحقوقك بموجب GDPR وCCPA."
+msgstr ""
+"سياسة خصوصية SolarOne: البيانات التي نجمعها عبر نموذج الاتصال والتحليلات، "
+"واستخدام ملفات تعريف الارتباط، وحقوقك بموجب GDPR وCCPA."
 
 msgid ""
 "How SolarOne collects, uses and protects your personal data when you visit "
@@ -1778,64 +1780,107 @@ msgid "Legal"
 msgstr "المعلومات القانونية"
 
 #: templates/privacy.html, templates/terms.html
-msgid "Last updated: this policy describes how %(brand)s Lighting Co., Ltd. (\"SolarOne\", \"we\") collects, uses and protects your personal data."
-msgstr "آخر تحديث: توضح هذه السياسة كيف تجمع %(brand)s Lighting Co., Ltd. («SolarOne»، «نحن») بياناتك الشخصية وتستخدمها وتحميها."
+msgid ""
+"Last updated: this policy describes how %(brand)s Lighting Co., Ltd. "
+"(\"SolarOne\", \"we\") collects, uses and protects your personal data."
+msgstr ""
+"آخر تحديث: توضح هذه السياسة كيف تجمع %(brand)s Lighting Co., Ltd. "
+"(«SolarOne»، «نحن») بياناتك الشخصية وتستخدمها وتحميها."
 
 #: templates/privacy.html, templates/terms.html
 msgid "1. Data controller"
 msgstr "1. الجهة المسؤولة عن البيانات"
 
 #: templates/privacy.html, templates/terms.html
-msgid "The data controller is %(brand)s Lighting Co., Ltd. You can reach us at %(email)s for any privacy request."
-msgstr "الجهة المسؤولة عن البيانات هي %(brand)s Lighting Co., Ltd. يمكنك التواصل معنا عبر %(email)s لأي طلب يتعلق بالخصوصية."
+msgid ""
+"The data controller is %(brand)s Lighting Co., Ltd. You can reach us at "
+"%(email)s for any privacy request."
+msgstr ""
+"الجهة المسؤولة عن البيانات هي %(brand)s Lighting Co., Ltd. يمكنك التواصل "
+"معنا عبر %(email)s لأي طلب يتعلق بالخصوصية."
 
 #: templates/privacy.html, templates/terms.html
 msgid "2. What we collect"
 msgstr "2. البيانات التي نجمعها"
 
 #: templates/privacy.html, templates/terms.html
-msgid "Contact form data you submit voluntarily: name, email, phone, company and message."
-msgstr "بيانات نموذج الاتصال التي ترسلها طواعية: الاسم والبريد الإلكتروني والهاتف والشركة والرسالة."
+msgid ""
+"Contact form data you submit voluntarily: name, email, phone, company and "
+"message."
+msgstr ""
+"بيانات نموذج الاتصال التي ترسلها طواعية: الاسم والبريد الإلكتروني والهاتف "
+"والشركة والرسالة."
 
 #: templates/privacy.html, templates/terms.html
-msgid "Analytics data collected via Google Analytics (pages viewed, approximate location, device type) — aggregated and non-identifying by default."
-msgstr "بيانات التحليلات التي تُجمع عبر Google Analytics (الصفحات التي تمت مشاهدتها، الموقع التقريبي، نوع الجهاز) — مجمّعة وغير محددة للهوية افتراضيًا."
+msgid ""
+"Analytics data collected via Google Analytics (pages viewed, approximate "
+"location, device type) — aggregated and non-identifying by default."
+msgstr ""
+"بيانات التحليلات التي تُجمع عبر Google Analytics (الصفحات التي تمت مشاهدتها،"
+" الموقع التقريبي، نوع الجهاز) — مجمّعة وغير محددة للهوية افتراضيًا."
 
 #: templates/privacy.html, templates/terms.html
-msgid "Technical logs such as IP address and browser type, retained only for security and diagnostics."
-msgstr "السجلات التقنية مثل عنوان IP ونوع المتصفح، ويُحتفظ بها فقط لأغراض الأمان والتشخيص."
+msgid ""
+"Technical logs such as IP address and browser type, retained only for "
+"security and diagnostics."
+msgstr ""
+"السجلات التقنية مثل عنوان IP ونوع المتصفح، ويُحتفظ بها فقط لأغراض الأمان "
+"والتشخيص."
 
 #: templates/privacy.html, templates/terms.html
 msgid "3. How we use your data"
 msgstr "3. كيف نستخدم بياناتك"
 
 #: templates/privacy.html, templates/terms.html
-msgid "We use your data solely to respond to inquiries, provide quotations, improve our website, and comply with legal obligations. We do not sell your personal data."
-msgstr "نستخدم بياناتك فقط للرد على الاستفسارات وتقديم عروض الأسعار وتحسين موقعنا والامتثال للالتزامات القانونية. نحن لا نبيع بياناتك الشخصية."
+msgid ""
+"We use your data solely to respond to inquiries, provide quotations, improve"
+" our website, and comply with legal obligations. We do not sell your "
+"personal data."
+msgstr ""
+"نستخدم بياناتك فقط للرد على الاستفسارات وتقديم عروض الأسعار وتحسين موقعنا "
+"والامتثال للالتزامات القانونية. نحن لا نبيع بياناتك الشخصية."
 
 #: templates/privacy.html, templates/terms.html
 msgid "4. Cookies"
 msgstr "4. ملفات تعريف الارتباط"
 
 #: templates/privacy.html, templates/terms.html
-msgid "We use strictly necessary cookies and Google Analytics cookies. You can disable analytics cookies in your browser settings at any time."
-msgstr "نستخدم ملفات تعريف ارتباط ضرورية للغاية وملفات تعريف ارتباط Google Analytics. يمكنك تعطيل ملفات تعريف الارتباط التحليلية في أي وقت من إعدادات المتصفح."
+msgid ""
+"We use strictly necessary cookies and Google Analytics cookies. You can "
+"disable analytics cookies in your browser settings at any time."
+msgstr ""
+"نستخدم ملفات تعريف ارتباط ضرورية للغاية وملفات تعريف ارتباط Google "
+"Analytics. يمكنك تعطيل ملفات تعريف الارتباط التحليلية في أي وقت من إعدادات "
+"المتصفح."
 
 #: templates/privacy.html, templates/terms.html
 msgid "5. Your rights"
 msgstr "5. حقوقك"
 
 #: templates/privacy.html, templates/terms.html
-msgid "Under GDPR (EU) and CCPA (California) you may request access to, correction of, or deletion of your personal data, and object to its processing. To exercise these rights, contact us at the email above."
-msgstr "بموجب اللائحة العامة لحماية البيانات (GDPR) في الاتحاد الأوروبي وقانون CCPA في كاليفورنيا، يحق لك طلب الاطلاع على بياناتك الشخصية أو تصحيحها أو حذفها والاعتراض على معالجتها. ولممارسة هذه الحقوق، تواصل معنا عبر البريد الإلكتروني أعلاه."
+msgid ""
+"Under GDPR (EU) and CCPA (California) you may request access to, correction "
+"of, or deletion of your personal data, and object to its processing. To "
+"exercise these rights, contact us at the email above."
+msgstr ""
+"بموجب اللائحة العامة لحماية البيانات (GDPR) في الاتحاد الأوروبي وقانون CCPA "
+"في كاليفورنيا، يحق لك طلب الاطلاع على بياناتك الشخصية أو تصحيحها أو حذفها "
+"والاعتراض على معالجتها. ولممارسة هذه الحقوق، تواصل معنا عبر البريد "
+"الإلكتروني أعلاه."
 
 #: templates/privacy.html, templates/terms.html
 msgid "6. International transfers"
 msgstr "6. النقل الدولي للبيانات"
 
 #: templates/privacy.html, templates/terms.html
-msgid "As a global manufacturer, your data may be processed outside your country of residence through our service providers (e.g. email and analytics platforms). We rely on standard contractual safeguards."
-msgstr "بصفتنا شركة تصنيع عالمية، قد تتم معالجة بياناتك خارج بلد إقامتك من خلال مزودي الخدمة لدينا (مثل منصات البريد الإلكتروني والتحليلات). ونعتمد على ضمانات تعاقدية قياسية."
+msgid ""
+"As a global manufacturer, your data may be processed outside your country of"
+" residence through our service providers (e.g. email and analytics "
+"platforms). We rely on standard contractual safeguards."
+msgstr ""
+"بصفتنا شركة تصنيع عالمية، قد تتم معالجة بياناتك خارج بلد إقامتك من خلال "
+"مزودي الخدمة لدينا (مثل منصات البريد الإلكتروني والتحليلات). ونعتمد على "
+"ضمانات تعاقدية قياسية."
 
 #: templates/privacy.html, templates/terms.html
 msgid "7. Contact"
@@ -1846,56 +1891,93 @@ msgid "Questions about this policy? Email %(email)s."
 msgstr "هل لديك أسئلة حول هذه السياسة؟ راسلنا على %(email)s."
 
 #: templates/privacy.html, templates/terms.html
-msgid "By using this website you agree to the following terms. %(brand)s Lighting Co., Ltd. may update them without notice."
-msgstr "باستخدامك هذا الموقع، فإنك توافق على الشروط التالية. يجوز لـ %(brand)s Lighting Co., Ltd. تحديثها دون إشعار."
+msgid ""
+"By using this website you agree to the following terms. %(brand)s Lighting "
+"Co., Ltd. may update them without notice."
+msgstr ""
+"باستخدامك هذا الموقع، فإنك توافق على الشروط التالية. يجوز لـ %(brand)s "
+"Lighting Co., Ltd. تحديثها دون إشعار."
 
 #: templates/privacy.html, templates/terms.html
 msgid "1. Acceptance of terms"
 msgstr "1. قبول الشروط"
 
 #: templates/privacy.html, templates/terms.html
-msgid "Accessing or using this website constitutes acceptance of these terms. If you do not agree, please do not use the site."
-msgstr "يُعد الوصول إلى هذا الموقع أو استخدامه موافقة على هذه الشروط. وإذا كنت لا توافق، فيرجى عدم استخدام الموقع."
+msgid ""
+"Accessing or using this website constitutes acceptance of these terms. If "
+"you do not agree, please do not use the site."
+msgstr ""
+"يُعد الوصول إلى هذا الموقع أو استخدامه موافقة على هذه الشروط. وإذا كنت لا "
+"توافق، فيرجى عدم استخدام الموقع."
 
 #: templates/privacy.html, templates/terms.html
 msgid "2. Intellectual property"
 msgstr "2. الملكية الفكرية"
 
 #: templates/privacy.html, templates/terms.html
-msgid "All content — including product names, specifications, photographs, drawings and text — is the property of SolarOne or its licensors and is protected by applicable intellectual-property laws. Reproduction without written permission is prohibited."
-msgstr "جميع المحتويات — بما في ذلك أسماء المنتجات والمواصفات والصور والرسومات والنصوص — هي ملك لـ SolarOne أو الجهات المرخِّصة لها، وهي محمية بموجب قوانين الملكية الفكرية المعمول بها. ويُحظر النسخ دون إذن كتابي."
+msgid ""
+"All content — including product names, specifications, photographs, drawings"
+" and text — is the property of SolarOne or its licensors and is protected by"
+" applicable intellectual-property laws. Reproduction without written "
+"permission is prohibited."
+msgstr ""
+"جميع المحتويات — بما في ذلك أسماء المنتجات والمواصفات والصور والرسومات "
+"والنصوص — هي ملك لـ SolarOne أو الجهات المرخِّصة لها، وهي محمية بموجب قوانين"
+" الملكية الفكرية المعمول بها. ويُحظر النسخ دون إذن كتابي."
 
 #: templates/privacy.html, templates/terms.html
 msgid "3. Product information"
 msgstr "3. معلومات المنتج"
 
 #: templates/privacy.html, templates/terms.html
-msgid "Specifications, photometric data and prices are provided for reference. Actual performance depends on installation, environment and applicable standards. Confirm all details with our engineering team before purchase or project design."
-msgstr "المواصفات والبيانات الضوئية والأسعار مقدمة للاستئناس فقط. يعتمد الأداء الفعلي على التركيب والبيئة والمعايير المعمول بها. يرجى تأكيد جميع التفاصيل مع فريقنا الهندسي قبل الشراء أو تصميم المشروع."
+msgid ""
+"Specifications, photometric data and prices are provided for reference. "
+"Actual performance depends on installation, environment and applicable "
+"standards. Confirm all details with our engineering team before purchase or "
+"project design."
+msgstr ""
+"المواصفات والبيانات الضوئية والأسعار مقدمة للاستئناس فقط. يعتمد الأداء "
+"الفعلي على التركيب والبيئة والمعايير المعمول بها. يرجى تأكيد جميع التفاصيل "
+"مع فريقنا الهندسي قبل الشراء أو تصميم المشروع."
 
 #: templates/privacy.html, templates/terms.html
 msgid "4. Quotations and orders"
 msgstr "4. عروض الأسعار والطلبات"
 
 #: templates/privacy.html, templates/terms.html
-msgid "Any quotation is valid only for the period stated and is subject to our formal order confirmation. These terms do not constitute a binding offer."
-msgstr "لا يسري أي عرض سعر إلا خلال المدة المحددة، ويخضع لتأكيد الطلب الرسمي من جانبنا. ولا تشكل هذه الشروط عرضًا ملزمًا."
+msgid ""
+"Any quotation is valid only for the period stated and is subject to our "
+"formal order confirmation. These terms do not constitute a binding offer."
+msgstr ""
+"لا يسري أي عرض سعر إلا خلال المدة المحددة، ويخضع لتأكيد الطلب الرسمي من "
+"جانبنا. ولا تشكل هذه الشروط عرضًا ملزمًا."
 
 #: templates/privacy.html, templates/terms.html
 msgid "5. Limitation of liability"
 msgstr "5. حدود المسؤولية"
 
 #: templates/privacy.html, templates/terms.html
-msgid "The website is provided \"as is\". SolarOne is not liable for indirect, incidental or consequential damages arising from its use, to the maximum extent permitted by law."
-msgstr "يُقدَّم الموقع \"كما هو\". ولا تتحمل SolarOne المسؤولية عن الأضرار غير المباشرة أو العرضية أو التبعية الناشئة عن استخدامه، إلى أقصى حد يسمح به القانون."
+msgid ""
+"The website is provided \"as is\". SolarOne is not liable for indirect, "
+"incidental or consequential damages arising from its use, to the maximum "
+"extent permitted by law."
+msgstr ""
+"يُقدَّم الموقع \"كما هو\". ولا تتحمل SolarOne المسؤولية عن الأضرار غير "
+"المباشرة أو العرضية أو التبعية الناشئة عن استخدامه، إلى أقصى حد يسمح به "
+"القانون."
 
 #: templates/privacy.html, templates/terms.html
 msgid "6. Governing law"
 msgstr "6. القانون الحاكم"
 
 #: templates/privacy.html, templates/terms.html
-msgid "These terms are governed by the laws of the People's Republic of China. Disputes shall be resolved in the competent courts of the manufacturer's jurisdiction."
-msgstr "تخضع هذه الشروط لقوانين جمهورية الصين الشعبية. وتُحال النزاعات إلى المحاكم المختصة في نطاق اختصاص الشركة المصنعة."
+msgid ""
+"These terms are governed by the laws of the People's Republic of China. "
+"Disputes shall be resolved in the competent courts of the manufacturer's "
+"jurisdiction."
+msgstr ""
+"تخضع هذه الشروط لقوانين جمهورية الصين الشعبية. وتُحال النزاعات إلى المحاكم "
+"المختصة في نطاق اختصاص الشركة المصنعة."
 
 #: templates/privacy.html, templates/terms.html
 msgid "Questions about these terms? Email %(email)s."
@@ -1927,9 +2009,9 @@ msgstr "اطلب عرضًا للإضاءة"
 msgid ""
 "Stadium lights are decided by two things: whether the fixture can be aimed "
 "without glare into the camera positions, and whether the photometric file "
-"matches the seating geometry. SolarOne builds both — broadcast-grade "
-"stadium floodlights for televised matches, and modular LED flood lights "
-"from 80 W to 1280 W for training grounds and club venues."
+"matches the seating geometry. SolarOne builds both — broadcast-grade stadium"
+" floodlights for televised matches, and modular LED flood lights from 80 W "
+"to 1280 W for training grounds and club venues."
 msgstr ""
 "تُحدَّد إضاءة الملاعب بأمرين: إمكانية توجيه المصباح نحو مواقع الكاميرات دون "
 "وهج، ومطابقة الملف الفوتومتري لهندسة المدرجات. تصنع SolarOne الاثنين — "
@@ -1955,13 +2037,14 @@ msgstr "الإضاءة المستهدفة."
 #: templates/stadium_lighting.html
 msgid ""
 "A high school field is specified in foot-candles, a televised stadium in "
-"lux, and every other decision follows from that number: 30 fc at Bohemia "
-"Manor High School, 50 fc at McIntosh County Academy, 2200 lux at Yuanshen "
-"Sports Centre Stadium."
+"lux, and every other decision follows from that number: 30 fc (≈323 lux) at "
+"Bohemia Manor High School, 50 fc (≈538 lux) at McIntosh County Academy, 2200"
+" lux (≈204 fc) at Yuanshen Sports Centre Stadium."
 msgstr ""
 "يُحدَّد ملعب المدرسة بالقدم-شمعة، والاستاد المتلفز باللوكس، وتتبع كل "
-"القرارات الأخرى هذا الرقم: 30 fc في مدرسة Bohemia Manor، و50 fc في McIntosh "
-"County Academy، و2200 لوكس في استاد مركز Yuanshen الرياضي."
+"القرارات الأخرى هذا الرقم: 30 fc (≈323 lux) في مدرسة Bohemia Manor، و50 fc "
+"(≈538 lux) في McIntosh County Academy، و2200 لوكس في استاد مركز Yuanshen "
+"الرياضي."
 
 #: templates/stadium_lighting.html
 msgid "Fixture count."
@@ -1970,9 +2053,9 @@ msgstr "عدد المصابيح."
 #: templates/stadium_lighting.html
 msgid ""
 "The count is the target output divided by the luminaire, not a round number "
-"chosen in advance. Bohemia Manor replaced 40 × 1500 W metal halide with 48 "
-"× FL9M-630W on the same poles; Yuanshen runs 320 × FL12M-1000W to reach "
-"2200 lux."
+"chosen in advance. Bohemia Manor replaced 40 × 1500 W metal halide with 48 ×"
+" FL9M-630W on the same poles; Yuanshen runs 320 × FL12M-1000W to reach 2200 "
+"lux (≈204 fc)."
 msgstr ""
 "العدد هو الإخراج المستهدف مقسومًا على المصباح، وليس رقمًا مستديرًا يُختار "
 "مسبقًا. استبدلت Bohemia Manor 40 × 1500 واط من الهاليد المعدني بـ 48 × "
@@ -1986,8 +2069,8 @@ msgstr "مواقع الأعمدة وارتفاعها."
 #: templates/stadium_lighting.html
 msgid ""
 "Mast position and height set the aim angle and the uniformity. Reusing the "
-"existing poles keeps a retrofit inside budget — Perryville and McIntosh "
-"were both one-for-one retrofits — while a new build can trade mast height "
+"existing poles keeps a retrofit inside budget — Perryville and McIntosh were"
+" both one-for-one retrofits — while a new build can trade mast height "
 "against fixture count."
 msgstr ""
 "يحدد موقع الأعمدة وارتفاعها زاوية التوجيه والانتظام. إعادة استخدام الأعمدة "
@@ -2001,9 +2084,9 @@ msgstr "الوهج ومواقع الكاميرات."
 
 #: templates/stadium_lighting.html
 msgid ""
-"A floodlight in the camera’s line of sight bands a broadcast feed and "
-"glares into the stand below it. That is why the VSP series is aimed "
-"asymmetrically and kept out of the camera-side seating."
+"A floodlight in the camera’s line of sight bands a broadcast feed and glares"
+" into the stand below it. That is why the VSP series is aimed asymmetrically"
+" and kept out of the camera-side seating."
 msgstr ""
 "المصباح الواقع في خط نظر الكاميرا يُحدث خطوطًا في البث ويُبهِر المدرج الذي "
 "تحته. لذلك تُوجَّه سلسلة VSP بشكل غير متماثل وتُبعَد عن المدرجات الواقعة في "
@@ -2030,8 +2113,12 @@ msgid "The fc or lux figure the league or broadcaster checks"
 msgstr "قيمة fc أو lux التي تتحقق منها الرابطة أو جهة البث"
 
 #: templates/stadium_lighting.html
-msgid "30 fc at Bohemia Manor, 50 fc at McIntosh, 2200 lux at Yuanshen"
-msgstr "30 fc في Bohemia Manor، و50 fc في McIntosh، و2200 لوكس في Yuanshen"
+msgid ""
+"30 fc (≈323 lux) at Bohemia Manor, 50 fc (≈538 lux) at McIntosh, 2200 lux "
+"(≈204 fc) at Yuanshen"
+msgstr ""
+"30 fc (≈323 lux) في Bohemia Manor، و50 fc (≈538 lux) في McIntosh، و2200 لوكس"
+" في Yuanshen"
 
 #: templates/stadium_lighting.html
 msgid "Output per fixture multiplied by the count"
@@ -2039,7 +2126,8 @@ msgstr "إخراج المصباح مضروبًا في العدد"
 
 #: templates/stadium_lighting.html
 msgid "48 × FL9M-630W replaced 40 × 1500 W metal halide at Bohemia Manor"
-msgstr "استبدل 48 × FL9M-630W عدد 40 × 1500 واط من الهاليد المعدني في Bohemia Manor"
+msgstr ""
+"استبدل 48 × FL9M-630W عدد 40 × 1500 واط من الهاليد المعدني في Bohemia Manor"
 
 #: templates/stadium_lighting.html
 msgid "Pole positions and height"
@@ -2062,7 +2150,7 @@ msgid "Optics and aiming that keep the light out of the camera"
 msgstr "بصريات وتوجيه يُبقيان الضوء بعيدًا عن الكاميرا"
 
 #: templates/stadium_lighting.html
-msgid "Yuanshen: 2200 lux at U0 0.8 for broadcast"
+msgid "Yuanshen: 2200 lux (≈204 fc) at U0 0.8 for broadcast"
 msgstr "Yuanshen: 2200 لوكس عند U0 0.8 للبث"
 
 #: templates/stadium_lighting.html
@@ -2074,8 +2162,8 @@ msgid "VSP-12M or M Series"
 msgstr "VSP-12M أو سلسلة M"
 
 #: templates/stadium_lighting.html
-msgid "50/30 fc, 2.0:1"
-msgstr "50/30 fc، 2.0:1"
+msgid "50/30 fc (≈538/323 lux), 2.0:1"
+msgstr "50/30 fc (≈538/323 lux)، 2.0:1"
 
 #: templates/stadium_lighting.html
 msgid "Pole 20–30 m"
@@ -2088,25 +2176,26 @@ msgstr "إضاءة الملاعب وإضاءة ملاعب كرة القدم"
 #: pages/views/views_projects.py
 msgid ""
 "Football stadium lights and football field lighting are the same job at "
-"three different numbers: a high school pitch is a 30 fc job — Bohemia Manor "
-"High School measures 30 fc at 1.37:1 uniformity; an NCAA field is a 50 fc "
-"job — McIntosh County Academy measures 50 fc at 1.5:1; and a televised "
-"stadium is a 2000 lux job or higher — Yuanshen Sports Centre Stadium "
-"delivers 2200 lux. SolarOne builds the fixtures for all three: "
-"broadcast-grade VSP floodlights for televised matches, and modular LED "
-"floods from 80 W to 1280 W for training grounds, club venues and school "
-"fields."
+"three different numbers: a high school pitch is a 30 fc (≈323 lux) job — "
+"Bohemia Manor High School measures 30 fc (≈323 lux) at 1.37:1 uniformity; an"
+" NCAA field is a 50 fc (≈538 lux) job — McIntosh County Academy measures 50 "
+"fc (≈538 lux) at 1.5:1; and a televised stadium is a 2000 lux (≈186 fc) job "
+"or higher — Yuanshen Sports Centre Stadium delivers 2200 lux (≈204 fc). "
+"SolarOne builds the fixtures for all three: broadcast-grade VSP floodlights "
+"for televised matches, and modular LED floods from 80 W to 1280 W for "
+"training grounds, club venues and school fields."
 msgstr ""
 "إضاءة الملاعب وإضاءة ملاعب كرة القدم هما المهمة نفسها بثلاثة أرقام مختلفة: "
-"ملعب المدرسة الثانوية مهمة 30 fc — تقيس مدرسة Bohemia Manor الثانوية 30 fc "
-"بانتظام 1.37:1؛ وملعب NCAA مهمة 50 fc — تقيس McIntosh County Academy 50 fc "
-"بانتظام 1.5:1؛ والاستاد المتلفز مهمة 2000 لوكس أو أكثر — يقدم ملعب Yuanshen "
-"الرياضي 2200 لوكس. تصنع SolarOne المصابيح للثلاثة: كشافات VSP بجودة البث "
-"للمباريات المتلفزة، وكشافات LED معيارية من 80 واط إلى 1280 واط لملاعب "
-"التدريب ومنشآت الأندية والملاعب المدرسية."
+"ملعب المدرسة الثانوية مهمة 30 fc (≈323 lux) — تقيس مدرسة Bohemia Manor "
+"الثانوية 30 fc (≈323 lux) بانتظام 1.37:1؛ وملعب NCAA مهمة 50 fc (≈538 lux) —"
+" تقيس McIntosh County Academy 50 fc (≈538 lux) بانتظام 1.5:1؛ والاستاد "
+"المتلفز مهمة 2000 لوكس أو أكثر — يقدم ملعب Yuanshen الرياضي 2200 لوكس. تصنع "
+"SolarOne المصابيح للثلاثة: كشافات VSP بجودة البث للمباريات المتلفزة، وكشافات"
+" LED معيارية من 80 واط إلى 1280 واط لملاعب التدريب ومنشآت الأندية والملاعب "
+"المدرسية."
 
 #: pages/views/views_projects.py
-msgid "FL12M-1000W — Yuanshen: 2200 lux, U0 0.8"
+msgid "FL12M-1000W — Yuanshen: 2200 lux (≈204 fc), U0 0.8"
 msgstr "FL12M-1000W — Yuanshen: 2200 لوكس، U0 0.8"
 
 #: pages/views/views_projects.py
@@ -2114,8 +2203,8 @@ msgid "NCAA competition field"
 msgstr "ملعب منافسات NCAA"
 
 #: pages/views/views_projects.py
-msgid "FL9M-720W — McIntosh: 50 fc, 1.5:1"
-msgstr "FL9M-720W — McIntosh: 50 fc، 1.5:1"
+msgid "FL9M-720W — McIntosh: 50 fc (≈538 lux), 1.5:1"
+msgstr "FL9M-720W — McIntosh: 50 fc (≈538 lux)، 1.5:1"
 
 #: pages/views/views_projects.py
 msgid "Pole, 15–20 m"
@@ -2126,47 +2215,48 @@ msgid "High school field"
 msgstr "ملعب مدرسي"
 
 #: pages/views/views_projects.py
-msgid "FL9M-630W — Bohemia Manor: 30 fc, 1.37:1"
-msgstr "FL9M-630W — Bohemia Manor: 30 fc، 1.37:1"
+msgid "FL9M-630W — Bohemia Manor: 30 fc (≈323 lux), 1.37:1"
+msgstr "FL9M-630W — Bohemia Manor: 30 fc (≈323 lux)، 1.37:1"
 
 #: pages/views/views_projects.py
 msgid "High school field, budget retrofit"
 msgstr "ملعب مدرسي، تحديث اقتصادي"
 
 #: pages/views/views_projects.py
-msgid "FL9M-630W — Perryville: 30 fc, 1.56:1"
-msgstr "FL9M-630W — Perryville: 30 fc، 1.56:1"
+msgid "FL9M-630W — Perryville: 30 fc (≈323 lux), 1.56:1"
+msgstr "FL9M-630W — Perryville: 30 fc (≈323 lux)، 1.56:1"
 
 #: pages/views/views_projects.py
 msgid "Existing poles retained"
 msgstr "الاحتفاظ بالأعمدة القائمة"
 
 #: pages/views/views_projects.py
-msgid "FL4M–FL6M, 320–480 W — 30 fc target"
-msgstr "FL4M–FL6M، 320–480 واط — هدف 30 fc"
+msgid "FL4M–FL6M, 320–480 W — 30 fc (≈323 lux) target"
+msgstr "FL4M–FL6M، 320–480 واط — هدف 30 fc (≈323 lux)"
 
 #: pages/views/views_projects.py
-msgid "Is 30 fc enough for a high school football field?"
-msgstr "هل تكفي 30 fc لملعب كرة قدم مدرسي؟"
+msgid "Is 30 fc (≈323 lux) enough for a high school football field?"
+msgstr "هل تكفي 30 fc (≈323 lux) لملعب كرة قدم مدرسي؟"
 
 #: pages/views/views_projects.py
 msgid ""
 "Thirty foot-candles is the high school target, and it is enough when it is "
-"even: Bohemia Manor High School measures 30 fc at 1.37:1 uniformity and "
-"Perryville High School 30 fc at 1.56:1, both on the original poles. An NCAA "
-"or college field asks for 50 fc, which McIntosh County Academy meets at "
-"1.5:1. Tell us the level the league or the school district checks and we "
-"return the layout at that number."
+"even: Bohemia Manor High School measures 30 fc (≈323 lux) at 1.37:1 "
+"uniformity and Perryville High School 30 fc (≈323 lux) at 1.56:1, both on "
+"the original poles. An NCAA or college field asks for 50 fc (≈538 lux), "
+"which McIntosh County Academy meets at 1.5:1. Tell us the level the league "
+"or the school district checks and we return the layout at that number."
 msgstr ""
 "ثلاثون قدم-شمعة هي هدف المدرسة الثانوية، وهي كافية عندما تكون الإضاءة "
-"منتظمة: تقيس مدرسة Bohemia Manor الثانوية 30 fc بانتظام 1.37:1، ومدرسة "
-"Perryville الثانوية 30 fc بانتظام 1.56:1، وكلتاهما على الأعمدة الأصلية. "
-"يطلب ملعب NCAA أو الجامعة 50 fc، وهو ما تحققه McIntosh County Academy "
-"بانتظام 1.5:1. أخبرنا بالمستوى الذي تتحقق منه الرابطة أو المنطقة التعليمية "
-"ونعيد التصميم بهذا الرقم."
+"منتظمة: تقيس مدرسة Bohemia Manor الثانوية 30 fc (≈323 lux) بانتظام 1.37:1، "
+"ومدرسة Perryville الثانوية 30 fc (≈323 lux) بانتظام 1.56:1، وكلتاهما على "
+"الأعمدة الأصلية. يطلب ملعب NCAA أو الجامعة 50 fc (≈538 lux)، وهو ما تحققه "
+"McIntosh County Academy بانتظام 1.5:1. أخبرنا بالمستوى الذي تتحقق منه "
+"الرابطة أو المنطقة التعليمية ونعيد التصميم بهذا الرقم."
 
 #: pages/views/views_projects.py
-msgid "Can we keep the existing poles and replace 1500 W metal halide one-for-one?"
+msgid ""
+"Can we keep the existing poles and replace 1500 W metal halide one-for-one?"
 msgstr ""
 "هل يمكن الاحتفاظ بالأعمدة القائمة واستبدال مصابيح الهاليد المعدني 1500 واط "
 "واحدًا مقابل واحد؟"
@@ -2176,9 +2266,9 @@ msgid ""
 "On both Maryland retrofits the poles stayed. Bohemia Manor replaced 40 × "
 "1500 W metal halide with 48 × FL9M-630W, and Perryville made the same "
 "40-to-48 swap. Reusing poles and circuits is what keeps a retrofit inside a "
-"school district budget; the number that moves the cost is the fixture "
-"count, which follows from the target illuminance rather than a price list. "
-"Send the pole layout and the current wattage and we return a like-for-like "
+"school district budget; the number that moves the cost is the fixture count,"
+" which follows from the target illuminance rather than a price list. Send "
+"the pole layout and the current wattage and we return a like-for-like "
 "comparison for your field."
 msgstr ""
 "في كلا تحديثي ميريلاند بقيت الأعمدة. استبدلت Bohemia Manor 40 × 1500 واط من "
@@ -2197,16 +2287,17 @@ msgid ""
 "Outfielders chase fly balls with their eyes up and out, so a floodlight "
 "inside that line of sight reads as a white ball. The masts go behind the "
 "outfield wall and outside the foul lines, the asymmetric optics are aimed "
-"across the field rather than down the foul line, and the cut-off stays "
-"below the fielder’s eye line. The Carroll County Sports Complex was lit "
-"this way and measures 50 fc in the infield, 30 fc in the outfield at 2.0:1."
+"across the field rather than down the foul line, and the cut-off stays below"
+" the fielder’s eye line. The Carroll County Sports Complex was lit this way "
+"and measures 50 fc (≈538 lux) in the infield, 30 fc (≈323 lux) in the "
+"outfield at 2.0:1."
 msgstr ""
 "يطارد لاعبو الأوتفيلد الكرات العالية بأعينهم مرفوعة إلى الأعلى وإلى الخارج، "
 "لذا يبدو المصباح الواقع في هذا الخط ككرة بيضاء. تُقام الأعمدة خلف سياج "
 "الأوتفيلد وخارج خطوط الفاول، وتُوجَّه البصريات غير المتماثلة عبر الملعب لا "
-"على طول الخط، ويبقى حد القطع أسفل خط نظر اللاعب. أُضيء Carroll County "
-"Sports Complex بهذه الطريقة ويقيس 50 fc في الإنفيلد و30 fc في الأوتفيلد عند "
-"2.0:1."
+"على طول الخط، ويبقى حد القطع أسفل خط نظر اللاعب. أُضيء Carroll County Sports"
+" Complex بهذه الطريقة ويقيس 50 fc (≈538 lux) في الإنفيلد و30 fc (≈323 lux) "
+"في الأوتفيلد عند 2.0:1."
 
 #: pages/views/views_stadium.py
 msgid "How do foot-candles convert to lux on a stadium spec?"
@@ -2215,17 +2306,18 @@ msgstr "كيف تُحوَّل القدم-شمعة إلى لوكس في مواص�
 #: pages/views/views_stadium.py
 msgid ""
 "One foot-candle is 10.76 lux, so 30 fc is about 320 lux and 2200 lux is "
-"about 204 fc. This site quotes the unit the project was specified in: 30 fc "
-"at Bohemia Manor High School, 2200 lux at Yuanshen Sports Centre Stadium. "
-"Send the requirement in either unit and the photometric layout comes back "
-"in the same one."
+"about 204 fc. US projects are quoted in foot-candles with the metric "
+"equivalent, and other projects in lux with the imperial equivalent on the "
+"English pages: 30 fc (≈323 lux) at Bohemia Manor High School, 2200 lux (≈204"
+" fc) at Yuanshen Sports Centre Stadium. Send the requirement in either unit "
+"and the photometric layout comes back in the same one."
 msgstr ""
-"القدم-شمعة الواحدة تساوي 10.76 لوكس، لذا فإن 30 fc تعادل نحو 320 لوكس، "
-"و2200 لوكس تعادل نحو 204 fc. يذكر هذا الموقع الوحدة التي حُدِّد بها "
-"المشروع: 30 fc في مدرسة Bohemia Manor الثانوية، و2200 لوكس في ملعب Yuanshen "
-"الرياضي. أرسل المتطلب بأي من الوحدتين وسيعود التصميم الفوتومتري بالوحدة "
-"نفسها."
-
+"القدم-شمعة الواحدة تساوي 10.76 لوكس، لذا فإن 30 fc تعادل نحو 320 لوكس، و2200"
+" لوكس تعادل نحو 204 fc. تُذكر مشاريع الولايات المتحدة بالقدم-شمعة مع المكافئ"
+" المتري، والمشاريع الأخرى باللوكس مع المكافئ الإمبراطوري في الصفحات "
+"الإنجليزية: 30 fc (≈323 lux) في مدرسة Bohemia Manor الثانوية، و2200 لوكس في "
+"ملعب Yuanshen الرياضي. أرسل المتطلب بأي من الوحدتين وسيعود التصميم "
+"الفوتومتري بالوحدة نفسها."
 
 #: pages/views/views_stadium.py
 msgid "Stadium Lights — LED Sports Lighting | SolarOne"
@@ -2244,9 +2336,9 @@ msgid ""
 "A single 4200 W pole is aimed at one section of the playing surface, so the "
 "area it covers is set by mounting height, beam angle and the target lux "
 "level, not by a fixed rule. At Yuanshen Sports Centre Stadium — a 160,000 "
-"sqm, 20,000-seat venue — the design target was 2,200 lux average with U0 "
-"≥0.8 and Ra >80. Send your drawing and we return the pole schedule with the "
-"DIALux study."
+"sqm, 20,000-seat venue — the design target was 2,200 lux (≈204 fc) average "
+"with U0 ≥0.8 and Ra >80. Send your drawing and we return the pole schedule "
+"with the DIALux study."
 msgstr ""
 "يوجّه عمود بقدرة 4200 واط الضوء إلى قسم من سطح اللعب، لذا تعتمد المساحة "
 "المغطاة على ارتفاع التركيب وزاوية الشعاع ومستوى الإضاءة المستهدف، وليس على "
@@ -2263,9 +2355,9 @@ msgid ""
 "Choose by throw distance, not wattage: both are 4200 W. The 9M optic is the "
 "tighter, shorter-throw version; the 12M throws the same output further for "
 "tall masts and long distances. The Chunan Velodrome — a 40 m landmark with a"
-" 250 m track — needed over 3,200 lux at U0 0.90, while Yuanshen needed 2,200"
-" lux average at U0 ≥0.8. Send the mounting height and site drawing and we "
-"confirm the optic in the DIALux model."
+" 250 m track — needed over 3,200 lux (≈297 fc) at U0 0.90, while Yuanshen "
+"needed 2,200 lux (≈204 fc) average at U0 ≥0.8. Send the mounting height and "
+"site drawing and we confirm the optic in the DIALux model."
 msgstr ""
 "اختر حسب مسافة الإسقاط لا حسب القدرة: كلتاهما بقدرة 4200 واط. بصريات 9M هي "
 "النسخة الأضيق للمسافات الأقصر؛ أما 12M فتقذف التدفق نفسه لمسافة أبعد، "
@@ -2277,115 +2369,109 @@ msgstr ""
 #: templates/about.html
 msgid "Before You Order"
 msgstr "قبل الطلب"
+
 #: templates/about.html
 msgid "What to Check Before You Order"
 msgstr "ما ينبغي التحقق منه قبل الطلب"
+
 #: templates/about.html
 msgid ""
-"Any supplier can call itself a factory. The five points below are "
-"not claims — each one is published on this site, can be matched "
-"against a document, or can be opened on a delivered project."
+"Any supplier can call itself a factory. The five points below are not claims"
+" — each one is published on this site, can be matched against a document, or"
+" can be opened on a delivered project."
 msgstr ""
-"يمكن لأي مورّد أن يصف نفسه بأنه "
-"مصنع. النقاط الخمس أدناه ليست "
-"عبارات دعائية: كل نقطة منشورة على "
-"هذا الموقع، ويمكن مطابقتها بمستند، "
-"أو التحقق منها في مشروع مُسلَّم."
+"يمكن لأي مورّد أن يصف نفسه بأنه مصنع. النقاط الخمس أدناه ليست عبارات دعائية:"
+" كل نقطة منشورة على هذا الموقع، ويمكن مطابقتها بمستند، أو التحقق منها في "
+"مشروع مُسلَّم."
+
 #: templates/about.html
 msgid "Manufacturing since 2007, not relabelling"
 msgstr "التصنيع منذ 2007، وليس إعادة وضع علامة"
+
 #: templates/about.html
 msgid ""
-"SolarOne is the LED lighting brand of Beijing Solarone Energy "
-"Technology Co., Ltd. — one company that has designed and "
-"manufactured high-power LED lighting systems since 2007, not a "
-"trading house putting its badge on someone else's luminaire."
+"SolarOne is the LED lighting brand of Beijing Solarone Energy Technology "
+"Co., Ltd. — one company that has designed and manufactured high-power LED "
+"lighting systems since 2007, not a trading house putting its badge on "
+"someone else's luminaire."
 msgstr ""
-"SolarOne هي العلامة التجارية لإضاءة LED "
-"لدى شركة Beijing Solarone Energy Technology Co., Ltd. — "
-"شركة واحدة تصمم وتصنّع أنظمة إضاءة "
-"LED عالية القدرة منذ 2007، وليست شركة "
-"تجارية تضع شعارها على وحدة إنارة "
-"تابعة لغيرها."
+"SolarOne هي العلامة التجارية لإضاءة LED لدى شركة Beijing Solarone Energy "
+"Technology Co., Ltd. — شركة واحدة تصمم وتصنّع أنظمة إضاءة LED عالية القدرة "
+"منذ 2007، وليست شركة تجارية تضع شعارها على وحدة إنارة تابعة لغيرها."
+
 #: templates/about.html
 msgid "One legal entity, one factory address"
 msgstr "كيان قانوني واحد وعنوان مصنع واحد"
+
 #: templates/about.html
 msgid ""
 "Ask for the business licence and match two identifiers: USCC "
-"91110116663729775X, and the plant at No. 7 Jinyi Street, Jinma "
-"Industrial Park, Gaoliying Town, Shunyi District, Beijing 101300, "
-"China. Both also appear in this site's Organization structured "
-"data and on the contact page."
+"91110116663729775X, and the plant at No. 7 Jinyi Street, Jinma Industrial "
+"Park, Gaoliying Town, Shunyi District, Beijing 101300, China. Both also "
+"appear in this site's Organization structured data and on the contact page."
 msgstr ""
-"اطلب رخصة النشاط وقارن معرّفين: "
-"الرمز الموحد USCC 91110116663729775X، والمصنع "
-"في No. 7 Jinyi Street, Jinma Industrial Park, Gaoliying Town, "
-"Shunyi District, Beijing 101300, China. ويظهر "
-"المعرّفان أيضًا في البيانات "
-"المنظمة Organization لهذا الموقع وفي صفحة "
-"الاتصال."
+"اطلب رخصة النشاط وقارن معرّفين: الرمز الموحد USCC 91110116663729775X، "
+"والمصنع في No. 7 Jinyi Street, Jinma Industrial Park, Gaoliying Town, Shunyi"
+" District, Beijing 101300, China. ويظهر المعرّفان أيضًا في البيانات المنظمة "
+"Organization لهذا الموقع وفي صفحة الاتصال."
+
 #: templates/about.html
 msgid "Projects you can open, not a logo wall"
 msgstr "مشاريع يمكنك فتحها، لا جدار شعارات"
+
 #: templates/about.html
 msgid ""
-"500+ delivered projects in 50+ countries, with the fixture model "
-"and the measured result on each project page: Yuanshen Sports "
-"Centre Stadium at 2,200 lux average, the Chunan Velodrome above "
-"3,200 lux, the CISM World Games fencing hall at 3,600 lux."
+"500+ delivered projects in 50+ countries, with the fixture model and the "
+"measured result on each project page: Yuanshen Sports Centre Stadium at "
+"2,200 lux (≈204 fc) average, the Chunan Velodrome above 3,200 lux (≈297 fc),"
+" the CISM World Games fencing hall at 3,600 lux (≈335 fc)."
 msgstr ""
-"أكثر من 500 مشروع مُسلَّم في أكثر من 50 "
-"دولة، مع طراز وحدة الإنارة والنتيجة "
-"المقاسة في كل صفحة مشروع: ملعب Yuanshen "
-"Sports Centre بمتوسط 2,200 lux، ومضمار "
-"الدراجات في تشونآن بأكثر من 3,200 lux، "
-"وقاعة المبارزة في CISM World Games بـ 3,600 lux."
+"أكثر من 500 مشروع مُسلَّم في أكثر من 50 دولة، مع طراز وحدة الإنارة والنتيجة "
+"المقاسة في كل صفحة مشروع: ملعب Yuanshen Sports Centre بمتوسط 2,200 lux، "
+"ومضمار الدراجات في تشونآن بأكثر من 3,200 lux، وقاعة المبارزة في CISM World "
+"Games بـ 3,600 lux."
+
 #: templates/about.html
 msgid "Ratings published per model"
 msgstr "المواصفات منشورة لكل طراز"
+
 #: templates/about.html
 msgid ""
-"19 luminaire models carry the full rating set on their own "
-"product page: -40 °C to 55 °C ambient, IP66 to IEC 60529 and 10 "
-"kV surge protection in common and differential mode. Ask for the "
-"datasheet of the exact model you are specifying."
+"19 luminaire models carry the full rating set on their own product page: -40"
+" °C to 55 °C ambient, IP66 to IEC 60529 and 10 kV surge protection in common"
+" and differential mode. Ask for the datasheet of the exact model you are "
+"specifying."
 msgstr ""
-"19 طرازًا من وحدات الإنارة تنشر "
-"مجموعة المواصفات الكاملة في صفحة "
-"المنتج الخاصة بها: من -40 °C إلى 55 °C "
-"لدرجة حرارة المحيط، وIP66 وفق IEC 60529، "
-"والحماية من اندفاعات الجهد بقدرة 10 "
-"kV في الوضعين المشترك والتفاضلي. "
-"اطلب ورقة البيانات للطراز الذي "
-"تحدده بالضبط."
+"19 طرازًا من وحدات الإنارة تنشر مجموعة المواصفات الكاملة في صفحة المنتج "
+"الخاصة بها: من -40 °C إلى 55 °C لدرجة حرارة المحيط، وIP66 وفق IEC 60529، "
+"والحماية من اندفاعات الجهد بقدرة 10 kV في الوضعين المشترك والتفاضلي. اطلب "
+"ورقة البيانات للطراز الذي تحدده بالضبط."
+
 #: templates/about.html
 msgid "Engineering delivered with the quote"
 msgstr "الهندسة تُسلَّم مع العرض"
+
 #: templates/about.html
 msgid ""
-"A DIALux photometric layout and the structural design for the "
-"mounting arrangement are issued with the proposal, not sold "
-"afterwards as an extra. The full photometric proposal comes back "
-"within 48 hours."
+"A DIALux photometric layout and the structural design for the mounting "
+"arrangement are issued with the proposal, not sold afterwards as an extra. "
+"The full photometric proposal comes back within 48 hours."
 msgstr ""
-"يُسلَّم مخطط DIALux الضوئي والتصميم "
-"الإنشائي لتثبيت الوحدة مع العرض، "
-"ولا يُباع لاحقًا كإضافة. ويصل العرض "
-"الضوئي الكامل خلال 48 ساعة."
+"يُسلَّم مخطط DIALux الضوئي والتصميم الإنشائي لتثبيت الوحدة مع العرض، ولا "
+"يُباع لاحقًا كإضافة. ويصل العرض الضوئي الكامل خلال 48 ساعة."
+
 #: templates/about.html
 msgid ""
-"Send the site, the mounting height and the model you are "
-"comparing, and the reply will be a layout and a datasheet rather "
-"than a brochure."
+"Send the site, the mounting height and the model you are comparing, and the "
+"reply will be a layout and a datasheet rather than a brochure."
 msgstr ""
-"أرسل الموقع وارتفاع التركيب "
-"والطراز الذي تقارنه، وستكون "
-"الإجابة مخططًا وورقة بيانات لا "
-"كتيّبًا دعائيًا."
+"أرسل الموقع وارتفاع التركيب والطراز الذي تقارنه، وستكون الإجابة مخططًا وورقة"
+" بيانات لا كتيّبًا دعائيًا."
+
 #: templates/about.html
 msgid "Send the site details"
 msgstr "أرسل تفاصيل الموقع"
+
 #: templates/about.html
 msgid "Open the delivered project list"
 msgstr "افتح قائمة المشاريع المُسلَّمة"
@@ -2395,8 +2481,13 @@ msgid "UL and DLC by series"
 msgstr "UL و DLC حسب السلسلة"
 
 #: templates/products.html
-msgid "Only the series marked UL Listed · DLC Standard hold both listings. Every other series is not declared for UL or DLC — ask us for the compliance file for your project."
-msgstr "السلسلات الموسومة بـ «UL Listed · DLC Standard» فقط تحمل كلتا الشهادتين. أما بقية السلسلات فلا يُعلن عن UL أو DLC لها — اطلب منّا ملف المطابقة لمشروعك."
+msgid ""
+"Only the series marked UL Listed · DLC Standard hold both listings. Every "
+"other series is not declared for UL or DLC — ask us for the compliance file "
+"for your project."
+msgstr ""
+"السلسلات الموسومة بـ «UL Listed · DLC Standard» فقط تحمل كلتا الشهادتين. أما"
+" بقية السلسلات فلا يُعلن عن UL أو DLC لها — اطلب منّا ملف المطابقة لمشروعك."
 
 #: templates/products.html
 msgid "Series"
@@ -2419,41 +2510,81 @@ msgid "High-mast retrofit: 4 checks"
 msgstr "تحديث أعمدة الإضاءة العالية: 4 فحوص"
 
 #: templates/product_overview.html
-msgid "Four checks decide a high-mast retrofit before the wattage does. Each one has a published boundary in the M Series, so all four can be settled on the drawing before anything is quoted."
-msgstr "أربعة فحوص تحدد نجاح تحديث الإضاءة على الأعمدة العالية قبل القدرة الكهربائية. لكل فحص حد منشور في سلسلة M، لذا يمكن حسم الأربعة على المخطط قبل أي عرض سعر."
+msgid ""
+"Four checks decide a high-mast retrofit before the wattage does. Each one "
+"has a published boundary in the M Series, so all four can be settled on the "
+"drawing before anything is quoted."
+msgstr ""
+"أربعة فحوص تحدد نجاح تحديث الإضاءة على الأعمدة العالية قبل القدرة "
+"الكهربائية. لكل فحص حد منشور في سلسلة M، لذا يمكن حسم الأربعة على المخطط قبل"
+" أي عرض سعر."
 
 #: templates/product_overview.html
 msgid "Pole-top load."
 msgstr "الحمل على رأس العمود."
 
 #: templates/product_overview.html
-msgid "The head load is the fixture weight plus the effective projected area (EPA) it presents to the wind, not the wattage. The range runs from 2.3 kg and 0.26 sq ft on FL1M to 42.5 kg and 4.16 sq ft on FL16M, so the pole's permitted head load and wind rating set the ceiling before the optics do."
-msgstr "الحمل على الرأس هو وزن الوحدة مضافًا إليه مساحة السطح المعرّضة للرياح (EPA)، وليس القدرة. يمتد النطاق من 2.3 كجم و0.26 sq ft في FL1M إلى 42.5 كجم و4.16 sq ft في FL16M، لذا يحدد الحمل المسموح به على الرأس وتصنيف الرياح للعمود السقف قبل البصريات."
+msgid ""
+"The head load is the fixture weight plus the effective projected area (EPA) "
+"it presents to the wind, not the wattage. The range runs from 2.3 kg and "
+"0.26 sq ft on FL1M to 42.5 kg and 4.16 sq ft on FL16M, so the pole's "
+"permitted head load and wind rating set the ceiling before the optics do."
+msgstr ""
+"الحمل على الرأس هو وزن الوحدة مضافًا إليه مساحة السطح المعرّضة للرياح (EPA)،"
+" وليس القدرة. يمتد النطاق من 2.3 كجم و0.26 sq ft في FL1M إلى 42.5 كجم و4.16 "
+"sq ft في FL16M، لذا يحدد الحمل المسموح به على الرأس وتصنيف الرياح للعمود "
+"السقف قبل البصريات."
 
 #: templates/product_overview.html
 msgid "Module count."
 msgstr "عدد الوحدات."
 
 #: templates/product_overview.html
-msgid "One 1M module is 80 W and 10,400 lm, and the family adds modules in published steps of 4, 6, 9, 12 and 16 — 320 W and 41,600 lm up to 1280 W and 166,400 lm at up to 130 lm/W. Choose the step that reaches the target illuminance and let the wattage follow."
-msgstr "الوحدة 1M تساوي 80 واط و10,400 لومن، وتضيف العائلة وحدات بخطوات منشورة هي 4 و6 و9 و12 و16 — من 320 واط و41,600 لومن إلى 1280 واط و166,400 لومن بكفاءة تصل إلى 130 لومن/واط. اختر الخطوة التي تحقق الإضاءة المستهدفة ودع القدرة تتبعها."
+msgid ""
+"One 1M module is 80 W and 10,400 lm, and the family adds modules in "
+"published steps of 4, 6, 9, 12 and 16 — 320 W and 41,600 lm up to 1280 W and"
+" 166,400 lm at up to 130 lm/W. Choose the step that reaches the target "
+"illuminance and let the wattage follow."
+msgstr ""
+"الوحدة 1M تساوي 80 واط و10,400 لومن، وتضيف العائلة وحدات بخطوات منشورة هي 4 "
+"و6 و9 و12 و16 — من 320 واط و41,600 لومن إلى 1280 واط و166,400 لومن بكفاءة "
+"تصل إلى 130 لومن/واط. اختر الخطوة التي تحقق الإضاءة المستهدفة ودع القدرة "
+"تتبعها."
 
 #: templates/product_overview.html
 msgid "Driver enclosure location."
 msgstr "موضع علبة مشغّل LED."
 
 #: templates/product_overview.html
-msgid "Every ordering code closes with W or S: W keeps the LED driver with the fixture at the pole top, S separates it so the enclosure can sit lower on the pole or at ground level. That decides who can service the driver without a lift, and it is fixed when the order is placed."
-msgstr "ينتهي كل رمز طلب بحرف W أو S: يحتفظ W بمشغّل LED مع الوحدة على رأس العمود، ويفصله S لتستطيع العلبة أن تكون أخفض على العمود أو على الأرض. هذا يحدد من يستطيع صيانة المشغّل دون رافعة، ويُثبّت عند الطلب لا عند التشغيل."
+msgid ""
+"Every ordering code closes with W or S: W keeps the LED driver with the "
+"fixture at the pole top, S separates it so the enclosure can sit lower on "
+"the pole or at ground level. That decides who can service the driver without"
+" a lift, and it is fixed when the order is placed."
+msgstr ""
+"ينتهي كل رمز طلب بحرف W أو S: يحتفظ W بمشغّل LED مع الوحدة على رأس العمود، "
+"ويفصله S لتستطيع العلبة أن تكون أخفض على العمود أو على الأرض. هذا يحدد من "
+"يستطيع صيانة المشغّل دون رافعة، ويُثبّت عند الطلب لا عند التشغيل."
 
 #: templates/product_overview.html
 msgid "Maintenance access."
 msgstr "الوصول للصيانة."
 
 #: templates/product_overview.html
-msgid "Modules are field-replaceable: one 1M module swaps without lowering the whole luminaire, and the family is built around a single spare-part set. With L70 at 100,000 hours, the open question is how a lift reaches the head-frame, not how many complete fixtures to keep."
-msgstr "الوحدات قابلة للاستبدال ميدانيًا: تُستبدل وحدة 1M دون إنزال الوحدة كاملة، والعائلة مصممة حول طقم قطع غيار واحد. مع عمر L70 يبلغ 100,000 ساعة، السؤال هو كيف تصل الرافعة إلى الهيكل العلوي، لا كم وحدة كاملة يُحتفظ بها."
+msgid ""
+"Modules are field-replaceable: one 1M module swaps without lowering the "
+"whole luminaire, and the family is built around a single spare-part set. "
+"With L70 at 100,000 hours, the open question is how a lift reaches the head-"
+"frame, not how many complete fixtures to keep."
+msgstr ""
+"الوحدات قابلة للاستبدال ميدانيًا: تُستبدل وحدة 1M دون إنزال الوحدة كاملة، "
+"والعائلة مصممة حول طقم قطع غيار واحد. مع عمر L70 يبلغ 100,000 ساعة، السؤال "
+"هو كيف تصل الرافعة إلى الهيكل العلوي، لا كم وحدة كاملة يُحتفظ بها."
 
 #: templates/product_overview.html
-msgid "Binhai Airport apron retrofit: FL6M-480W replaced metal halide on the existing head-frames"
-msgstr "تحديث ساحة مطار بينهاي: استبدل FL6M-480W إضاءة الهاليد المعدني على الهياكل القائمة"
+msgid ""
+"Binhai Airport apron retrofit: FL6M-480W replaced metal halide on the "
+"existing head-frames"
+msgstr ""
+"تحديث ساحة مطار بينهاي: استبدل FL6M-480W إضاءة الهاليد المعدني على الهياكل "
+"القائمة"

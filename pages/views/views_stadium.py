@@ -195,7 +195,8 @@ STADIUM_FAQ = [
             'the asymmetric optics are aimed across the field rather than '
             'down the foul line, and the cut-off stays below the fielder’s '
             'eye line. The Carroll County Sports Complex was lit this way and '
-            'measures 50 fc in the infield, 30 fc in the outfield at 2.0:1.'
+            'measures 50 fc (≈538 lux) in the infield, 30 fc (≈323 lux) in the '
+            'outfield at 2.0:1.'
         ),
     },
     {
@@ -205,11 +206,12 @@ STADIUM_FAQ = [
         'question': 'How do foot-candles convert to lux on a stadium spec?',
         'answer': (
             'One foot-candle is 10.76 lux, so 30 fc is about 320 lux and '
-            '2200 lux is about 204 fc. This site quotes the unit the project '
-            'was specified in: 30 fc at Bohemia Manor High School, 2200 lux '
-            'at Yuanshen Sports Centre Stadium. Send the requirement in '
-            'either unit and the photometric layout comes back in the same '
-            'one.'
+            '2200 lux is about 204 fc. US projects are quoted in foot-candles '
+            'with the metric equivalent, and other projects in lux with the '
+            'imperial equivalent on the English pages: 30 fc (≈323 lux) at '
+            'Bohemia Manor High School, 2200 lux (≈204 fc) at Yuanshen Sports '
+            'Centre Stadium. Send the requirement in either unit and the '
+            'photometric layout comes back in the same one.'
         ),
     },
 ]

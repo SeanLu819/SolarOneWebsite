@@ -232,8 +232,12 @@ class LlmTxtAllLocaleVariantsTests(TestCase):
         as the nth English one; swapping two answers changes the sequence.
         """
         def signature(text):
+            # 2026-12-21: English FAQ now carries auxiliary converted units in
+            # parentheses (e.g. `2200 lux (≈204 fc)`). Strip them so the
+            # figure multiset still compares only the source figures.
+            plain = re.sub(r'\(≈[^)]*\)', '', text)
             return [tuple(sorted(re.findall(r'\d+', block)))
-                    for block in _faq_blocks(text)]
+                    for block in _faq_blocks(plain)]
 
         expected = signature(self._master())
         for name in LLM_VARIANTS:

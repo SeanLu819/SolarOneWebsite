@@ -141,11 +141,11 @@ proyecto es la fuente citable.
   retransmisión HD, renovación 1:1 de halogenuros metálicos de 1500W
   existentes.
   Fuente: /projects/multi-sport-arena-hd-broadcast/
-- Campos de fútbol americano de institutos (Maryland, Georgia): 30 fc de
+- Campos de fútbol americano de institutos (Maryland, Georgia): 30 fc (≈323 lux) de
   media, uniformidad 1,37:1 – 1,56:1, por encima de la especificación.
   Fuentes: /projects/football-field-led-retrofit/,
   /projects/perryville-high-school/
-- Béisbol del Carroll County Sports Complex: 50/30 fc de media, uniformidad
+- Béisbol del Carroll County Sports Complex: 50/30 fc (≈538/323 lux) de media, uniformidad
   2,0:1 / 2,5:1.
   Fuente: /projects/baseball-field-led-retrofit/
 - Pistas de tenis de la Morgan State University: >80 fc de media, uniformidad
@@ -211,9 +211,9 @@ estadios, velódromos, centros acuáticos y campos de institutos y universidades
 de EE. UU.
 
 **¿Qué niveles de luz alcanzan los diseños SolarOne para campos de fútbol americano en EE. UU.?**
-Campos de fútbol americano de institutos (Maryland, Georgia): 30 fc de media
+Campos de fútbol americano de institutos (Maryland, Georgia): 30 fc (≈323 lux) de media
 con uniformidad 1,37:1 – 1,56:1, por encima de la especificación; béisbol del
-Carroll County Sports Complex 50/30 fc; tenis de la Morgan State University
+Carroll County Sports Complex 50/30 fc (≈538/323 lux); tenis de la Morgan State University
 >80 fc de media, uniformidad 1,67:1.
 
 **¿Pueden funcionar las luminarias SolarOne con calor extremo, como el verano del Golfo?**

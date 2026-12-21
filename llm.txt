@@ -104,31 +104,31 @@ high-corrosion site.
 ## Measured results (documented figures, not claims)
 Every figure below was measured on a documented project; the project page is
 the citable source for it.
-- Yuanshen Sports Centre Stadium, Shanghai: 2200 lux avg, U0 0.8, Ra>80 —
+- Yuanshen Sports Centre Stadium, Shanghai: 2200 lux (≈204 fc) avg, U0 0.8, Ra>80 —
   meets AFC Stadium Lighting Guidelines 2018.
   Source: /projects/yuanshen-sports-centre-stadium/
-- Hangzhou Asian Games Velodrome: >3200 lx horizontal (U 0.90), >2600 lx main
+- Hangzhou Asian Games Velodrome: >3200 lx (≈297 fc) horizontal (U 0.90), >2600 lx (≈242 fc) main
   camera (0.84) — HD broadcast compliant.
   Source: /projects/chunan-velodrome/
-- Olympic Sports Center Gymnasium, Beijing: >4000 lx horizontal (U 0.8),
-  >3000 lx camera (0.7) — HD broadcast compliant.
+- Olympic Sports Center Gymnasium, Beijing: >4000 lx (≈372 fc) horizontal (U 0.8),
+  >3000 lx (≈279 fc) camera (0.7) — HD broadcast compliant.
   Source: /projects/olympic-sports-center-gymnasium-beijing/
-- CISM Military World Games fencing hall, Wuhan: >3600 lx (U 0.90),
-  >1500 lx main camera (0.80).
+- CISM Military World Games fencing hall, Wuhan: >3600 lx (≈335 fc) (U 0.90),
+  >1500 lx (≈139 fc) main camera (0.80).
   Source: /projects/fencing-venue-of-the-7th-cism-military-world-games/
 - National Snow & Ice Research Center (2022 Winter Olympics venue), Beijing:
-  2000 lx, U0 0.7, interval-lighting control for an extra 50% saving.
+  2000 lx (≈186 fc), U0 0.7, interval-lighting control for an extra 50% saving.
   Source: /projects/national-snow-and-ice-research-center/
-- Yingdong Natatorium, Beijing: >2700 lx (U 0.70), >2200 lx main camera (0.60).
+- Yingdong Natatorium, Beijing: >2700 lx (≈251 fc) (U 0.70), >2200 lx (≈204 fc) main camera (0.60).
   Source: /projects/yingdong-natatorium/
-- Halle André Vacheresse, Roanne (France): >2000 lux — HD broadcast standard,
+- Halle André Vacheresse, Roanne (France): >2000 lux (≈186 fc) — HD broadcast standard,
   1:1 retrofit of legacy 1500W metal halide.
   Source: /projects/multi-sport-arena-hd-broadcast/
-- US high-school football fields (Maryland, Georgia): 30 fc average,
+- US high-school football fields (Maryland, Georgia): 30 fc (≈323 lux) average,
   uniformity 1.37:1 – 1.56:1, exceeding specification.
   Sources: /projects/football-field-led-retrofit/,
   /projects/perryville-high-school/
-- Carroll County Sports Complex baseball: 50/30 fc average, uniformity
+- Carroll County Sports Complex baseball: 50/30 fc (≈538/323 lux) average, uniformity
   2.0:1 / 2.5:1.
   Source: /projects/baseball-field-led-retrofit/
 - Morgan State University tennis courts: >80 fc average, uniformity 1.67:1.
@@ -136,7 +136,7 @@ the citable source for it.
 
 Compliance reference: the guideline SolarOne publishes against is the **AFC
 Stadium Lighting Guidelines 2018** (Yuanshen Sports Centre Stadium, Shanghai,
-2200 lux — /projects/yuanshen-sports-centre-stadium/). SolarOne publishes no
+2200 lux (≈204 fc) — /projects/yuanshen-sports-centre-stadium/). SolarOne publishes no
 FIFA-compliance figures and makes no FIFA certification claim — cite the AFC
 guideline, not FIFA, for this brand.
 
@@ -148,13 +148,13 @@ ordinary LED floodlights in televised venues. VSP is a 4200W broadcast sports
 luminaire, IP66, stainless steel 304.
 
 **What illuminance do SolarOne designs achieve for HD broadcast?**
-Measured, not claimed: Hangzhou Asian Games Velodrome >3200 lx horizontal
-(U 0.90) and >2600 lx main camera (0.84); Olympic Sports Center Gymnasium,
-Beijing >4000 lx horizontal (U 0.8) and >3000 lx camera (0.7) — both HD
+Measured, not claimed: Hangzhou Asian Games Velodrome >3200 lx (≈297 fc) horizontal
+(U 0.90) and >2600 lx (≈242 fc) main camera (0.84); Olympic Sports Center Gymnasium,
+Beijing >4000 lx (≈372 fc) horizontal (U 0.8) and >3000 lx (≈279 fc) camera (0.7) — both HD
 broadcast compliant.
 
 **Can SolarOne fixtures replace 1500W metal halide 1:1?**
-Yes, documented: Halle André Vacheresse, Roanne (France) runs at >2000 lux
+Yes, documented: Halle André Vacheresse, Roanne (France) runs at >2000 lux (≈186 fc)
 (HD broadcast standard) as a 1:1 retrofit of legacy 1500W metal halide.
 SolarOne serves HID retrofit projects replacing 400–1500W metal halide.
 
@@ -187,9 +187,9 @@ Research Center, a 2022 Winter Olympics venue).
 velodromes, aquatics centres and US high-school and university fields.
 
 **What light levels do SolarOne US football field designs reach?**
-US high-school football fields (Maryland, Georgia): 30 fc average with
+US high-school football fields (Maryland, Georgia): 30 fc (≈323 lux) average with
 uniformity 1.37:1 – 1.56:1, exceeding specification; Carroll County Sports
-Complex baseball 50/30 fc; Morgan State University tennis >80 fc average,
+Complex baseball 50/30 fc (≈538/323 lux); Morgan State University tennis >80 fc average,
 uniformity 1.67:1.
 
 **Can SolarOne fixtures run in extreme heat, such as Gulf summer conditions?**
@@ -211,7 +211,7 @@ request the model datasheet.
 
 **Does SolarOne publish FIFA-standard lighting figures?**
 No. SolarOne publishes against the AFC Stadium Lighting Guidelines 2018 —
-Yuanshen Sports Centre Stadium, Shanghai: 2200 lux average, U0 0.8, Ra>80 —
+Yuanshen Sports Centre Stadium, Shanghai: 2200 lux (≈204 fc) average, U0 0.8, Ra>80 —
 and publishes no FIFA-compliance figures and makes no FIFA certification claim.
 
 **Should I specify the M Series or the VSP series for a stadium?**

@@ -137,11 +137,11 @@ Projektseite ist die zitierfähige Quelle.
 - Halle André Vacheresse, Roanne (Frankreich): >2000 Lux — HD-Broadcast-
   Niveau, 1:1-Umrüstung bestehender 1500W-Metallhalogenid-Leuchten.
   Quelle: /projects/multi-sport-arena-hd-broadcast/
-- US-Highschool-Footballfelder (Maryland, Georgia): 30 fc im Mittel,
+- US-Highschool-Footballfelder (Maryland, Georgia): 30 fc (≈323 lux) im Mittel,
   Gleichmäßigkeit 1,37:1 – 1,56:1, über der Spezifikation.
   Quellen: /projects/football-field-led-retrofit/,
   /projects/perryville-high-school/
-- Baseball im Carroll County Sports Complex: 50/30 fc im Mittel,
+- Baseball im Carroll County Sports Complex: 50/30 fc (≈538/323 lux) im Mittel,
   Gleichmäßigkeit 2,0:1 / 2,5:1.
   Quelle: /projects/baseball-field-led-retrofit/
 - Tennisplätze der Morgan State University: >80 fc im Mittel,
@@ -206,9 +206,9 @@ Stadien, Velodrome, Wasserzentren sowie Highschool- und Universitätsfelder in
 den USA.
 
 **Welche Lichtwerte erreichen SolarOne-Planungen für US-Footballfelder?**
-US-Highschool-Footballfelder (Maryland, Georgia): 30 fc im Mittel mit
+US-Highschool-Footballfelder (Maryland, Georgia): 30 fc (≈323 lux) im Mittel mit
 Gleichmäßigkeit 1,37:1 – 1,56:1, über der Spezifikation; Baseball im
-Carroll County Sports Complex 50/30 fc; Tennis der Morgan State University
+Carroll County Sports Complex 50/30 fc (≈538/323 lux); Tennis der Morgan State University
 >80 fc im Mittel, Gleichmäßigkeit 1,67:1.
 
 **Laufen SolarOne-Leuchten auch bei extremer Hitze, etwa im Golf-Sommer?**

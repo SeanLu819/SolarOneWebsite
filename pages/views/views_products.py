@@ -93,8 +93,8 @@ _SHARED_FAQ_BY_KEY = {entry['question']: entry for entry in _SHARED_FAQ}
 #: ``led stadium lights``. Two project-anchored entries were appended below —
 #: one 4200 W pole's coverage and the 9M-vs-12M choice — because those are the
 #: questions a buyer asks on a broadcast-grade product page. Both answers cite
-#: numbers from the projects the two pages already show (Yuanshen 2,200 lux /
-#: U0 ≥0.8 across a 160,000 sqm, 20,000-seat stadium; Chunan >3,200 lux at
+#: numbers from the projects the two pages already show (Yuanshen 2,200 lux (≈204 fc) /
+#: U0 ≥0.8 across a 160,000 sqm, 20,000-seat stadium; Chunan >3,200 lux (≈297 fc) at
 #: U0 0.90 on a 40 m landmark) rather than a generic rule of thumb.
 _SPORTS_FAQ = [
     {
@@ -127,7 +127,7 @@ _SPORTS_FAQ = [
             'surface, so the area it covers is set by mounting height, beam '
             'angle and the target lux level, not by a fixed rule. At Yuanshen '
             'Sports Centre Stadium — a 160,000 sqm, 20,000-seat venue — the '
-            'design target was 2,200 lux average with U0 ≥0.8 and Ra >80. Send '
+            'design target was 2,200 lux (≈204 fc) average with U0 ≥0.8 and Ra >80. Send '
             'your drawing and we return the pole schedule with the DIALux '
             'study.'
         ),
@@ -139,7 +139,7 @@ _SPORTS_FAQ = [
             'optic is the tighter, shorter-throw version; the 12M throws the '
             'same output further for tall masts and long distances. The '
             'Chunan Velodrome — a 40 m landmark with a 250 m track — needed '
-            'over 3,200 lux at U0 0.90, while Yuanshen needed 2,200 lux '
+            'over 3,200 lux (≈297 fc) at U0 0.90, while Yuanshen needed 2,200 lux (≈204 fc) '
             'average at U0 ≥0.8. Send the mounting height and site drawing '
             'and we confirm the optic in the DIALux model.'
         ),

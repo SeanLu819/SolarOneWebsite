@@ -3051,7 +3051,7 @@
       "venue_type": "OUTDOOR",
       "sport_type": "FOOTBALL_FIELD",
       "description": "Bohemia Manor High School, a public institution situated in Cecil County, MD.\r\n\r\nThe \"Bo Manor\" field suffered from an outdated, under-lit, and high-maintenance lighting system. Additionally, project parameters required seamless integration with the pre-existing pole structures.\r\n\r\nWe conducted a comprehensive photometric design to ensure all technical requirements were met. The final retrofit replaced 40 existing 1500W metal halide units with 48 of our FL9M 630W LED performance sports lights, delivering superior illumination and efficiency",
-      "results": "Over 30fc average illuminance, uniformity 1.37:1 — exceeding the project requirements. Comply with NCAA standards.",
+      "results": "Over 30 fc (≈323 lux) average illuminance, uniformity 1.37:1 — exceeding the project requirements. Comply with NCAA standards.",
       "image": "images/projects/football-field-led-retrofit/bmhs-football-field-02.webp",
       "order": 1,
       "translations": {
@@ -3059,7 +3059,7 @@
           "title": "Lycée Bohemia Manor",
           "location": "États-Unis",
           "description": "Bohemia Manor High School est une école publique gérée par Cecil County Public Schools située à environ 1,6 km au sud de la petite ville de Chesapeake City dans le comté de Cecil, MD. Il s'agit d'une petite école de 685 élèves qui partage son campus avec le collège Bohemia Manor.\nl'école est également connue sous le surnom de « Bo Manor ».\n\nL'éclairage d'origine du champ « Bo Manor » était inefficace, sous-éclairé et difficile à entretenir. En outre, les spécifications du projet nécessitaient l'utilisation des poteaux et des structures existants.\n\nUne conception photométrique de précision a été réalisée pour s'assurer que les spécifications de conception étaient respectées. La conception a nécessité le remplacement (40 au total) des luminaires 1500W MH existants par (48 au total) de nos lampes de sport à LED FL9M -630W.",
-          "results": "<strong>Éclairage</strong> moyen de 30 fc, <strong>uniformité 1,37 : 1</strong> — dépassant les exigences du projet."
+          "results": "<strong>Éclairage</strong> moyen de 30 fc (≈323 lux), <strong>uniformité 1,37 : 1</strong> — dépassant les exigences du projet."
         },
         "es": {
           "title": "Escuela Secundaria Bohemia Manor",
@@ -3071,19 +3071,19 @@
           "title": "Bohemia Manor Gymnasium",
           "location": "Vereinigte Staaten von Amerika",
           "description": "Die Bohemia Manor High School ist eine öffentliche Schule, die von Cecil County Public Schools betrieben wird und etwa eine Meile südlich der kleinen Stadt Chesapeake City in Cecil County, MD, liegt. Dies ist eine kleine Schule mit 685 Schülern, die ihren Campus mit der Bohemia Manor Middle School teilt. Die\nschule ist auch unter dem Spitznamen „Bo Manor“ bekannt.\n\nDie ursprüngliche Beleuchtung im Feld \"Bo Manor\" war ineffizient, unterleuchtet und musste mühsam gewartet werden. Außerdem erforderten die Spezifikationen des Projekts die Nutzung der vorhandenen Pole und Strukturen.\n\nEin präzises photometrisches Design wurde fertiggestellt, um sicherzustellen, dass die Konstruktionsspezifikationen eingehalten wurden. Das Design sah den Austausch (insgesamt 40) der vorhandenen 1500-W-MH-Leuchten an (insgesamt 48) unserer FL9M-630-W-LED-Leistungssportleuchten vor.",
-          "results": "<strong>30fc</strong> mittlere Beleuchtungsstärke, <strong>Gleichmäßigkeit 1,37 : 1</strong> — die Projektanforderungen übertreffend."
+          "results": "<strong>30 fc (≈323 lux)</strong> mittlere Beleuchtungsstärke, <strong>Gleichmäßigkeit 1,37 : 1</strong> — die Projektanforderungen übertreffend."
         },
         "ru": {
           "title": "Средняя школа Bohemia Manor",
           "location": "Соединенные Штаты Америки",
           "description": "Средняя школа Bohemia Manor - это государственная школа, управляемая государственными школами округа Сесил, расположенная примерно в одной миле к югу от небольшого городка Чесапик-Сити в округе Сесил, штат Мэриленд. Это небольшая школа на 685 учеников, которая делит свой кампус со средней школой Bohemia Manor.\nшкола также известна под прозвищем «Усадьба Бо».\n\nПервоначальное освещение на месторождении «Усадьба Бо» было неэффективным, недостаточно освещенным и требовало хлопот в обслуживании. Также спецификации проекта требовали использования существующих опор и конструкций.\n\nДля обеспечения соответствия проектным спецификациям была завершена точная фотометрическая конструкция. Дизайн предусматривал замену (всего 40) существующих светильников 1500 Вт MH на (всего 48) наших светодиодных спортивных светильников FL9M -630W.",
-          "results": "<strong>30fc</strong> средняя освещенность, <strong>равномерность 1,37 : 1</strong> — превышение проектных требований."
+          "results": "<strong>30 fc (≈323 lux)</strong> средняя освещенность, <strong>равномерность 1,37 : 1</strong> — превышение проектных требований."
         },
         "ar": {
           "title": "مدرسة بوهيميا مانور الثانوية",
           "location": "الولايات المتحدة الأمريكية",
           "description": "مدرسة بوهيميا مانور الثانوية هي مدرسة عامة تديرها مدارس مقاطعة سيسيل العامة وتقع على بعد ميل واحد تقريبًا جنوب مدينة تشيسابيك الصغيرة في مقاطعة سيسيل بولاية ماريلاند. هذه مدرسة صغيرة تضم 685 طالبًا تشترك في حرمها الجامعي مع مدرسة بوهيميا مانور المتوسطة.\nتُعرف المدرسة أيضًا باسم \"بو مانور\".\n\nكانت الإضاءة الأصلية في حقل \"بو مانور\" غير فعالة، وتحت الإضاءة، ومتعبة في الصيانة. كما تطلبت مواصفات المشروع استخدام الأعمدة والهياكل القائمة.\n\nتم الانتهاء من تصميم فوتومتري دقيق لضمان تلبية مواصفات التصميم. دعا التصميم إلى استبدال (إجمالي 40) من تركيبات الإضاءة MH الحالية بقدرة 1500 واط إلى (إجمالي 48) من مصابيح LED الرياضية ذات الأداء FL9M -630W.",
-          "results": "<strong>30fc</strong> متوسط الإضاءة، <strong>التوحيد 1.37 : 1</strong> — تجاوز متطلبات المشروع."
+          "results": "<strong>30 fc (≈323 lux)</strong> متوسط الإضاءة، <strong>التوحيد 1.37 : 1</strong> — تجاوز متطلبات المشروع."
         }
       },
       "gallery": [
@@ -3107,7 +3107,7 @@
       "venue_type": "OUTDOOR",
       "sport_type": "SOCCER_FIELD",
       "description": "Located in Shanghai's Pudong New Area, this 160,000 sqm multipurpose stadium accommodates 20,000 spectators. Formerly home to Shanghai Shenxin FC, it has served as the home ground for CSL powerhouse Shanghai Port FC (formerly SIPG) since 2021.\r\n\r\nElite tournament lighting standards were mandatory. The system was engineered to deliver 2,200 lux average illuminance, U0 ≥0.8, and Ra >80, ensuring full compliance with the 2018 AFC Stadium Lighting Guidelines. Our tailored solution successfully balanced these stringent performance metrics with the project's budgetary constraints.\r\n\r\nWe deployed 320 FL12M-1000W High-Performance LED sports luminaires (5000–5500K). A smart networked control system was also incorporated, providing remote switching, dimming capabilities, and real-time power monitoring.",
-      "results": "2200 lux avg., U0=0.8, Ra>80 — meeting AFC Stadium Lighting Guidelines 2018.",
+      "results": "2200 lux (≈204 fc) avg., U0=0.8, Ra>80 — meeting AFC Stadium Lighting Guidelines 2018.",
       "image": "images/projects/yuanshen-sports-centre-stadium/shys-soccer-02.webp",
       "order": 3,
       "translations": {
@@ -3163,7 +3163,7 @@
       "venue_type": "OUTDOOR",
       "sport_type": "BASEBALL_FIELD",
       "description": "Carroll County Sports Complex is a premier community athletic facility dedicated exclusively to baseball. The complex serves as a vital training and competition hub for surrounding elementary and middle schools, as well as local youth leagues and regional tournaments.\r\n\r\nThe five baseball fields were previously equipped with outdated, high-maintenance lighting fixtures that suffered from uneven illumination and frequent bulb replacements. The facility management sought a modernized lighting upgrade that would deliver superior, glare-free visibility for fast-moving baseballs, while significantly reducing energy consumption and long-term maintenance costs for the school district.\r\n\r\nA total of 150 FL9M-630W Performance Series LED sports lights featuring remote-mount drivers were installed to ensure optimal thermal management and extended lifespan. Additionally, an advanced networked control system was integrated to enable seamless remote on/off operation and real-time power monitoring, streamlining facility management and maximizing operational efficiency.",
-      "results": "50/30fc average illuminance, uniformity 2.0:1 / 2.5:1 — Exceeding the project specifications and NCAA standards",
+      "results": "50/30 fc (≈538/323 lux) average illuminance, uniformity 2.0:1 / 2.5:1 — Exceeding the project specifications and NCAA standards",
       "image": "images/projects/baseball-field-led-retrofit/ccsc-baseball-01.webp",
       "order": 5,
       "translations": {
@@ -3171,31 +3171,31 @@
           "title": "Rénovation LED Terrain de Baseball",
           "location": "États-Unis",
           "description": "150 projecteurs LED sportifs FL9M-630W de la série Performance avec drivers à montage distant ont été installés. Un système de contrôle réseau a été intégré pour permettre le contrôle à distance marche/arrêt et la surveillance de puissance.",
-          "results": "50/30fc éclairage moyen, uniformité 2.0:1 / 2.5:1 — respectant les spécifications du projet."
+          "results": "50/30 fc (≈538/323 lux) éclairage moyen, uniformité 2.0:1 / 2.5:1 — respectant les spécifications du projet."
         },
         "es": {
           "title": "Renovación LED Campo de Béisbol",
           "location": "Estados Unidos",
           "description": "Se instalaron 150 luminarias LED deportivas FL9M-630W de la serie Performance con controladores de montaje remoto. Se incorporó un sistema de control en red para permitir encendido/apagado remoto y monitoreo de potencia.",
-          "results": "50/30fc iluminación promedio, uniformidad 2.0:1 / 2.5:1 — cumpliendo las especificaciones del proyecto."
+          "results": "50/30 fc (≈538/323 lux) iluminación promedio, uniformidad 2.0:1 / 2.5:1 — cumpliendo las especificaciones del proyecto."
         },
         "de": {
           "title": "LED-Umrüstung Baseballfeld",
           "location": "Vereinigte Staaten",
           "description": "150 LED-Sportfluter FL9M-630W der Performance-Serie mit Fernmontage-Treibern wurden installiert. Ein Netzwerk-Steuerungssystem wurde integriert für ferngesteuerte Ein/Aus-Steuerung und Leistungsüberwachung.",
-          "results": "50/30fc durchschnittliche Beleuchtung, Gleichmäßigkeit 2.0:1 / 2.5:1 — erfüllt die Projektspezifikationen."
+          "results": "50/30 fc (≈538/323 lux) durchschnittliche Beleuchtung, Gleichmäßigkeit 2.0:1 / 2.5:1 — erfüllt die Projektspezifikationen."
         },
         "ru": {
           "title": "Модернизация LED бейбольного поля",
           "location": "Соединённые Штаты",
           "description": "Установлены 150 спортивных LED-прожекторов FL9M-630W серии Performance с удалёнными драйверами. Интегрирована сетевая система управления для дистанционного включения/выключения и мониторинга мощности.",
-          "results": "Средняя освещённость 50/30фк, равномерность 2.0:1 / 2.5:1 — соответствие проектным спецификациям."
+          "results": "Средняя освещённость 50/30 fc (≈538/323 lux), равномерность 2.0:1 / 2.5:1 — соответствие проектным спецификациям."
         },
         "ar": {
           "title": "ترقية LED لملاعب البيسبول",
           "location": "الولايات المتحدة",
           "description": "تم تركيب 150 مصابيح LED رياضية FL9M-630W من سلسلة الأداء مع محركات تحكم عن بعد. تم دمج نظام تحكم شبكي للسماح بالتشغيل/الإيقاف عن بعد ومراقبة الطاقة.",
-          "results": "متوسط إضاءة 50/30fc، uniformity 2.0:1 / 2.5:1 — تلبي مواصفات المشروع."
+          "results": "متوسط إضاءة 50/30 fc (≈538/323 lux)، uniformity 2.0:1 / 2.5:1 — تلبي مواصفات المشروع."
         }
       },
       "gallery": [
@@ -3219,7 +3219,7 @@
       "venue_type": "OUTDOOR",
       "sport_type": "TENNIS_COURTS",
       "description": "Morgan State University is Maryland’s premier public urban research university, renowned for its academic excellence and impactful community engagement.\r\n\r\nThe university sought to upgrade its athletic and campus lighting to enhance nighttime safety and support student-athletes. The project required a high-performance solution that met NCAA standards while aligning with the institution's sustainability goals.\r\n\r\nA customized LED lighting system was deployed across key venues, featuring precision photometric aiming for uniform, glare-free illumination. An integrated smart control platform was installed to enable remote scheduling and real-time energy monitoring, streamlining facility management and reducing operational costs.",
-      "results": "over 80fc average illuminance, uniformity 1.67:1. Exceeding the project specifications and NCAA standards",
+      "results": "over 80 fc (≈861 lux) average illuminance, uniformity 1.67:1. Exceeding the project specifications and NCAA standards",
       "image": "images/projects/morgan-state-university-tennis-courts/msu-tennis-court-01.webp",
       "order": 7,
       "translations": {
@@ -3227,31 +3227,31 @@
           "title": "Courts de tennis de l'Université Morgan State",
           "description": "Morgan State University est la première université publique de recherche urbaine du Maryland, connue pour son excellence en matière d'enseignement, de recherche intensive, de service public efficace et d'engagement communautaire. Morgan prépare les diplômés diversifiés et compétitifs à réussir dans une société mondiale et interdépendante.",
           "location": "États-Unis",
-          "results": "plus de 80 fc d'éclairement moyen, uniformité 1,67:1 — au-delà des spécifications du projet et des normes NCAA"
+          "results": "plus de 80 fc (≈861 lux) d'éclairement moyen, uniformité 1,67:1 — au-delà des spécifications du projet et des normes NCAA"
         },
         "es": {
           "title": "Pistas de tenis de la Universidad Estatal Morgan",
           "description": "Morgan State University es la principal universidad pública de investigación urbana en Maryland, conocida por su excelencia en la enseñanza, la investigación intensiva, el servicio público efectivo y la participación de la comunidad. Morgan prepara graduados diversos y competitivos para el éxito en una sociedad global e interdependiente.",
           "location": "Estados Unidos",
-          "results": "más de 80 fc de iluminancia media, uniformidad 1,67:1 — por encima de las especificaciones del proyecto y de las normas NCAA"
+          "results": "más de 80 fc (≈861 lux) de iluminancia media, uniformidad 1,67:1 — por encima de las especificaciones del proyecto y de las normas NCAA"
         },
         "de": {
           "title": "Tennisplätze der Morgan State University",
           "description": "Die Morgan State University ist die führende öffentliche Stadtforschungsuniversität in Maryland, die für ihre Exzellenz in der Lehre, intensive Forschung, effektiven öffentlichen Dienst und soziales Engagement bekannt ist. Morgan bereitet vielfältige und wettbewerbsfähige Absolventen auf den Erfolg in einer globalen, voneinander abhängigen Gesellschaft vor.",
           "location": "Vereinigte Staaten von Amerika",
-          "results": "über 80 fc mittlere Beleuchtungsstärke, Gleichmäßigkeit 1,67:1 — übertrifft die Projektvorgaben und die NCAA-Standards"
+          "results": "über 80 fc (≈861 lux) mittlere Beleuchtungsstärke, Gleichmäßigkeit 1,67:1 — übertrifft die Projektvorgaben und die NCAA-Standards"
         },
         "ru": {
           "title": "Теннисные корты Morgan State University",
           "description": "Государственный университет Моргана является ведущим государственным городским исследовательским университетом в Мэриленде, известным своим превосходством в обучении, интенсивных исследованиях, эффективной государственной службе и вовлечении сообщества. Morgan готовит разнообразных и конкурентоспособных выпускников к успеху в глобальном, взаимозависимом обществе.",
           "location": "Соединенные Штаты Америки",
-          "results": "свыше 80 fc средней освещённости, равномерность 1,67:1 — выше требований проекта и стандартов NCAA"
+          "results": "свыше 80 fc (≈861 lux) средней освещённости, равномерность 1,67:1 — выше требований проекта и стандартов NCAA"
         },
         "ar": {
           "title": "ملاعب التنس بجامعة ولاية مورغان",
           "description": "جامعة ولاية مورغان هي الجامعة البحثية الحضرية العامة الرائدة في ولاية ماريلاند، والمعروفة بتميزها في التدريس والبحث المكثف والخدمة العامة الفعالة والمشاركة المجتمعية. تعد مورغان خريجين متنوعين وتنافسين للنجاح في مجتمع عالمي مترابط.",
           "location": "الولايات المتحدة الأمريكية",
-          "results": "أكثر من 80 fc من الإضاءة المتوسطة، بانتظام 1.67:1 — بما يتجاوز مواصفات المشروع ومعايير NCAA"
+          "results": "أكثر من 80 fc (≈861 lux) من الإضاءة المتوسطة، بانتظام 1.67:1 — بما يتجاوز مواصفات المشروع ومعايير NCAA"
         }
       },
       "gallery": [
@@ -3275,7 +3275,7 @@
       "venue_type": "OUTDOOR",
       "sport_type": "SKI_AREA",
       "description": "Situated north of Beijing, Nanshan Ski Village has served as China’s largest and most advanced ski resort since 2001, offering top-tier equipment and amenities for skiers and snowboarders alike.\r\n\r\nThe project required a lighting system tailored for winter sports. Advanced glare control and uniform illumination were mandatory to eliminate distracting shadows on the slopes. In a high-speed sport with zero margin for error, our LED technology ensures that lighting remains a reliable constant, providing the ultimate visual clarity for skiers and snowboarders.\r\n\r\nThrough rigorous photometric modeling, we optimized glare control and established exact aiming coordinates for every fixture. The SolarOne Vision Smart 260W RT410 Flood Lights were effortlessly integrated into the resort's infrastructure. Our LED solution outperforms legacy metal halide systems by delivering exceptional uniformity on the slopes and in the air, while drastically reducing light pollution. Additionally, the LEDs offer a lifespan of over 100,000 hours, compared to just 18,000 hours for traditional metal halides.",
-      "results": "SolarOne Vision Smart RT410 floodlights upgrade lighting at Nanshan Ski Village. Low‑glare, uniform lighting protects vision for fast‑moving skiers and snowboarders. With minimal light spill, near‑zero maintenance and long‑life LEDs, the fixtures deliver excellent visual comfort for athletes and visitors, backed by a 10‑year manufacturer’s warranty. Measured illuminance: 500 lux, complying with JGJ 153-2016, Standard for lighting design and test of sports venues.",
+      "results": "SolarOne Vision Smart RT410 floodlights upgrade lighting at Nanshan Ski Village. Low‑glare, uniform lighting protects vision for fast‑moving skiers and snowboarders. With minimal light spill, near‑zero maintenance and long‑life LEDs, the fixtures deliver excellent visual comfort for athletes and visitors, backed by a 10‑year manufacturer’s warranty. Measured illuminance: 500 lux (≈46 fc), complying with JGJ 153-2016, Standard for lighting design and test of sports venues.",
       "image": "images/projects/nanshan-ski-village/nanshan-ski-resort-01.webp",
       "order": 9,
       "translations": {
@@ -3331,7 +3331,7 @@
       "venue_type": "INDOOR",
       "sport_type": "MULTI_SPORT",
       "description": "Located in Roanne, France, Halle André Vacheresse is a premier indoor arena serving as the home of Chorale Roanne Basket and a host venue for the Tennis Fed Cup.\r\n\r\nThe project entailed a one-for-one upgrade of legacy 1500W metal halide fixtures. To accommodate diverse events like basketball and tennis, the gymnasium required a versatile lighting system. Premium LED lighting was chosen to dramatically elevate the athlete experience, providing high-lumen, glare-free illumination essential for tracking fast-moving action and executing precise shots.\r\n\r\nThrough rigorous photometric modeling, we optimized glare control and established exact aiming coordinates for every fixture. The SolarOne Vision Smart FL9M-720W lights were effortlessly integrated via our one-for-one retrofit plan. Our LED solution outperforms legacy metal halides by delivering exceptional uniformity in the air and on the court, achieving an outstanding average uniformity of 82%.",
-      "results": "over 2000 lux — meeting HD broadcast standards.",
+      "results": "over 2000 lux (≈186 fc) — meeting HD broadcast standards.",
       "image": "images/projects/multi-sport-arena-hd-broadcast/choecm-basketball-02.webp",
       "order": 10,
       "translations": {
@@ -3556,7 +3556,7 @@
       "venue_type": "INDOOR",
       "sport_type": "ICE_ARENA",
       "description": "Built on the historic site of a former 1897 engine factory, the National Snow and Ice Training and Research Center served as a vital hub for the 2022 Beijing Winter Olympics. It features Asia's first CO2 ice-making speed skating hall, comprising a 400m rink and two short track rinks built to strict Olympic competition standards.\r\n\r\nAs an elite Olympic training venue, the center required a high-performance lighting system that met rigorous broadcast and training standards. The solution needed to deliver exceptional visual clarity and precise color rendering for high-speed skating, while seamlessly integrating with the venue's sustainable infrastructure.\r\n\r\nA total of 304 FL9M-630W High-Performance LED sports luminaires (CCT: 5000–5500K, Ra: 90) were strategically installed to ensure optimal visual conditions. Additionally, an advanced networked control system was integrated to enable remote operation and real-time power monitoring, streamlining facility management.",
-      "results": "Built to meet strict tournament‑grade lighting requirements, the 400 m speed‑skating rink achieves 2000 lx average illuminance with U₀ uniformity of 0.7, satisfying HD live TV broadcast standards. Its intelligent lighting control system with interval‑lighting mode delivers an extra 50% energy savings. The complete lighting solution meets both project budget and performance expectations.",
+      "results": "Built to meet strict tournament‑grade lighting requirements, the 400 m speed‑skating rink achieves 2000 lx (≈186 fc) average illuminance with U₀ uniformity of 0.7, satisfying HD live TV broadcast standards. Its intelligent lighting control system with interval‑lighting mode delivers an extra 50% energy savings. The complete lighting solution meets both project budget and performance expectations.",
       "image": "images/projects/national-snow-and-ice-research-center/27factory-skating-arena-01.webp",
       "order": 19,
       "translations": {
@@ -3612,7 +3612,7 @@
       "venue_type": "INDOOR",
       "sport_type": "VELODROME",
       "description": "Located in the Qiandao Lake Tourism Resort, the Chun'an Velodrome served as the core cycling venue for the Hangzhou Asian Games. Inspired by the \"Leaping Fish in the Morning Sun\" concept, this 40-meter-tall landmark features a dynamic oval steel canopy and floodlighting system. It houses a 250-meter international standard indoor track with a seating capacity of 3,040.\r\n\r\nAs the premier venue for elite Asian Games cycling competitions, the velodrome required a world-class lighting system capable of supporting high-speed track events. The lighting solution needed to deliver flawless uniformity and precise color rendering for both athletes and broadcast cameras, while seamlessly complementing the venue's dynamic, pearl-inspired architectural design.\r\n\r\nA comprehensive photometric design was executed to optimize glare control and ensure precise aiming for the steeply banked track. The integrated dynamic floodlighting system was strategically calibrated to highlight the venue's iconic architecture, delivering exceptional visual clarity and an immersive atmosphere for both competitors and spectators.",
-      "results": "Horizontal illuminance: > 3200 lux (Uniformity: 0.90)\r\nMain Camera illuminance: > 2600 lux (Uniformity: 0.84)\r\nAuxiliary Camera illuminance: > 2200 lux (Uniformity: 0.70)\r\nComplies with HD broadcasting standards.",
+      "results": "Horizontal illuminance: > 3200 lux (≈297 fc) (Uniformity: 0.90)\r\nMain Camera illuminance: > 2600 lux (≈242 fc) (Uniformity: 0.84)\r\nAuxiliary Camera illuminance: > 2200 lux (≈204 fc) (Uniformity: 0.70)\r\nComplies with HD broadcasting standards.",
       "image": "images/projects/chunan-velodrome/bycicle-chunan01.webp",
       "order": 21,
       "translations": {
@@ -3669,7 +3669,7 @@
       "venue_type": "INDOOR",
       "sport_type": "BASKETBALL",
       "description": "Located on the north side of the National Olympic Sports Center, the Beijing National Olympic Center Gymnasium (commonly known as the \"Aoti Center Gymnasium\") is a premier hexagonal arena. Spanning 4 hectares with a floor area of 32,410 square meters, it accommodates 6,300 spectators and serves as the home venue for the Beijing Royal Fighters of the Chinese Basketball Association (CBA).\r\n\r\nAs the home arena for a professional CBA team, the gymnasium required a high-performance lighting system capable of supporting elite basketball competitions and broadcast standards. The project demanded a solution that delivers exceptional visual clarity, uniform illumination, and minimal glare to track fast-moving action, while seamlessly integrating with the venue's unique hexagonal architecture.\r\n\r\nA rigorous photometric design was executed to optimize glare control and establish precise aiming coordinates for the 40x70-meter playing court. The new LED lighting system was seamlessly installed, outperforming legacy fixtures by delivering superior uniformity across the court and in the air, ensuring optimal visual conditions for both athletes and spectators.",
-      "results": "Horizontal illuminance: > 4000 lux (Uniformity: 0.8)\r\nCamera illuminance: > 3000 lux (Uniformity: 0.7)\r\nComplies with HD broadcasting standards.",
+      "results": "Horizontal illuminance: > 4000 lux (≈372 fc) (Uniformity: 0.8)\r\nCamera illuminance: > 3000 lux (≈279 fc) (Uniformity: 0.7)\r\nComplies with HD broadcasting standards.",
       "image": "images/projects/olympic-sports-center-gymnasium-beijing/oscg-01.webp",
       "order": 23,
       "translations": {
@@ -3725,7 +3725,7 @@
       "venue_type": "ROADWAY",
       "sport_type": "CITY_EXPRESSWAY",
       "description": "Liuliqiao is a major traffic hub situated on Beijing’s Third Ring Road, serving as a critical artery for the city's high-volume vehicular flow.\r\nThe intersection's original lighting infrastructure consisted of nine 1000W high-pressure sodium (HPS) lamps mounted on six 35-meter high-mast poles. The facility required a comprehensive lighting upgrade to significantly reduce energy consumption and modernize the illumination quality while maintaining adequate visibility for nighttime traffic safety.\r\nThe project executed a strategic retrofit, replacing the legacy HPS lamps with eighteen 200W LED floodlights utilizing a 2800K color temperature. This upgrade achieved a remarkable 66.67% energy-saving rate. The optimized system now delivers an average illuminance of 33 lx with a uniformity ratio of 0.56, maintaining a maximum illuminance of 68 lx and a minimum of 23 lx to ensure safe and consistent road visibility.",
-      "results": "The original nine 1000W high-pressure sodium (HPS) lamps have been replaced with eighteen 200W LED floodlights. The average illuminance is 33 lx, with a uniformity ratio of 0.56. The maximum illuminance is 68 lx, and the minimum is 23 lx.\r\nUsing a 2800K color temperature, this upgrade achieves an energy-saving rate of 66.67%.",
+      "results": "The original nine 1000W high-pressure sodium (HPS) lamps have been replaced with eighteen 200W LED floodlights. The average illuminance is 33 lx (≈3 fc), with a uniformity ratio of 0.56. The maximum illuminance is 68 lx (≈6 fc), and the minimum is 23 lx (≈2 fc).\r\nUsing a 2800K color temperature, this upgrade achieves an energy-saving rate of 66.67%.",
       "image": "images/projects/beijing-liu-li-bridge/llq-roadway-01.webp",
       "order": 25,
       "translations": {
@@ -3783,7 +3783,7 @@
       "venue_type": "INDOOR",
       "sport_type": "FENCING",
       "description": "The Wuhan Business University Fencing Hall served as the venue for the fencing events of the Modern Pentathlon during the 7th CISM Military World Games. Notably, this project was the first to be completed and boasted the shortest construction cycle among all 35 venues for the Games.\r\n\r\nThe arena features a competition area with 10 pistes and a training area with 5 to 8 pistes, accommodating up to 2,185 spectators. The primary lighting challenge was to achieve a true \"shadowless\" effect. To meet the rigorous demands of high-speed fencing, the ceiling illumination required precise photometric calculations to eliminate distracting shadows and provide flawless visual clarity for the athletes.\r\n\r\nOver 180 FL6M-480W LED fixtures were strategically installed across the ceiling. Through meticulous optical design and exact aiming point calculations, the system delivers a uniform, shadowless glow that completely envelops the athletes. This advanced lighting solution ensures optimal visual conditions, allowing competitors to track fast-moving actions with absolute precision.",
-      "results": "Horizontal illuminance: > 3600 lux (Uniformity: 0.90)\r\nMain Camera illuminance: > 1500 lux (Uniformity: 0.80)\r\nComplies with HD broadcasting standards.",
+      "results": "Horizontal illuminance: > 3600 lux (≈335 fc) (Uniformity: 0.90)\r\nMain Camera illuminance: > 1500 lux (≈139 fc) (Uniformity: 0.80)\r\nComplies with HD broadcasting standards.",
       "image": "images/projects/fencing-venue-of-the-7th-cism-military-world-games/whzyxy-fencing-04.webp",
       "order": 27,
       "translations": {
@@ -3895,7 +3895,7 @@
       "venue_type": "INDOOR",
       "sport_type": "AQUATICS_CENTRE",
       "description": "Located within Beijing's National Olympic Sports Center, the Yingdong Natatorium is a landmark aquatic venue funded by Henry Fok in 1986. Spanning 44,635 square meters with 6,000 seats, it has hosted prestigious international events including the 1990 Asian Games and the 2008 Beijing Olympics.\r\n\r\nThe venue required a high-performance lighting system engineered specifically for high-definition television broadcasting. The solution needed to deliver top-tier illumination while strictly managing glare and water reflections, ensuring optimal visual clarity and color rendering for elite aquatic competitions.\r\n\r\nA comprehensive photometric design was executed to optimize glare control and establish precise aiming coordinates. The new LED system delivers superior uniformity both in the air and across the pool, guaranteeing flawless visual conditions for athletes and broadcast cameras while meeting stringent HD broadcasting standards.",
-      "results": "Horizontal illuminance: > 2700 lux (Uniformity: 0.70)\r\nMain Camera illuminance: > 2200 lux (Uniformity: 0.60)\r\nAuxiliary Camera illuminance: > 1500 lux (Uniformity: 0.55)\r\nComplies with HD broadcasting standards.",
+      "results": "Horizontal illuminance: > 2700 lux (≈251 fc) (Uniformity: 0.70)\r\nMain Camera illuminance: > 2200 lux (≈204 fc) (Uniformity: 0.60)\r\nAuxiliary Camera illuminance: > 1500 lux (≈139 fc) (Uniformity: 0.55)\r\nComplies with HD broadcasting standards.",
       "image": "images/projects/yingdong-natatorium/ydyyg-swimming-pool-01.webp",
       "order": 31,
       "translations": {
@@ -3951,32 +3951,32 @@
       "venue_type": "OUTDOOR",
       "sport_type": "FOOTBALL_FIELD",
       "description": "Perryville High School is a prominent public educational institution in Perryville, Maryland, operated by Cecil County Public Schools. The campus serves as the proud home of the Perryville Panthers.\r\n\r\nMuch like the recent \"Bo Manor\" project completed for CCPS, the athletic field at Perryville suffered from an outdated, under-lit, and high-maintenance lighting system. Additionally, project parameters strictly required seamless integration with the pre-existing pole structures.\r\n\r\nA comprehensive photometric design was executed to ensure all technical requirements were met. The final retrofit replaced forty (40) legacy 1500W metal halide units with forty-eight (48) of our FL9M-630W LED performance sports lights, delivering superior illumination and efficiency.",
-      "results": "Over 30fc average illuminance, uniformity 1.56:1 — exceeding the project requirements. Comply with NCAA standards",
+      "results": "Over 30 fc (≈323 lux) average illuminance, uniformity 1.56:1 — exceeding the project requirements. Comply with NCAA standards",
       "image": "images/projects/perryville-high-school/phs-football-02.webp",
       "order": 33,
       "translations": {
         "fr": {
           "location": "États-Unis",
           "description": "Perryville High School est un établissement éducatif public prominent à Perryville, Maryland, exploité par Cecil County Public Schools. Le campus est fier d'être le foyer des Perryville Panthers.\n\nTout comme le récent projet « Bo Manor » réalisé pour CCPS, le terrain d'athlétisme de Perryville souffrait d'un système d'éclairage obsolète, sous-éclairé et exigeant beaucoup d'entretien. De plus, les paramètres du projet exigeaient strictement une intégration transparente avec les structures de mâts préexistantes.\n\nUne conception photométrique complète a été exécutée pour garantir le respect de toutes les exigences techniques. Le rétrofit final a remplacé quarante (40) unités halogénure métallique 1500W par quarante-huit (48) de nos luminaires sportifs LED haute performance FL9M-630W, offrant une illumination et une efficacité supérieures.",
-          "results": "Plus de 30 fc d'illuminance moyenne, uniformité 1,56:1 — dépassant les exigences du projet. Conforme aux normes NCAA.",
+          "results": "Plus de 30 fc (≈323 lux) d'illuminance moyenne, uniformité 1,56:1 — dépassant les exigences du projet. Conforme aux normes NCAA.",
           "title": "Lycée Perryville"
         },
         "es": {
           "location": "Estados Unidos",
           "description": "Perryville High School es un destacado centro educativo público en Perryville, Maryland, gestionado por Cecil County Public Schools. El campus se enorgullece de ser el hogar de los Perryville Panthers.\n\nAl igual que el reciente proyecto «Bo Manor» realizado para CCPS, el campo deportivo de Perryville sufría de un sistema de iluminación obsoleto, mal iluminado y de alto mantenimiento. Además, los parámetros del proyecto exigían estrictamente una integración transparente con las estructuras de mástiles preexistentes.\n\nSe ejecutó un diseño fotométrico completo para garantizar el cumplimiento de todos los requisitos técnicos. El retrofit final reemplazó cuarenta (40) unidades de haluro metálico 1500W por cuarenta y ocho (48) de nuestras luminarias deportivas LED de alto rendimiento FL9M-630W, ofreciendo una iluminación y eficiencia superiores.",
-          "results": "Más de 30 fc de iluminancia media, uniformidad 1,56:1 — superando los requisitos del proyecto. Cumple las normas NCAA.",
+          "results": "Más de 30 fc (≈323 lux) de iluminancia media, uniformidad 1,56:1 — superando los requisitos del proyecto. Cumple las normas NCAA.",
           "title": "Escuela Secundaria Perryville"
         },
         "de": {
           "location": "Vereinigte Staaten",
           "description": "Die Perryville High School ist eine renommierte öffentliche Bildungseinrichtung in Perryville, Maryland, die von den Cecil County Public Schools betrieben wird. Der Campus ist stolz darauf, die Heimat der Perryville Panthers zu sein.\n\nWie das kürzlich für CCPS realisierte „Bo Manor“-Projekt litt auch das Sportfeld von Perryville unter einer veralteten, unterbeleuchteten und wartungsintensiven Beleuchtungsanlage. Zudem verlangten die Projektvorgaben ausdrücklich eine nahtlose Integration in die vorhandenen Maststrukturen.\n\nEin umfassendes photometrisches Design wurde ausgeführt, um alle technischen Anforderungen zu erfüllen. Der finale Retrofit ersetzte vierzig (40) 1500W-Metalldampf-Leuchten durch achtundvierzig (48) unserer Hochleistungs-LED-Sportleuchten FL9M-630W und lieferte überlegene Ausleuchtung und Effizienz.",
-          "results": "Über 30 fc durchschnittliche Beleuchtungsstärke, Gleichmäßigkeit 1,56:1 — übertrifft die Projektanforderungen. Entspricht NCAA-Normen.",
+          "results": "Über 30 fc (≈323 lux) durchschnittliche Beleuchtungsstärke, Gleichmäßigkeit 1,56:1 — übertrifft die Projektanforderungen. Entspricht NCAA-Normen.",
           "title": "Perryville-Gymnasium"
         },
         "ru": {
           "location": "США",
           "description": "Perryville High School — известное государственное учебное заведение в Перривилле, штат Мэриленд, находящееся в ведении Cecil County Public Schools. Кампус гордится тем, что является домом для команды Perryville Panthers.\n\nКак и недавний проект «Bo Manor», выполненный для CCPS, спортивное поле Перривилля страдало от устаревшей, слабо освещённой и требующей частого обслуживания системы освещения. Кроме того, параметры проекта строго требовали бесшовной интеграции с существующими мачтовыми конструкциями.\n\nБыла выполнена комплексная фотометрическая проработка для обеспечения выполнения всех технических требований. Итоговая реконструкция заменила сорок (40) светильников с металлогалогенными лампами 1500 Вт на сорок восемь (48) наших высокопроизводительных светодиодных спортивных светильников FL9M-630W, обеспечив превосходное освещение и эффективность.",
-          "results": "Более 30 фут-свечей средней освещённости, равномерность 1,56:1 — превышает требования проекта. Соответствует нормам NCAA.",
+          "results": "Более 30 fc (≈323 lux) средней освещённости, равномерность 1,56:1 — превышает требования проекта. Соответствует нормам NCAA.",
           "title": "Средняя школа Perryville"
         },
         "ar": {
@@ -4007,32 +4007,32 @@
       "venue_type": "OUTDOOR",
       "sport_type": "FOOTBALL_FIELD",
       "description": "McIntosh County Academy is the sole public high school in McIntosh County, Georgia. Formerly known as Darien High School, it serves as a vital educational and athletic hub for the local community.\r\n\r\nThe school sought to upgrade its existing football field lighting to a modern, energy-efficient LED system. A critical project constraint was the requirement to reuse the existing poles and infrastructure to ensure the upgrade remained on schedule and strictly within budget.\r\n\r\nA precision photometric design was executed to guarantee full compliance with IES recommended lighting levels. The project was seamlessly completed via a one-for-one retrofit using our FL9M-720W LED performance sports lights, delivering spectacular illumination and operational efficiency.",
-      "results": "Over 50fc average illuminance, uniformity 1.5:1 — Comply with NCAA standards.",
+      "results": "Over 50 fc (≈538 lux) average illuminance, uniformity 1.5:1 — Comply with NCAA standards.",
       "image": "images/projects/mcintosh-county-academy/mc-football-04.webp",
       "order": 35,
       "translations": {
         "fr": {
           "location": "États-Unis",
           "description": "McIntosh County Academy est la seule école secondaire publique du comté de McIntosh, en Géorgie. Anciennement connue sous le nom de Darien High School, elle sert de pôle éducatif et athlétique vital pour la communauté locale.\n\nL'école cherchait à moderniser l'éclairage de son terrain de football vers un système LED moderne et écoénergétique. Une contrainte critique du projet était l'exigence de réutiliser les poteaux et l'infrastructure existants pour maintenir le calendrier de mise à niveau et respecter strictement le budget.\n\nUne conception photométrique de précision a été exécutée pour garantir la conformité totale avec les niveaux d'éclairage recommandés par l'IES. Le projet a été mené à bien de manière transparente via un rétrofit un pour un utilisant nos luminaires sportifs LED haute performance FL9M-720W, offrant une illumination spectaculaire et une efficacité opérationnelle.",
-          "results": "Plus de 50 fc d'illuminance moyenne, uniformité 1,5:1 — Conforme aux normes NCAA.",
+          "results": "Plus de 50 fc (≈538 lux) d'illuminance moyenne, uniformité 1,5:1 — Conforme aux normes NCAA.",
           "title": "Académie du comté de McIntosh"
         },
         "es": {
           "location": "Estados Unidos",
           "description": "McIntosh County Academy es la única escuela secundaria pública del condado de McIntosh, en Georgia. Anteriormente conocida como Darien High School, sirve como un vital centro educativo y atlético para la comunidad local.\n\nLa escuela buscaba modernizar la iluminación de su campo de fútbol con un sistema LED moderno y energéticamente eficiente. Una restricción crítica del proyecto era la exigencia de reutilizar los postes y la infraestructura existentes para mantener el cronograma de actualización y respetar estrictamente el presupuesto.\n\nSe ejecutó un diseño fotométrico de precisión para garantizar el cumplimiento total con los niveles de iluminación recomendados por la IES. El proyecto se completó sin problemas mediante un retrofit uno a uno utilizando nuestras luminarias deportivas LED de alto rendimiento FL9M-720W, ofreciendo una iluminación espectacular y eficiencia operativa.",
-          "results": "Más de 50 fc de iluminancia media, uniformité 1,5:1 — Cumple las normas NCAA.",
+          "results": "Más de 50 fc (≈538 lux) de iluminancia media, uniformité 1,5:1 — Cumple las normas NCAA.",
           "title": "Academia del Condado de McIntosh"
         },
         "de": {
           "location": "Vereinigte Staaten",
           "description": "Die McIntosh County Academy ist die einzige öffentliche High School im McIntosh County, Georgia. Früher als Darien High School bekannt, ist sie ein wesentlicher Bildungs- und Sportmittelpunkt für die lokale Gemeinschaft.\n\nDie Schule wollte die Beleuchtung ihres Footballfelds auf ein modernes, energieeffizientes LED-System aufrüsten. Eine kritische Projektbeschränkung war die Vorgabe, die vorhandenen Masten und Infrastrukturen wiederzuverwenden, um den Zeitplan der Aufrüstung einzuhalten und strikt innerhalb des Budgets zu bleiben.\n\nEin präzises photometrisches Design wurde ausgeführt, um die vollständige Konformität mit den von der IES empfohlenen Beleuchtungswerten sicherzustellen. Das Projekt wurde nahtlos über einen 1:1-Retrofit mit unseren Hochleistungs-LED-Sportleuchten FL9M-720W abgeschlossen und bietet spektakuläre Ausleuchtung und Betriebseffizienz.",
-          "results": "Über 50 fc durchschnittliche Beleuchtungsstärke, Gleichmäßigkeit 1,5:1 — Entspricht NCAA-Normen.",
+          "results": "Über 50 fc (≈538 lux) durchschnittliche Beleuchtungsstärke, Gleichmäßigkeit 1,5:1 — Entspricht NCAA-Normen.",
           "title": "Akademie McIntosh County"
         },
         "ru": {
           "location": "США",
           "description": "McIntosh County Academy — единственная государственная средняя школа в округе Макинтош, штат Джорджия. Ранее известная как Darien High School, она служит важным образовательным и спортивным центром для местного сообщества.\n\nШкола стремилась модернизировать освещение своего футбольного поля, перейдя на современную энергоэффективную светодиодную систему. Критическим ограничением проекта была необходимость повторного использования существующих мачт и инфраструктуры, чтобы уложиться в график обновления и строго соблюсти бюджет.\n\nБыла выполнена точная фотометрическая проработка для обеспечения полного соответствия рекомендованным IES уровням освещения. Проект был бесшовно завершён по принципу ретрофита «один к одному» с использованием наших высокопроизводительных светодиодных спортивных светильников FL9M-720W, обеспечив впечатляющее освещение и эксплуатационную эффективность.",
-          "results": "Более 50 фут-свечей средней освещённости, равномерность 1,5:1 — соответствует нормам NCAA.",
+          "results": "Более 50 fc (≈538 lux) средней освещённости, равномерность 1,5:1 — соответствует нормам NCAA.",
           "title": "Академия округа Макинтош"
         },
         "ar": {
@@ -4063,32 +4063,32 @@
       "venue_type": "OUTDOOR",
       "sport_type": "SOCCER_FIELD",
       "description": "The garrison forest school system utilizes remote-mounted driver enclosures, providing facility managers with simple on-site servicing without shutting down the court.",
-      "results": "Over 50fc 2.0:1  — Comply with NCAA standards.",
+      "results": "Over 50 fc (≈538 lux) 2.0:1  — Comply with NCAA standards.",
       "image": "images/projects/garrison-forest-school/garrison-forest-lacrosse-field-night-view-01.webp",
       "order": 37,
       "translations": {
         "fr": {
           "location": "États-Unis",
           "description": "Le système Garrison Forest School utilise des boîtiers de drivers à montage à distance, offrant aux gestionnaires des installations un entretien simple sur site sans interrompre le terrain.",
-          "results": "Plus de 50 fc, 2,0:1 — Conforme aux normes NCAA.",
+          "results": "Plus de 50 fc (≈538 lux), 2,0:1 — Conforme aux normes NCAA.",
           "title": "École Garrison Forest"
         },
         "es": {
           "location": "Estados Unidos",
           "description": "El sistema de Garrison Forest School utiliza cajas de controladores montadas a distancia, lo que proporciona a los gestores de instalaciones un mantenimiento sencillo in situ sin interrumpir la pista.",
-          "results": "Más de 50 fc, 2,0:1 — Cumple las normas NCAA.",
+          "results": "Más de 50 fc (≈538 lux), 2,0:1 — Cumple las normas NCAA.",
           "title": "Escuela Garrison Forest"
         },
         "de": {
           "location": "Vereinigte Staaten",
           "description": "Das System der Garrison Forest School verwendet fernmontierte Treibergehäuse, die den Anlagenmanagern eine einfache Vor-Ort-Wartung ohne Unterbrechung des Platzes ermöglichen.",
-          "results": "Über 50 fc, 2,0:1 — Entspricht NCAA-Normen.",
+          "results": "Über 50 fc (≈538 lux), 2,0:1 — Entspricht NCAA-Normen.",
           "title": "Garrison-Forest-Schule"
         },
         "ru": {
           "location": "США",
           "description": "Система Garrison Forest School использует блоки драйверов с дистанционным монтажом, обеспечивая управляющим объектами простое обслуживание на месте без остановки работы площадки.",
-          "results": "Более 50 фут-свечей, 2,0:1 — соответствует нормам NCAA.",
+          "results": "Более 50 fc (≈538 lux), 2,0:1 — соответствует нормам NCAA.",
           "title": "Школа Гаррисон Форест"
         },
         "ar": {
@@ -4119,38 +4119,38 @@
       "venue_type": "OUTDOOR",
       "sport_type": "TENNIS_COURTS",
       "description": "North Creek Community Center features meeting room, community rooms, swimming pool, tennis courts, pickleball courts, soccer court, a tot lot, nature study and walking paths. \r\n\r\nMontgomery Village Foundation was looking to improve the lighting on the sports courts at this facility. The SolarOne design team came up with a lighting layout to meet IES recommended lighting levels while allowing for the Owners to reuse the existing poles and structures.\r\n\r\nOnce again, our RT410FL-260W sports light proves why it is our banner product and the perfect LED retrofit solution for sports courts!",
-      "results": "Over 30fc average illuminance, uniformity 2.0:1 — meeting IES recommended lighting levels.",
+      "results": "Over 30 fc (≈323 lux) average illuminance, uniformity 2.0:1 — meeting IES recommended lighting levels.",
       "image": "images/projects/north-creek-community-center/ncc-tennis-03.webp",
       "order": 39,
       "translations": {
         "fr": {
           "location": "États-Unis",
           "description": "North Creek Community Center comprend une salle de réunion, des salles communautaires, une piscine, des courts de tennis, des courts de pickleball, un terrain de soccer, une aire de jeux pour petits, un espace d'étude de la nature et des sentiers de marche.\n\nLa fondation Montgomery Village cherchait à améliorer l'éclairage des courts sportifs de cette installation. L'équipe de conception SolarOne a élaboré une disposition d'éclairage pour répondre aux niveaux d'éclairage recommandés par l'IES tout en permettant aux propriétaires de réutiliser les mâts et structures existants.\n\nUne fois de plus, notre projecteur sportif RT410FL-260W prouve pourquoi il est notre produit phare et la solution de rétrofit LED parfaite pour les courts sportifs !",
-          "results": "Éclairage moyen supérieur à 30 fc, uniformité 2,0 : 1 — conforme aux niveaux recommandés par l’IES.",
+          "results": "Éclairage moyen supérieur à 30 fc (≈323 lux), uniformité 2,0 : 1 — conforme aux niveaux recommandés par l’IES.",
           "title": "Centre communautaire North Creek"
         },
         "es": {
           "location": "Estados Unidos",
           "description": "North Creek Community Center cuenta con sala de reuniones, salas comunitarias, piscina, pistas de tenis, pistas de pickleball, campo de fútbol, zona infantil, estudio de naturaleza y senderos para caminar.\n\nLa Montgomery Village Foundation buscaba mejorar la iluminación de las pistas deportivas de esta instalación. El equipo de diseño de SolarOne ideó un diseño de iluminación para cumplir los niveles de iluminación recomendados por la IES permitiendo al mismo tiempo a los propietarios reutilizar los mástiles y estructuras existentes.\n\n¡Una vez más, nuestra luminaria deportiva RT410FL-260W demuestra por qué es nuestro producto insignia y la solución de retroajuste LED perfecta para las pistas deportivas!",
-          "results": "Iluminancia media superior a 30 fc, uniformidad 2,0 : 1 — cumple los niveles recomendados por IES.",
+          "results": "Iluminancia media superior a 30 fc (≈323 lux), uniformidad 2,0 : 1 — cumple los niveles recomendados por IES.",
           "title": "Centro Comunitario North Creek"
         },
         "de": {
           "location": "Vereinigte Staaten",
           "description": "Das North Creek Community Center verfügt über einen Besprechungsraum, Gemeinschaftsräume, ein Schwimmbecken, Tennisplätze, Pickleball-Plätze, einen Soccer-Platz, einen Spielplatz, eine Naturerlebnisfläche und Wanderwege.\n\nDie Montgomery Village Foundation wollte die Beleuchtung der Sportplätze dieser Einrichtung verbessern. Das SolarOne-Designteam entwickelte eine Beleuchtungsanordnung, die die von der IES empfohlenen Beleuchtungswerte erfüllt und den Eigentümern gleichzeitig die Wiederverwendung vorhandener Masten und Strukturen ermöglicht.\n\nErneut beweist unsere RT410FL-260W-Sportleuchte, warum sie unser Vorzeigeprodukt und die perfekte LED-Retrofit-Lösung für Sportplätze ist!",
-          "results": "Über 30 fc mittlere Beleuchtungsstärke, Gleichmäßigkeit 2,0 : 1 — entspricht den IES-Empfehlungen.",
+          "results": "Über 30 fc (≈323 lux) mittlere Beleuchtungsstärke, Gleichmäßigkeit 2,0 : 1 — entspricht den IES-Empfehlungen.",
           "title": "Gemeindezentrum North Creek"
         },
         "ru": {
           "location": "США",
           "description": "North Creek Community Center включает зал для встреч, общественные помещения, бассейн, теннисные корты, корты для пиклбола, футбольное поле, детскую площадку, зону изучения природы и пешеходные дорожки.\n\nФонд Montgomery Village стремился улучшить освещение спортивных площадок этого объекта. Команда дизайнеров SolarOne разработала схему освещения, соответствующую рекомендованным IES уровням освещения, позволяя при этом владельцам повторно использовать существующие мачты и конструкции.\n\nВ очередной раз наша спортивная светодиодная лампа RT410FL-260W доказывает, почему она является нашим флагманским продуктом и идеальным LED-ретрофит-решением для спортивных площадок!",
-          "results": "Средняя освещённость более 30 fc, равномерность 2,0 : 1 — соответствует рекомендациям IES.",
+          "results": "Средняя освещённость более 30 fc (≈323 lux), равномерность 2,0 : 1 — соответствует рекомендациям IES.",
           "title": "Общественный центр Норт-Крик"
         },
         "ar": {
           "location": "الولايات المتحدة",
           "description": "يضم North Creek Community Center قاعة اجتماعات وغرفاً مجتمعية وحوض سباحة وملاعب تنس وملاعب بيكبل بالإضافة إلى ملعب كرة قدم ومنطقة ألعاب للأطفال ومساحة لدراسة الطبيعة وممرات للمشي.\n\nسعت مؤسسة Montgomery Village إلى تحسين إضاءة الملاعب الرياضية في هذه المنشأة. صمم فريق تصميم SolarOne تخطيطاً للإضاءة يلبي مستويات الإضاءة الموصى بها من IES مع السماح للمالكين بإعادة استخدام الأعمدة والهياكل الموجودة.\n\nمرة أخرى، تثبت مصابيحنا الرياضية RT410FL-260W أنها منتجنا الرائد والحل المثالي للاستبدال بـ LED للملاعب الرياضية!",
-          "results": "متوسط الإضاءة أكثر من 30 fc، التوحيد 2,0 : 1 — يلبي مستويات IES الموصى بها.",
+          "results": "متوسط الإضاءة أكثر من 30 fc (≈323 lux)، التوحيد 2,0 : 1 — يلبي مستويات IES الموصى بها.",
           "title": "مركز نورث كريك المجتمعي"
         }
       },
@@ -4229,7 +4229,7 @@
       "venue_type": "OUTDOOR",
       "sport_type": "TENNIS_COURTS",
       "description": "Located within the National Olympic Sports Center in Beijing, the Tennis Center is a premier facility featuring 20 high-standard indoor and outdoor courts. It serves as a vital training base for the Chinese National Tennis Team.\r\n\r\nThe project entailed a one-for-one LED upgrade of legacy 400W metal halide fixtures, seamlessly reusing the existing pole infrastructure. Absolute ball clarity, regardless of speed or position, is paramount for elite tennis. Delivering exceptional visibility for high-speed action requires striking contrast, calibrated illumination, and flawless court uniformity.\r\n\r\nThrough rigorous photometric modeling, we optimized glare control and light output, providing exact aiming directives for every fixture. The SolarOne Vision Smart 200W RT470 Flood Lights integrated effortlessly with the existing infrastructure. Our LED solution outperforms legacy metal halide systems by delivering exceptional aerial and on-court uniformity, while drastically reducing light spill and pollution.",
-      "results": "Horizontal illuminance: 500 lux (PA, principal area) / 300 lux (TA, total area) — complying with JGJ 153-2016, Standard for lighting design and test of sports venues.",
+      "results": "Horizontal illuminance: 500 lux (≈46 fc) (PA, principal area) / 300 lux (≈28 fc) (TA, total area) — complying with JGJ 153-2016, Standard for lighting design and test of sports venues.",
       "image": "images/projects/national-olympic-sports-center-beijing-tennis-cour/bnoc-tennis-02.webp",
       "order": 43,
       "translations": {

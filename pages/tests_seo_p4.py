@@ -248,7 +248,7 @@ class StadiumPageTests(TestCase):
     def test_the_selection_table_gains_a_baseball_row(self):
         body = self._get('/stadium-lighting/')
         for cell in ('High school / NCAA baseball', 'VSP-12M or M Series',
-                     '50/30 fc, 2.0:1', 'Pole 20–30 m'):
+                     '50/30 fc (≈538/323 lux), 2.0:1', 'Pole 20–30 m'):
             with self.subTest(cell=cell):
                 self.assertIn(cell, body)
 

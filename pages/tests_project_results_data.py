@@ -61,8 +61,15 @@ def _text(value):
 
 
 def _fact_tokens(value):
-    """Normalised multiset of measurement tokens in a results string."""
-    found = FACT_TOKEN_RE.findall(value or '')
+    """Normalised multiset of *main* measurement tokens in a results string.
+
+    2026-12-21: the English page carries an auxiliary converted unit in
+    parentheses (`500 lux (≈46 fc)`), so comparison must ignore the auxiliary
+    parenthetical; otherwise a legitimate translation would look like a lost
+    fact. The main unit value is what every locale must keep.
+    """
+    main = re.sub(r'\s*\(≈[^)]*\)', '', value or '')
+    found = FACT_TOKEN_RE.findall(main)
     return sorted(t.upper().replace('‑', '-').replace(' ', '') for t in found)
 
 

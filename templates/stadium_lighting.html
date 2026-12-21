@@ -65,8 +65,8 @@ on this template regardless of which sport renders it.
     <h2 class="section-title stadium-h2">{% trans "What decides the package" %}</h2>
     <p class="section-body stadium-section-lead">{% trans "Four decisions fix the price and the performance of a stadium lighting package. None of them is the wattage of a single fixture." %}</p>
 
-    <p class="section-body"><strong>{% trans "Target illuminance." %}</strong> {% blocktrans %}A high school field is specified in foot-candles, a televised stadium in lux, and every other decision follows from that number: 30 fc at Bohemia Manor High School, 50 fc at McIntosh County Academy, 2200 lux at Yuanshen Sports Centre Stadium.{% endblocktrans %}</p>
-    <p class="section-body"><strong>{% trans "Fixture count." %}</strong> {% blocktrans %}The count is the target output divided by the luminaire, not a round number chosen in advance. Bohemia Manor replaced 40 × 1500 W metal halide with 48 × FL9M-630W on the same poles; Yuanshen runs 320 × FL12M-1000W to reach 2200 lux.{% endblocktrans %}</p>
+    <p class="section-body"><strong>{% trans "Target illuminance." %}</strong> {% blocktrans %}A high school field is specified in foot-candles, a televised stadium in lux, and every other decision follows from that number: 30 fc (≈323 lux) at Bohemia Manor High School, 50 fc (≈538 lux) at McIntosh County Academy, 2200 lux (≈204 fc) at Yuanshen Sports Centre Stadium.{% endblocktrans %}</p>
+    <p class="section-body"><strong>{% trans "Fixture count." %}</strong> {% blocktrans %}The count is the target output divided by the luminaire, not a round number chosen in advance. Bohemia Manor replaced 40 × 1500 W metal halide with 48 × FL9M-630W on the same poles; Yuanshen runs 320 × FL12M-1000W to reach 2200 lux (≈204 fc).{% endblocktrans %}</p>
     <p class="section-body"><strong>{% trans "Pole positions and height." %}</strong> {% blocktrans %}Mast position and height set the aim angle and the uniformity. Reusing the existing poles keeps a retrofit inside budget — Perryville and McIntosh were both one-for-one retrofits — while a new build can trade mast height against fixture count.{% endblocktrans %}</p>
     <p class="section-body"><strong>{% trans "Glare and camera positions." %}</strong> {% blocktrans %}A floodlight in the camera’s line of sight bands a broadcast feed and glares into the stand below it. That is why the VSP series is aimed asymmetrically and kept out of the camera-side seating.{% endblocktrans %}</p>
 
@@ -83,7 +83,7 @@ on this template regardless of which sport renders it.
           <tr>
             <td>{% trans "Target illuminance" %}</td>
             <td>{% trans "The fc or lux figure the league or broadcaster checks" %}</td>
-            <td>{% trans "30 fc at Bohemia Manor, 50 fc at McIntosh, 2200 lux at Yuanshen" %}</td>
+            <td>{% trans "30 fc (≈323 lux) at Bohemia Manor, 50 fc (≈538 lux) at McIntosh, 2200 lux (≈204 fc) at Yuanshen" %}</td>
           </tr>
           <tr>
             <td>{% trans "Fixture count" %}</td>
@@ -98,7 +98,7 @@ on this template regardless of which sport renders it.
           <tr>
             <td>{% trans "Glare and camera positions" %}</td>
             <td>{% trans "Optics and aiming that keep the light out of the camera" %}</td>
-            <td>{% trans "Yuanshen: 2200 lux at U0 0.8 for broadcast" %}</td>
+            <td>{% trans "Yuanshen: 2200 lux (≈204 fc) at U0 0.8 for broadcast" %}</td>
           </tr>
         </tbody>
       </table>
@@ -187,7 +187,7 @@ on this template regardless of which sport renders it.
           <tr>
             <td>{% blocktrans %}High school / NCAA baseball{% endblocktrans %}</td>
             <td>{% blocktrans %}VSP-12M or M Series{% endblocktrans %}</td>
-            <td>{% blocktrans %}50/30 fc, 2.0:1{% endblocktrans %}</td>
+            <td>{% blocktrans %}50/30 fc (≈538/323 lux), 2.0:1{% endblocktrans %}</td>
             <td>{% blocktrans %}Pole 20–30 m{% endblocktrans %}</td>
           </tr>
           {% endif %}

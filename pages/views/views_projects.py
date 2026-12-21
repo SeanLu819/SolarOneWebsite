@@ -143,16 +143,16 @@ FOOTBALL_FAQ = [
     },
     {
         # Buyer search phrasing (2026-12-17): "high school football field
-        # lighting requirements" is asked as "is 30 fc enough", so the answer
+        # lighting requirements" is asked as "is 30 fc (≈323 lux) enough", so the answer
         # is anchored on the two delivered Maryland fields that hit exactly
-        # that number, and on the 50 fc field when the level of play rises.
-        'question': 'Is 30 fc enough for a high school football field?',
+        # that number, and on the 50 fc (≈538 lux) field when the level of play rises.
+        'question': 'Is 30 fc (≈323 lux) enough for a high school football field?',
         'answer': (
             'Thirty foot-candles is the high school target, and it is enough '
-            'when it is even: Bohemia Manor High School measures 30 fc at '
-            '1.37:1 uniformity and Perryville High School 30 fc at 1.56:1, '
+            'when it is even: Bohemia Manor High School measures 30 fc (≈323 lux) at '
+            '1.37:1 uniformity and Perryville High School 30 fc (≈323 lux) at 1.56:1, '
             'both on the original poles. An NCAA or college field asks for '
-            '50 fc, which McIntosh County Academy meets at 1.5:1. Tell us the '
+            '50 fc (≈538 lux), which McIntosh County Academy meets at 1.5:1. Tell us the '
             'level the league or the school district checks and we return the '
             'layout at that number.'
         ),
@@ -275,12 +275,12 @@ SPORT_LANDING_PAGES = {
         'h1': 'Football Stadium Lights and Football Field Lighting',
         'intro': (
             'Football stadium lights and football field lighting are the same '
-            'job at three different numbers: a high school pitch is a 30 fc '
-            'job — Bohemia Manor High School measures 30 fc at 1.37:1 '
-            'uniformity; an NCAA field is a 50 fc job — McIntosh County '
-            'Academy measures 50 fc at 1.5:1; and a televised stadium is a '
-            '2000 lux job or higher — Yuanshen Sports Centre Stadium delivers '
-            '2200 lux. SolarOne builds the fixtures for all three: '
+            'job at three different numbers: a high school pitch is a 30 fc (≈323 lux) '
+            'job — Bohemia Manor High School measures 30 fc (≈323 lux) at 1.37:1 '
+            'uniformity; an NCAA field is a 50 fc (≈538 lux) job — McIntosh County '
+            'Academy measures 50 fc (≈538 lux) at 1.5:1; and a televised stadium is a '
+            '2000 lux (≈186 fc) job or higher — Yuanshen Sports Centre Stadium delivers '
+            '2200 lux (≈204 fc). SolarOne builds the fixtures for all three: '
             'broadcast-grade VSP floodlights for televised matches, and '
             'modular LED floods from 80 W to 1280 W for training grounds, '
             'club venues and school fields.'
@@ -308,20 +308,20 @@ SPORT_LANDING_PAGES = {
             # actually used and the result measured on site, instead of a
             # wattage bracket nobody can check.
             {'venue_type': 'Professional stadium, televised',
-             'fixture': 'FL12M-1000W — Yuanshen: 2200 lux, U0 0.8',
+             'fixture': 'FL12M-1000W — Yuanshen: 2200 lux (≈204 fc), U0 0.8',
              'distribution': '12 / 18 / 30 / 50°', 'mounting': 'Roof rim, 30–45 m'},
             {'venue_type': 'NCAA competition field',
-             'fixture': 'FL9M-720W — McIntosh: 50 fc, 1.5:1',
+             'fixture': 'FL9M-720W — McIntosh: 50 fc (≈538 lux), 1.5:1',
              'distribution': '12 / 18 / 30 / 50°', 'mounting': 'Pole, 15–20 m'},
             {'venue_type': 'High school field',
-             'fixture': 'FL9M-630W — Bohemia Manor: 30 fc, 1.37:1',
+             'fixture': 'FL9M-630W — Bohemia Manor: 30 fc (≈323 lux), 1.37:1',
              'distribution': '12 / 18 / 30 / 50°', 'mounting': 'Pole, 12–18 m'},
             {'venue_type': 'High school field, budget retrofit',
-             'fixture': 'FL9M-630W — Perryville: 30 fc, 1.56:1',
+             'fixture': 'FL9M-630W — Perryville: 30 fc (≈323 lux), 1.56:1',
              'distribution': '12 / 18 / 30 / 50°',
              'mounting': 'Existing poles retained'},
             {'venue_type': '5-a-side / community pitch',
-             'fixture': 'FL4M–FL6M, 320–480 W — 30 fc target',
+             'fixture': 'FL4M–FL6M, 320–480 W — 30 fc (≈323 lux) target',
              'distribution': 'Asymmetric, low glare', 'mounting': 'Pole, 6–10 m'},
         ],
         'selection_note': (
@@ -502,7 +502,7 @@ def projects_tennis(request):
 #
 #: A real sentence boundary: ". " followed by a capital, a digit or an opening
 #: quote. Splitting on every "." would cut a measurement in half, because the
-#: numbers arrive as "2200 lux avg., U0=0.8, Ra>80".
+#: numbers arrive as "2200 lux (≈204 fc) avg., U0=0.8, Ra>80".
 _SENTENCE_BOUNDARY = re.compile(r'(?<=[.!?])\s+(?=[A-Z0-9(\u201c"])')
 
 
