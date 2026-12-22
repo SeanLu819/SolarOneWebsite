@@ -155,6 +155,17 @@
 
 ## 3. 执行顺序建议：先做哪 5 篇
 
+> **2026-12-22 执行状态（用户拍板「按第一波做」后复核）**：本文写于 12-16，而第一波 3 条（以及可提前做的 #4）已在 12-17/12-18 由后续批次落地并上线，**无需重写代码**：
+>
+> | 选题 | 落地 commit | 线上 curl 实证（Production `d3827ad`） | 与本文建议口径的差异 |
+> |---|---|---|---|
+> | #1 `/stadium-lighting/` | `6cf330b`（+ `bf2900f`、`d3827ad`） | `<title>Stadium Lights — LED Sports Lighting | SolarOne</title>`；含 `What decides the package` | 标题保留 SERP 校准版而非 `Buyer Guide: 5 Key Decisions`；决策为 4 条而非 5 条，另有 9 条 FAQ + 选型表 + 询盘 CTA。不改：现标题已含头词 `stadium lights` 且避开与 VSP 页争 `led stadium lights`，`Buyer Guide` 无搜索量证据，第 5 条决策缺 MOQ/交期/价格输入（§4 #6） |
+> | #2 两个 VSP 产品页 | `1dff393` | `<title>LED Stadium Lights VSP-4200W-9M-YP | SolarOne</title>`（复数完全命中建议标题） | 无差异；守卫 `tests_seo_keywords.py:260-290` 钉住显式 `seo_title` 覆盖 |
+> | #16 `/products/m-series/` | `b22e052` | 含 `mast-retrofit` 区块；`<title>LED Area & Site Lighting M Series — 80~1280W+ | SolarOne</title>` | hub 与 5/6 个 FL 子页已差异化标题，hub 另有 4 项高杆改造检查 + 6 子页自然顺序 selector（守卫 `tests_m_series_retrofit.py`、`tests_seo_p4.py:630-760`）。仅 `Modular LED Lighting` 精确短语未进 hub 标题，`FL1M` 仍用 `LED Area & Site Lighting` 词族；不改为未测量词（§0.2 B 级）动已校准标题 |
+> | #4 `/about/`（可提前做） | `1dff393` | 已加信任清单 | 无差异 |
+>
+> **结论**：第一波按「已落地」结案；第二波（新文章）与第三波（P2）暂缓，待 GSC/GA4 有真实展现与询盘数据后再定（GEO 基线显示爬虫尚未到站，先扩文章数不解决抓取）。
+
 排序原则：**先做已有内链权重、已有真实案例、能直接走到询盘/产品页的页面**；不按字数、不按「看起来完整」排序。新文章起步内链为 0，必须等 pillar 页先能给它正文链接。
 
 | 顺序 | 选题 | 为什么先做（内链权重 / 转化路径） |
