@@ -2712,3 +2712,40 @@ msgid ""
 msgstr ""
 "Renovación de la plataforma del aeropuerto de Binhai: el FL6M-480W sustituyó"
 " los halogenuros metálicos en las estructuras existentes"
+msgid "University tennis courts"
+msgstr "Pistas de tenis universitarias"
+
+
+msgid "Community / club courts"
+msgstr "Pistas comunitarias / de club"
+
+
+msgid "National competition courts"
+msgstr "Pistas de competición nacional"
+
+
+msgid ""
+"RT410 series — Morgan State University: >80 fc (≈861 lux), 1.67:1, NCAA"
+msgstr ""
+"Serie RT410 — Morgan State University: >80 fc (≈861 lux), 1,67:1, NCAA"
+
+
+msgid "RT410 series — North Creek: >30 fc (≈323 lux), 2.0:1, IES"
+msgstr "Serie RT410 — North Creek: >30 fc (≈323 lux), 2,0:1, IES"
+
+
+msgid ""
+"National Olympic Sports Center: 500 lux (≈46 fc) (PA) / 300 lux (≈28 fc) "
+"(TA), JGJ 153-2016"
+msgstr ""
+"Centro Olímpico Nacional de Deportes: 500 lux (PA) / 300 lux (TA), JGJ "
+"153-2016"
+
+
+msgid ""
+"RT410FL-S — Beijing International Tennis Center: 75% uniformity, 50% saving"
+msgstr ""
+"RT410FL-S — Centro de Tenis Internacional de Pekín: 75 % de uniformidad, 50 "
+"% de ahorro"
+
+

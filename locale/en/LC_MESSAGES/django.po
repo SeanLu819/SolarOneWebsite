@@ -1560,3 +1560,39 @@ msgid ""
 msgstr ""
 "Binhai Airport apron retrofit: FL6M-480W replaced metal halide on the "
 "existing head-frames"
+msgid "University tennis courts"
+msgstr "University tennis courts"
+
+
+msgid "Community / club courts"
+msgstr "Community / club courts"
+
+
+msgid "National competition courts"
+msgstr "National competition courts"
+
+
+msgid ""
+"RT410 series — Morgan State University: >80 fc (≈861 lux), 1.67:1, NCAA"
+msgstr ""
+"RT410 series — Morgan State University: >80 fc (≈861 lux), 1.67:1, NCAA"
+
+
+msgid "RT410 series — North Creek: >30 fc (≈323 lux), 2.0:1, IES"
+msgstr "RT410 series — North Creek: >30 fc (≈323 lux), 2.0:1, IES"
+
+
+msgid ""
+"National Olympic Sports Center: 500 lux (≈46 fc) (PA) / 300 lux (≈28 fc) "
+"(TA), JGJ 153-2016"
+msgstr ""
+"National Olympic Sports Center: 500 lux (≈46 fc) (PA) / 300 lux (≈28 fc) "
+"(TA), JGJ 153-2016"
+
+
+msgid ""
+"RT410FL-S — Beijing International Tennis Center: 75% uniformity, 50% saving"
+msgstr ""
+"RT410FL-S — Beijing International Tennis Center: 75% uniformity, 50% saving"
+
+

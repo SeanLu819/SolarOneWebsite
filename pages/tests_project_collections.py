@@ -420,6 +420,111 @@ class FootballLandingContentTests(TestCase):
                 self.assertIn(project, answers)
 
 
+class TennisLandingContentTests(TestCase):
+    """2026-12-22 — the tennis hub mirrors the football hub (commit 9b31977):
+
+    the selection rows and the venue cards carry the illuminance/uniformity
+    measured on site, not a wattage bracket. Expected numeric tokens are derived
+    from ``seed_data.json`` (iron law: guards must not restate content values),
+    so editing a result in the seed without syncing the page fails loudly.
+    ``pickle-n-par-club`` has an empty seed result: its card must stay bare and
+    no number is invented for it.
+    """
+
+    URL = '/projects/tennis/'
+
+    @staticmethod
+    def _seed_tennis():
+        import json
+        from pathlib import Path
+        from django.conf import settings
+        with open(Path(settings.BASE_DIR) / 'seed_data.json',
+                  encoding='utf-8') as fh:
+            projects = {p['slug']: p for p in json.load(fh)['projects']}
+        return {slug: projects[slug] for slug in TENNIS_SLUGS if slug in projects}
+
+    @staticmethod
+    def _numeric_tokens(text):
+        # illuminance (fc/lux), uniformity ratios, percentages, standard ids
+        return set(re.findall(
+            r'\b\d+(?:[.,]\d+)?\s*(?:fc|lux)\b|\b\d+(?:[.,]\d+)?:1\b|'
+            r'\b\d+(?:[.,]\d+)?%|\bJGJ\s*\d+-\d+',
+            text or '', re.I))
+
+    def _get(self, lang=''):
+        url = ('/%s%s' % (lang, self.URL)) if lang else self.URL
+        resp = self.client.get(url, HTTP_HOST='localhost')
+        self.assertEqual(200, resp.status_code, url)
+        return resp.content.decode('utf-8')
+
+    def test_selection_and_cards_carry_each_measured_project_token(self):
+        # Both regions must carry the token — checking the whole page would let
+        # a broken selection row hide behind the same number in a venue card.
+        html = self._get()
+        table = re.search(
+            r'<table class="stadium-selection-table">.*?</table>', html, re.S)
+        self.assertIsNotNone(table, 'tennis selection table not found')
+        cards = ' '.join(re.findall(
+            r'<p class="project-card-desc project-card-results">(.*?)</p>',
+            html, re.S))
+        checked = 0
+        for slug, project in self._seed_tennis().items():
+            for token in self._numeric_tokens(project.get('results', '')):
+                with self.subTest(slug=slug, token=token):
+                    self.assertIn(
+                        token, table.group(0),
+                        '%s result token %r missing from selection table' % (slug, token))
+                    self.assertIn(
+                        token, cards,
+                        '%s result token %r missing from venue cards' % (slug, token))
+                checked += 1
+        self.assertGreater(checked, 0, 'no numeric tokens derived from seed')
+
+    def test_venue_cards_render_exactly_the_projects_with_results(self):
+        html = self._get()
+        seed = self._seed_tennis()
+        with_results = [s for s, p in seed.items()
+                        if (p.get('results') or '').strip()]
+        self.assertEqual(
+            html.count('class="project-card-desc project-card-results"'),
+            len(with_results),
+            'tennis venue cards must show a result line only for projects '
+            'whose seed result is non-empty')
+        for slug in with_results:
+            self.assertIn('/projects/%s/' % slug, html)
+
+    def test_pickleball_card_has_no_invented_result(self):
+        html = self._get()
+        pickle = self._seed_tennis().get('pickle-n-par-club', {})
+        self.assertEqual((pickle.get('results') or '').strip(), '',
+                         'pickle seed result became non-empty; revisit this guard')
+        match = re.search(
+            r'<a href="[^"]*?/projects/pickle-n-par-club/"[^>]*>(.*?)</a>',
+            html, re.S)
+        self.assertIsNotNone(match, 'pickleball card missing')
+        self.assertNotIn('project-card-results', match.group(1))
+        self.assertNotIn('Results:', match.group(1))
+
+    def test_us_project_auxiliary_unit_survives_localisation(self):
+        # US-project rows keep fc main + lux auxiliary in every locale.
+        for lang in ('', 'fr', 'de', 'ar'):
+            with self.subTest(lang=lang):
+                html = self._get(lang)
+                self.assertIn('≈861 lux', html,
+                              '%s: Morgan State metric auxiliary lost' % lang)
+                self.assertIn('≈323 lux', html,
+                              '%s: North Creek metric auxiliary lost' % lang)
+
+    def test_nonus_project_drops_imperial_auxiliary_in_other_locales(self):
+        # Beijing row: EN keeps the (≈fc) auxiliary, other locales stay metric.
+        self.assertIn('500 lux (≈46 fc)', self._get())
+        for lang in ('fr', 'de', 'ar'):
+            with self.subTest(lang=lang):
+                html = self._get(lang)
+                self.assertNotIn('(≈46 fc)', html)
+                self.assertNotIn('(≈28 fc)', html)
+
+
 class ProjectSocialVideoSlotTests(TestCase):
     """The reserved social-video slot on the project detail page (2026-10-18).
 

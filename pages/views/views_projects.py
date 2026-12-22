@@ -366,14 +366,21 @@ SPORT_LANDING_PAGES = {
             'is the range our delivered tennis projects actually use.'
         ),
         'selection_rows': [
-            {'venue_type': 'Competition court, televised',
-             'fixture': 'VSP-XXXXW-9M-YP, 4200 W',
+            # 2026-12-22: mirror the football hub — each row names a delivered
+            # project and the illuminance/uniformity measured on site (seed).
+            # The pickleball row stays generic: that project has no measured
+            # result in the seed, and no number is invented for it.
+            {'venue_type': 'University tennis courts',
+             'fixture': 'RT410 series — Morgan State University: >80 fc (≈861 lux), 1.67:1, NCAA',
              'distribution': '12 / 18 / 30 / 50°', 'mounting': 'Pole, 12–18 m'},
-            {'venue_type': 'Club / training court',
-             'fixture': 'FL6M, 480 W',
-             'distribution': '12 / 18 / 30 / 50°', 'mounting': 'Pole, 8–12 m'},
+            {'venue_type': 'Community / club courts',
+             'fixture': 'RT410 series — North Creek: >30 fc (≈323 lux), 2.0:1, IES',
+             'distribution': '12 / 18 / 30 / 50°', 'mounting': 'Existing poles retained'},
+            {'venue_type': 'National competition courts',
+             'fixture': 'National Olympic Sports Center: 500 lux (≈46 fc) (PA) / 300 lux (≈28 fc) (TA), JGJ 153-2016',
+             'distribution': '12 / 18 / 30 / 50°', 'mounting': 'Pole, 12–18 m'},
             {'venue_type': 'Indoor tennis centre',
-             'fixture': 'RT400HB / RT410, 130–260 W',
+             'fixture': 'RT410FL-S — Beijing International Tennis Center: 75% uniformity, 50% saving',
              'distribution': '60 / 90 / 120°', 'mounting': 'Ceiling, 8–12 m'},
             {'venue_type': 'Padel / pickleball court',
              'fixture': 'FL4M, 320 W',
@@ -450,11 +457,12 @@ def projects_landing(request, key):
         'venue_heading': _(cfg['venue_heading']),
         'venue_lead': _(cfg['venue_lead']),
         'landing_venues': venues,
-        # The football page's five cards carry the measured result under the
-        # venue name (2026-12-17). Kept page-scoped: the stadium hub shows nine
-        # venues and the tennis page has its own lead, so they render exactly
-        # as before.
-        'show_venue_results': key == 'football',
+        # Football and tennis venue cards carry the measured result under the
+        # venue name (football 2026-12-17, tennis 2026-12-22). The stadium hub
+        # shows nine venues with no per-project results, so it is excluded.
+        # Projects with an empty results field (e.g. pickle-n-par-club) render
+        # no line — the template gates on venue.results_t.
+        'show_venue_results': key in ('football', 'tennis'),
         # SEO internal link: the keyword pages point back to the stadium hub so
         # /stadium-lighting/ is never an orphan. The hub page itself does not set
         # this, so it never links to itself.

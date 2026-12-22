@@ -2588,3 +2588,37 @@ msgid ""
 msgstr ""
 "تحديث ساحة مطار بينهاي: استبدل FL6M-480W إضاءة الهاليد المعدني على الهياكل "
 "القائمة"
+msgid "University tennis courts"
+msgstr "ملاعب التنس الجامعية"
+
+
+msgid "Community / club courts"
+msgstr "ملاعب مجتمعية / نادية"
+
+
+msgid "National competition courts"
+msgstr "ملاعب المنافسات الوطنية"
+
+
+msgid ""
+"RT410 series — Morgan State University: >80 fc (≈861 lux), 1.67:1, NCAA"
+msgstr ""
+"سلسلة RT410 — Morgan State University: >80 fc (≈861 lux), 1.67:1, NCAA"
+
+
+msgid "RT410 series — North Creek: >30 fc (≈323 lux), 2.0:1, IES"
+msgstr "سلسلة RT410 — North Creek: >30 fc (≈323 lux), 2.0:1, IES"
+
+
+msgid ""
+"National Olympic Sports Center: 500 lux (≈46 fc) (PA) / 300 lux (≈28 fc) "
+"(TA), JGJ 153-2016"
+msgstr ""
+"المركز الأولمبي الرياضي الوطني: 500 لوكس (PA) / 300 لوكس (TA), JGJ 153-2016"
+
+
+msgid ""
+"RT410FL-S — Beijing International Tennis Center: 75% uniformity, 50% saving"
+msgstr "RT410FL-S — مركز التنس الدولي في بكين: 75% انتظام، 50% توفير"
+
+
