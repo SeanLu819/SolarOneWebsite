@@ -157,7 +157,7 @@
 
 > **2026-12-22 执行状态（用户拍板「按第一波做」后复核）**：本文写于 12-16，而第一波 3 条（以及可提前做的 #4）已在 12-17/12-18 由后续批次落地并上线，**无需重写代码**：
 >
-> | 选题 | 落地 commit | 线上 curl 实证（Production `d3827ad`） | 与本文建议口径的差异 |
+> | 选题 | 落地 commit | 线上 curl 实证（Production `9b4985f`，2026-12-22 11:45） | 与本文建议口径的差异 |
 > |---|---|---|---|
 > | #1 `/stadium-lighting/` | `6cf330b`（+ `bf2900f`、`d3827ad`） | `<title>Stadium Lights — LED Sports Lighting | SolarOne</title>`；含 `What decides the package` | 标题保留 SERP 校准版而非 `Buyer Guide: 5 Key Decisions`；决策为 4 条而非 5 条，另有 9 条 FAQ + 选型表 + 询盘 CTA。不改：现标题已含头词 `stadium lights` 且避开与 VSP 页争 `led stadium lights`，`Buyer Guide` 无搜索量证据，第 5 条决策缺 MOQ/交期/价格输入（§4 #6） |
 > | #2 两个 VSP 产品页 | `1dff393` | `<title>LED Stadium Lights VSP-4200W-9M-YP | SolarOne</title>`（复数完全命中建议标题） | 无差异；守卫 `tests_seo_keywords.py:260-290` 钉住显式 `seo_title` 覆盖 |
