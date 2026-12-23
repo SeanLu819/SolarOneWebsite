@@ -277,8 +277,6 @@ class AccentAsTextAllowlistTests(SimpleTestCase):
         '.theme-toggle:hover svg': '图标',
         # 20px/700 = 大字（AA 大字门槛 3:1，--bg 上 3.05:1）
         '.nav-brand .brand-wordmark': '大字',
-        # 40×40 图标链接里的 18px 描边 svg，非文字
-        '.footer-social a:hover': '图标',
         # 1.6rem/700（25.6px）统计数字 = 大字
         '.about-stat-circle-value': '大字',
     }
@@ -429,3 +427,50 @@ class TemplateContrastTests(TestCase):
             self.assertNotIn(
                 'var(--accent-hover)', html,
                 f'{path} 仍在消费已删除的 --accent-hover')
+
+
+class FooterSocialBadgeTests(SimpleTestCase):
+    """footer 社媒图标为红色圆形徽章 + 白色图标（深浅两主题共用）。"""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        # CSS 无浏览器渲染入口；复用已解析的规则，不新增 read_text 源码断言。
+        raw = CSS_PATH.open(encoding='utf-8').read()
+        cls.css = re.sub(r'/\*.*?\*/', '', raw, flags=re.S)
+        cls.rules = {prelude: body for _a, prelude, body in _blocks(cls.css)}
+
+    def _decl(self, selector, prop):
+        body = self.rules.get(selector, '')
+        match = re.search(rf'(?<![\w-]){prop}\s*:\s*([^;]+);', body)
+        return match.group(1).strip() if match else None
+
+    def test_base_badge_is_red_circle_with_white_icon(self):
+        self.assertEqual(self._decl('.footer-social a', 'border-radius'), '50%')
+        self.assertEqual(
+            self._decl('.footer-social a', 'color').upper(), '#FFFFFF')
+        bg = _parse_color(self._decl('.footer-social a', 'background'))
+        r, g, b = bg[:3]
+        self.assertTrue(
+            r > 2 * g and r > 2 * b,
+            f'footer 社媒底色 {_hex(bg)} 不是红色系')
+        self.assertGreaterEqual(
+            round(_contrast(_parse_color('#FFFFFF'), bg), 2), 4.5,
+            f'白色图标压在 {_hex(bg)} 上不足 4.5:1')
+
+    def test_hover_stays_red_and_readable(self):
+        bg = _parse_color(self._decl('.footer-social a:hover', 'background'))
+        r, g, b = bg[:3]
+        self.assertTrue(r > 2 * g and r > 2 * b)
+        self.assertGreaterEqual(
+            round(_contrast(_parse_color('#FFFFFF'), bg), 2), 4.5,
+            f'hover 态 {_hex(bg)} 上白色图标不足 4.5:1')
+
+    def test_light_theme_does_not_override_badge_colours(self):
+        overrides = [
+            prelude for prelude in self.rules
+            if prelude.startswith('[data-theme="light"] .footer-social')
+            and re.search(r'(?:color|background)\s*:', self.rules[prelude])]
+        self.assertEqual(
+            overrides, [],
+            f'浅色主题覆盖会把红色圆形徽章冲掉：{overrides}')

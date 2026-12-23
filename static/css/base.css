@@ -163,8 +163,8 @@
     color: color-mix(in srgb, var(--accent), #fff 40%);
   }
   [data-theme="light"] .footer-bottom { border-top-color: rgba(255,255,255,0.08); color: #9CA3AF; }
-  [data-theme="light"] .footer-social a { color: #9CA3AF; }
-  [data-theme="light"] .footer-social a:hover { color: #FFFFFF; }
+  /* 2026-12-23: footer social icons are red circular badges in both themes;
+     the base .footer-social rules supply white glyphs, no light override. */
 
   /* Light theme cards need subtle shadow */
   [data-theme="light"] .about-pillar,
@@ -1788,20 +1788,22 @@
   .footer-list a:hover { color: var(--accent-text); }
   .footer-social {
     display: flex;
-    gap: 12px;
+    gap: 10px;
     align-items: center;
     flex-wrap: wrap;
   }
+  /* 2026-12-23: red circular social badges (#E62429 on white glyph = 4.52:1). */
   .footer-social a {
     width: 40px; height: 40px;
     display: flex; align-items: center; justify-content: center;
-    border: 1px solid var(--line-strong);
-    transition: border-color 0.2s, color 0.2s;
-    color: var(--ink);
+    border-radius: 50%;
+    background: #E62429;
+    transition: background-color 0.2s, transform 0.2s;
+    color: #FFFFFF;
   }
   .footer-social a:hover {
-    border-color: var(--accent);
-    color: var(--accent);
+    background: #C81E23;
+    transform: translateY(-2px);
   }
   .footer-social a svg { width: 18px; height: 18px; }
 
