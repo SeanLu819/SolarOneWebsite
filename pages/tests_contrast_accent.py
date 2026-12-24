@@ -19,11 +19,13 @@ product_detail 的 `.detail-btn-primary:hover`、`[data-theme="light"]
 `test_light_footer_brand_name_is_readable_on_the_dark_footer` 钉住。
 """
 
+import gettext as gettext_module
 import re
 from pathlib import Path
 
 from django.conf import settings
 from django.test import SimpleTestCase, TestCase
+from django.utils import translation
 
 CSS_PATH = Path(settings.BASE_DIR) / 'static/css/base.css'
 
@@ -474,3 +476,194 @@ class FooterSocialBadgeTests(SimpleTestCase):
         self.assertEqual(
             overrides, [],
             f'浅色主题覆盖会把红色圆形徽章冲掉：{overrides}')
+
+
+class FooterWhiteTypographyTests(TestCase):
+    """2026-12-24：footer 全白、单一字体与统一 16px 正文；左品牌/中社媒/右联系。"""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        raw = CSS_PATH.open(encoding='utf-8').read()
+        cls.css = re.sub(r'/\*.*?\*/', '', raw, flags=re.S)
+        cls.rules = {prelude: body for _a, prelude, body in _blocks(cls.css)}
+
+    def _decls(self, selector, prop):
+        """按源序取该选择器的全部声明。"""
+        found = []
+        for _anc, prelude, body in _blocks(self.css):
+            if prelude != selector:
+                continue
+            found.extend(
+                v.strip() for v in re.findall(
+                    rf'(?<![\w-]){prop}\s*:\s*([^;]+);', body))
+        return found
+
+    def _decl(self, selector, prop):
+        """按源序取该选择器最后一次声明（与 CSS 覆盖顺序一致）。"""
+        values = self._decls(selector, prop)
+        return values[-1] if values else None
+
+    def test_footer_text_is_white_and_one_size_larger(self):
+        white_selectors = (
+            'footer', '.footer-brand-text', '.footer-col-label',
+            '.footer-list a', '.footer-list a:hover',
+            '.footer-list li > span', '.footer-copy', '.footer-legal a',
+            '.footer-legal a:hover',
+        )
+        for selector in white_selectors:
+            with self.subTest(selector=selector):
+                self.assertEqual(
+                    (self._decl(selector, 'color') or '').upper(), '#FFFFFF',
+                    f'{selector} 不再是白色')
+        self.assertGreaterEqual(
+            float(self._decl('.footer-list a', 'font-size').rstrip('px')), 16,
+            'footer 链接字号应更醒目（≥16px）')
+        self.assertGreaterEqual(
+            int(self._decl('.footer-list a', 'font-weight')), 500,
+            'footer 链接字重应更醒目（≥500）')
+
+    def test_footer_typography_is_unified(self):
+        """footer 全系单一字体（--ff-body）与统一正文 16px，避免等宽/无衬线混排。"""
+        text_selectors = (
+            'footer', '.footer-brand-name', '.footer-brand-text',
+            '.footer-col-label', '.footer-list a', '.footer-list li > span',
+            '.footer-copy', '.footer-legal a',
+        )
+        for selector in text_selectors:
+            with self.subTest(selector=selector):
+                family = self._decl(selector, 'font-family')
+                # None 表示从 footer 继承；显式声明必须为 --ff-body。
+                self.assertIn(
+                    family, (None, 'var(--ff-body)'),
+                    f'{selector} 未使用统一字体 --ff-body：{family}')
+        self.assertEqual(
+            self._decl('footer', 'font-family'), 'var(--ff-body)',
+            'footer 根元素必须显式统一字体')
+        body_selectors = (
+            'footer', '.footer-brand-text', '.footer-list a',
+            '.footer-list li > span', '.footer-copy', '.footer-legal a',
+        )
+        for selector in body_selectors:
+            with self.subTest(selector=selector):
+                self.assertEqual(
+                    self._decl(selector, 'font-size'), '16px',
+                    f'{selector} 正文不是统一 16px')
+        self.assertEqual(self._decl('.footer-col-label', 'font-size'), '12px')
+        self.assertEqual(self._decl('.footer-list a', 'font-weight'), '500')
+        self.assertEqual(self._decl('.footer-list li > span', 'font-weight'), '400')
+        self.assertEqual(self._decl('.footer-copy', 'font-weight'), '400')
+        self.assertEqual(self._decl('.footer-legal a', 'font-weight'), '400')
+        footer_block = '\r\n'.join(body for _a, prelude, body in _blocks(self.css)
+                                   if prelude.startswith('.footer') or prelude == 'footer')
+        self.assertNotIn('--ff-mono', footer_block,
+                         'footer 仍混用等宽字体')
+
+    def test_footer_social_and_whatsapp_links_match_config(self):
+        """社媒图标指向 config 的对应账号；WhatsApp 用纯数字国际码，与联系页一致。"""
+        response = self.client.get('/', HTTP_HOST='localhost')
+        config = response.context['config']
+        footer = response.content.decode().split('<footer>', 1)[1].split('</footer>', 1)[0]
+        by_label = {label: href for href, label in re.findall(
+            r'<a href="([^"]+)" aria-label="([^"]+)"', footer)}
+        expected = {
+            'Facebook': 'social_facebook',
+            'YouTube': 'social_youtube',
+            'Instagram': 'social_instagram',
+            'TikTok': 'social_tiktok',
+            'LinkedIn': 'social_linkedin',
+        }
+        for label, field in expected.items():
+            value = getattr(config, field, '') or ''
+            with self.subTest(label=label):
+                if value:
+                    self.assertEqual(by_label.get(label), value,
+                                     f'{label} 图标链接与 {field} 不一致')
+                else:
+                    self.assertNotIn(label, by_label,
+                                     f'{field} 为空却渲染了 {label} 图标')
+
+        wa = re.search(r'href="(https://wa\.me/([^"]+))"', footer)
+        self.assertIsNotNone(wa, 'footer 缺少 WhatsApp 链接')
+        digits = re.sub(r'\D', '', getattr(config, 'contact_whatsapp', '') or '')
+        self.assertTrue(digits)
+        self.assertEqual(wa.group(2), digits,
+                         'WhatsApp 链接必须是纯数字国际码（不含 + 或空格）')
+        contact_html = self.client.get('/contact/', HTTP_HOST='localhost').content.decode()
+        self.assertIn(wa.group(1), contact_html,
+                      'footer 与联系页的 WhatsApp 链接不一致')
+
+    def test_social_label_is_follow_us_on_in_all_locales(self):
+        """2026-12-24：社媒栏目标题改 'Follow us on'，六语同批重键并编译。"""
+        html = self.client.get('/', HTTP_HOST='localhost').content.decode()
+        footer = html.split('<footer>', 1)[1].split('</footer>', 1)[0]
+        self.assertIn('<div class="footer-col-label">Follow us on</div>', footer)
+        self.assertNotIn('Social Media', footer)
+
+        for lang in ('en', 'fr', 'es', 'de', 'ru', 'ar'):
+            with self.subTest(lang=lang):
+                mo = Path(settings.BASE_DIR) / 'locale' / lang / 'LC_MESSAGES' / 'django.mo'
+                with mo.open('rb') as fh:
+                    catalog = gettext_module.GNUTranslations(fh)._catalog
+                self.assertNotIn('Social Media', catalog,
+                                 f'{lang} 仍有旧 msgid "Social Media"')
+                self.assertIn('Follow us on', catalog,
+                              f'{lang} 未编译新 msgid "Follow us on"')
+                self.assertTrue(catalog['Follow us on'].strip(),
+                                f'{lang} 的 "Follow us on" 译文为空')
+                with translation.override(lang):
+                    self.assertEqual(
+                        translation.gettext('Follow us on'),
+                        catalog['Follow us on'],
+                        f'{lang} 运行时 gettext 未命中新 .mo')
+
+    def test_brand_name_keeps_original_accent_colour(self):
+        """品牌名是品牌识别色，不随 footer 正文一起改白。"""
+        self.assertEqual(
+            self._decl('.footer-brand-name', 'color'), 'var(--accent-text)')
+        self.assertEqual(
+            self._decl('.footer-brand-name', 'font-size'),
+            'clamp(22px, 2vw, 28px)')
+        self.assertEqual(
+            self._decl('.footer-brand-name', 'font-weight'), '500')
+        light = self._decls('[data-theme="light"] .footer-brand-name', 'color')
+        self.assertIn('#5B9EE0', light)
+        self.assertTrue(any('color-mix' in v for v in light))
+
+    def test_light_theme_footer_text_is_white(self):
+        for selector in ('[data-theme="light"] footer',
+                         '[data-theme="light"] .footer-col-label',
+                         '[data-theme="light"] .footer-bottom'):
+            with self.subTest(selector=selector):
+                self.assertEqual(
+                    (self._decl(selector, 'color') or '').upper(), '#FFFFFF',
+                    f'{selector} 浅色主题覆盖把 footer 文字改灰/改蓝了')
+
+    def test_quick_links_are_multicolumn_on_wide_screens(self):
+        wide = [body for anc, _prelude, body in _blocks(self.css)
+                if any('min-width: 1200px' in a for a in anc)]
+        self.assertTrue(
+            any('column-count: 2' in body for body in wide),
+            '宽屏下 footer 链接列未分成两列')
+
+    def test_rendered_layout_puts_contact_right_and_social_in_middle(self):
+        """左品牌 / 中社媒 / 右联系方式（快速链接在社媒与联系之间）。"""
+        html = self.client.get('/', HTTP_HOST='localhost').content.decode()
+        footer = html.split('<footer>', 1)[1].split('</footer>', 1)[0]
+        order = (
+            'footer-brand-block', 'footer-social-block',
+            'footer-quick-links', 'footer-contact-block',
+        )
+        positions = [footer.find(f'<div class="{name}">') for name in order]
+        self.assertTrue(all(p >= 0 for p in positions), 'footer 区块缺失')
+        self.assertEqual(positions, sorted(positions), 'footer 区块顺序不符')
+        brand = footer[positions[0]:positions[1]]
+        self.assertNotIn('footer-social', brand, '社媒图标不应挤在左列')
+        self.assertNotIn('footer-contact-list', brand,
+                         '联系方式不应挤在左列')
+        social = footer[positions[1]:positions[2]]
+        self.assertIn('footer-social', social)
+        contact = footer[positions[3]:]
+        self.assertIn('footer-contact-list', contact)
+        self.assertIn('/stadium-lighting/', footer,
+                      '快速链接缺失 Stadium Lighting')

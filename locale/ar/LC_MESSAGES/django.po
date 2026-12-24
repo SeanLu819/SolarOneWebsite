@@ -40,8 +40,8 @@ msgstr "تبديل السمة الفاتحة/الداكنة"
 msgid "Quick Links"
 msgstr "روابط سريعة"
 
-msgid "Social Media"
-msgstr "وسائل التواصل الاجتماعي"
+msgid "Follow us on"
+msgstr "تابعنا على"
 
 msgid "WhatsApp:"
 msgstr "واتساب:"

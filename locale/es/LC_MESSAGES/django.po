@@ -40,8 +40,8 @@ msgstr "Cambiar tema claro/oscuro"
 msgid "Quick Links"
 msgstr "Enlaces rápidos"
 
-msgid "Social Media"
-msgstr "Redes sociales"
+msgid "Follow us on"
+msgstr "Síguenos en"
 
 msgid "WhatsApp:"
 msgstr "WhatsApp:"

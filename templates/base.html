@@ -255,19 +255,8 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
         <div class="footer-brand-name"><span class="brand-wordmark">{{ config.brand_name }}<sup class="brand-reg">&reg;</sup></span></div>
         <p class="footer-brand-text">{{ config.footer_description }}</p>
       </div>
-      <div>
-        <div class="footer-col-label">{% trans "Quick Links" %}</div>
-        <ul class="footer-list">
-          <li><a href="{% url 'products' %}">{% trans "Products" %}</a></li>
-          <li><a href="{% url 'projects' %}">{% trans "Projects" %}</a></li>
-          <li><a href="{% url 'stadium_lighting' %}">{% trans "Stadium Lighting" %}</a></li>
-          <li><a href="{% url 'news' %}">{% trans "News" %}</a></li>
-          <li><a href="{% url 'about' %}">{% trans "About" %}</a></li>
-          <li><a href="{% url 'contact' %}">{% trans "Contact" %}</a></li>
-        </ul>
-      </div>
-      <div>
-        <div class="footer-col-label">{% trans "Social Media" %}</div>
+      <div class="footer-social-block">
+        <div class="footer-col-label">{% trans "Follow us on" %}</div>
         <div class="footer-social">
           {% if config.social_facebook %}
           <!-- Facebook -->
@@ -301,15 +290,22 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
           {% endif %}
         </div>
       </div>
-      <div>
-        <div class="footer-col-label">{% trans "Contact" %}</div>
-        {% comment %}P1-12: e-mail / phone / URL / address are Latin runs on an
-           RTL page — isolate them so the surrounding Arabic cannot reorder
-           commas and hyphens inside them.{% endcomment %}
+      <div class="footer-quick-links">
         <ul class="footer-list">
+          <li><a href="{% url 'products' %}">{% trans "Products" %}</a></li>
+          <li><a href="{% url 'projects' %}">{% trans "Projects" %}</a></li>
+          <li><a href="{% url 'stadium_lighting' %}">{% trans "Stadium Lighting" %}</a></li>
+          <li><a href="{% url 'news' %}">{% trans "News" %}</a></li>
+          <li><a href="{% url 'about' %}">{% trans "About" %}</a></li>
+          <li><a href="{% url 'contact' %}">{% trans "Contact" %}</a></li>
+        </ul>
+      </div>
+      <div class="footer-contact-block">
+        <div class="footer-col-label">{% trans "Contact" %}</div>
+        <ul class="footer-list footer-contact-list">
           <li><a href="mailto:{{ config.contact_email }}"><bdi>{{ config.contact_email }}</bdi></a></li>
           <li><a href="tel:{{ config.contact_phone_1 }}"><bdi>{{ config.contact_phone_1 }}</bdi></a></li>
-          <li><a href="https://wa.me/{{ config.contact_whatsapp|cut:' ' }}" target="_blank" rel="noopener">{% trans "WhatsApp:" %} <bdi>{{ config.contact_whatsapp }}</bdi></a></li>
+          <li><a href="https://wa.me/{{ config.contact_whatsapp|cut:' '|cut:'+' }}" target="_blank" rel="noopener">{% trans "WhatsApp:" %} <bdi>{{ config.contact_whatsapp }}</bdi></a></li>
           <li><span><bdi>{{ config.contact_address }}</bdi></span></li>
         </ul>
       </div>

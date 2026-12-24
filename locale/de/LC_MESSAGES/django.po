@@ -40,8 +40,8 @@ msgstr "Hell/Dunkel-Theme umschalten"
 msgid "Quick Links"
 msgstr "Schnelllinks"
 
-msgid "Social Media"
-msgstr "Soziale Medien"
+msgid "Follow us on"
+msgstr "Folge uns auf"
 
 msgid "WhatsApp:"
 msgstr "WhatsApp:"
