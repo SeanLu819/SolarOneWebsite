@@ -628,7 +628,7 @@ LOGGING = {
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # Application version (displayed in admin)
-APP_VERSION = '1.10.48'
+APP_VERSION = '1.10.49'
 
 
 # ============ ERROR TRACKING (Sentry, optional, 2026-12-16) ============
